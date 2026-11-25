@@ -1,0 +1,29 @@
+# Data sources
+
+Copied 2026-11-25. Paths are on yirenwu's Mac. sha256 of the copy in this repo.
+
+| file | sha256 (first 16) | source |
+|---|---|---|
+| `data/ttbar/history/ttbar-per-bin-history.csv` | `b9b5202761897af5` | ml_pipeline/artifacts/ttbar_p4_refit500_aligned/unfolding-latest-run-21/history/ttbar-per-bin-history.csv — per-bin SVD sigmas, DGPO 30/70 hybrid (K6, refit500, epoch115), 76 steps 0–8150, matched epoch115 step-0 draw |
+| `data/ttbar/history/ttbar-history.csv` | `d9100e50da39faff` | same folder, ttbar-history.csv — saved medians (used only to reconcile) |
+| `data/ttbar/distributions/ttbar-distribution-events.npz` | `67638c085ef056c3` | prepare/export_ttbar_distributions.py on unfolding-step650-run-01 pretrain cache + ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz (step7300); 38,385 selected events x 2 legs; float64 |
+| `data/ttbar/distributions/provenance.json` | `36f753a9abf71796` | written by the export (input hashes) |
+| `data/ttbar/ablation/methods-comparison.csv` | `001c7f6a31b44548` | EveNet-Align/Paper_Figures/ttbar/Unfolded_Uncertainty/ttbar-dgpo-pidm-method-comparison-step7300/methods-comparison.csv |
+| `data/ttbar/ablation/unfolded-by-bin.csv` | `649376947f375dd4` | same folder, unfolded-by-bin.csv |
+| `data/ttbar/ablation/w1-marginals.csv` | `be02ebae1d380fa4` | same folder, w1-marginals.csv |
+| `data/ttbar/ablation/distribution-histograms.csv` | `e8cc229bfa64fd18` | same folder, distribution-histograms.csv (native-bin counts; reconciles the distribution figure) |
+| `data/ttbar/ablation/method-comparison-provenance.json` | `e6bb1054d9063a42` | same folder, provenance.json (per-arm cache sources and candidates_sha256) |
+| `data/ztautau/history/training-history-all.csv` | `31f4df7332cc9ef3` | Preferenced Optimization for Underconstrained Physics/Paper/Unfolding training history/ztautau-full-validation-history-through-step17000-run-01/training-history-all.csv — 595,012-event full-validation forward fits, 35 steps 0–17000 |
+| `data/ztautau/offsets/histograms.npz` | `93c5caef40b29876` | EveNet-Align/Paper_Figures/Ztautau/distribution/angular_offsets/histograms.npz — epoch287 vs step17000 vs MC, 80 bins ±0.2 rad |
+| `data/ztautau/offsets/source-table.csv` | `5666bbf9436614b2` | same folder, source-table.csv (unbinned W1) |
+| `data/ztautau/offsets/w1-metrics.json` | `4295166627232120` | same folder, w1-metrics.json |
+| `data/ttbar/ablation/jetnet-fpd.csv` | `b93a3703d906875e` | EveNet-Align/Paper_Figures/ttbar/Unfolded_Uncertainty/ttbar-jetnet-fpd-step7300/ttbar-fpd.csv — JetNet-extrapolated FPD for every comparison arm (scorecard FPD column) |
+| `data/ttbar/ablation/jetnet-fpd-provenance.json` | `d40d389c937d9059` | same folder, provenance.json |
+| `data/ttbar/ablation/classifier-pidm-step60/metrics.csv` | `fa230aa2037c20be` | EveNet-Align/Paper_Figures/ttbar/Unfolded_Uncertainty/ttbar-classifier-pidm-step60/metrics.csv — velocity + classifier PIDM (no p4) at step 60: JetNet FPD, W1, SVD medians |
+| `data/ttbar/ablation/classifier-pidm-step60/joint-svd-by-bin.csv` | `9cc8757edb287460` | same folder, joint-svd-by-bin.csv (epoch115 sigmas identical to pidm0) |
+| `data/ttbar/ablation/classifier-pidm-step60/distribution-histograms.csv` | `db861c4b286142b4` | same folder, distribution-histograms.csv |
+| `data/ttbar/ablation/classifier-pidm-step60/provenance.json` | `4f139a031c9a9d4c` | same folder, provenance.json |
+| `data/ttbar/ablation/classifier-pidm-step60/README.md` | `d8688444437a115d` | same folder, README.md |
+| `data/ttbar/ablation/fpd-full-validation.csv` | `4f861d7585ddb61a` | added by Yi-Ren 2026-11-25: full-sample FPD (fd_full definition) for every native arm incl. velocity60 (step 60); scorecard FPD column |
+
+`data/ttbar/ablation/event-mae.csv` (not yet present) is written by `prepare/export_ttbar_mae.py`.

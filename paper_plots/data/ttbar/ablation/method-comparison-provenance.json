@@ -1,0 +1,195 @@
+{
+  "arms": {
+    "native/dgpo0": {
+      "policy_sha256": "1d13c6a6b4ad37ac0a63e9e5993d56e6c2b416fa5c9b52543e8faf3203f3abe8",
+      "step": 0,
+      "baseline": "dgpo0",
+      "chunk": 4096,
+      "source": "/tmp/ttbar-arms-1122/paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01/step-000000",
+      "candidates_sha256": "e68411a2479305e6e76aba28cfd5bb53460fbaccd8b1cc7aa789303fcc370b8b"
+    },
+    "native/pidm0": {
+      "policy_sha256": "3ef60440261c36581a38885fed83288fd41889e33228f8ea7fbad0f044fa7b43",
+      "step": 0,
+      "baseline": "pidm0",
+      "chunk": 2048,
+      "source": "/tmp/ttbar-arms-1122/ttbar-cartesian-c2-bce0p01-nu8-top-outer-refit1-run-01/step-000000",
+      "candidates_sha256": "0fbfc10935db8eaf663e7e074ff895ae654a0e1f08d9fd7e17f9622add9ff4f7"
+    },
+    "native/nominal": {
+      "policy_sha256": "19c93974c94b34516219fb9d3e1a5d4fd06ba97787effe8a4a46e2a5454255ef",
+      "step": 7300,
+      "baseline": "dgpo0",
+      "chunk": 4096,
+      "source": "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz",
+      "candidates_sha256": "251d393d5ad866fbde094e86a63761f94a6e0d19f590d1d41314250b4b686416"
+    },
+    "native/classifier": {
+      "policy_sha256": "010f8adbba6650d10c2461f9431741450fc41061eac51b5ec09af8405f76867f",
+      "step": 3050,
+      "baseline": "dgpo0",
+      "chunk": 4096,
+      "source": "/tmp/ttbar-late-3050.1xtcAo/paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01/step-003050",
+      "candidates_sha256": "266001a56da4574eeb3c5101b24755a487a5f3488afd11a03ce4f6eb0aed8fef"
+    },
+    "native/truth": {
+      "policy_sha256": "93bd27f1b9aa1d16eeadff33dcf096e5681ebc44610e31ee7c3f1fac18807109",
+      "step": 3750,
+      "baseline": "dgpo0",
+      "chunk": 4096,
+      "source": "/tmp/ttbar-late-3050.1xtcAo/paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02/step-003750",
+      "candidates_sha256": "8e998e037f3cd41fd9141b9e0f430d6148b6eec9cd199d221fd04684c735b6d1"
+    },
+    "native/b1": {
+      "policy_sha256": "59088d2a99adb00c6c91aa969bc1252a229994b7d831687c39ae694d058d06ef",
+      "step": 3182,
+      "baseline": "pidm0",
+      "chunk": 2048,
+      "source": "/tmp/ttbar-phys.6xSz2Y/ttbar-cartesian-p4-b1-p4-0p01-single-gpu-run-01/epoch-037",
+      "candidates_sha256": "23be6c1b5d0db2306c4a6cb4ab178bda483763eda577172478f97959f6b53f1f"
+    },
+    "native/b2": {
+      "policy_sha256": "7efe1046e6b81276e13a07c32a23bf972117f69561076f4198baf70d01db614b",
+      "step": 3182,
+      "baseline": "pidm0",
+      "chunk": 2048,
+      "source": "/tmp/ttbar-phys.6xSz2Y/ttbar-cartesian-p4-b2-p4-0p1-single-gpu-run-01/epoch-037",
+      "candidates_sha256": "824386e144be1305a94f8f7515a0ab6a6b9a2b7747f46c42acf4260f73bb6d85"
+    },
+    "native/c2": {
+      "policy_sha256": "b37265761a16423ea357afd222a84d7a3a051f58fa95565c6c4d4e4a061d10d2",
+      "step": 60,
+      "baseline": "pidm0",
+      "chunk": 2048,
+      "source": "/tmp/ttbar-latest-c260/ttbar-cartesian-c2-bce0p01-nu8-top-outer-refit1-run-01/step-000060",
+      "candidates_sha256": "454e29f17e55c196066a110e11539a3294494b7500d49ee7c74ca755e7a831be"
+    },
+    "native/c2_common": {
+      "policy_sha256": "8046236440e847a90d655153d3bb77a835c07a99302cab16ae3b42d26a7f9a20",
+      "step": 38,
+      "baseline": "pidm0",
+      "chunk": 2048,
+      "source": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ttbar/ttbar-cartesian-c2-bce0p01-nu8-top-outer-refit1-run-01/refits/step-000038",
+      "candidates_sha256": "c81027404420cd99412dc6172ef176b237613e51e425fa706361180ea7184057"
+    },
+    "native/velocity": {
+      "policy_sha256": "9be4de2ee7aec515ec0e8410958a77a7a20dfd246d935f3a16e95b352c3bc44a",
+      "step": 38,
+      "baseline": "pidm0",
+      "chunk": 2048,
+      "source": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ttbar/ttbar-velocity-classifier-only-bce0p01-refit1-run-01/refits/step-000038",
+      "candidates_sha256": "48982b4b6979b7ef3a2f64e494c4ec96d1fb311766f631c801357fa31b99af35"
+    },
+    "shared/replay0": {
+      "policy_sha256": "1d13c6a6b4ad37ac0a63e9e5993d56e6c2b416fa5c9b52543e8faf3203f3abe8",
+      "step": 0,
+      "baseline": "replay0",
+      "chunk": 4096,
+      "source": "/tmp/ttbar-dgpo-every500-analysis.sZRoIw/cache/step-000000",
+      "candidates_sha256": "9b60b10a4e4f6eb425831cf18ca896e7dfec489052d1077d088df14a9bdbaa1a"
+    },
+    "shared/nominal": {
+      "policy_sha256": "cb527072251b8e422c24636af1f8c80dd62fdeb5772e96d89d8dae4f63d779d1",
+      "step": 8000,
+      "baseline": "replay0",
+      "chunk": 4096,
+      "source": "/tmp/ttbar-dgpo-every500-analysis.sZRoIw/cache/step-008000",
+      "candidates_sha256": "2d86abe3b31a21967b6a88180c839479e35e4c9c1c5c9356d15995375154234a"
+    },
+    "shared/b1": {
+      "policy_sha256": "59088d2a99adb00c6c91aa969bc1252a229994b7d831687c39ae694d058d06ef",
+      "step": 3182,
+      "baseline": "replay0",
+      "chunk": 4096,
+      "source": "/tmp/ttbar-pidm-noise-results.1fBypa/cache/b1",
+      "candidates_sha256": "ca983ceb9d09211f49953bb23b30dbb5332e38d359d07fb00001495ba26c8f08"
+    },
+    "shared/b2": {
+      "policy_sha256": "7efe1046e6b81276e13a07c32a23bf972117f69561076f4198baf70d01db614b",
+      "step": 3182,
+      "baseline": "replay0",
+      "chunk": 4096,
+      "source": "/tmp/ttbar-pidm-noise-results.1fBypa/cache/b2",
+      "candidates_sha256": "aa9ae89d8341a51b7a2c0288731c47eb2b57c2c2bbdf40ebdfd9e8e59e4346f4"
+    }
+  },
+  "epoch115_draws": {
+    "native_dgpo": "CUDA 4096-event chunks",
+    "native_pidm": "CUDA 2048-event chunks",
+    "shared": "identical 4096-event CPU-generated DDIM initial noise"
+  },
+  "matched_classifier_step": 38,
+  "velocity0_matches_c2": true,
+  "nominal_checkpoint": 7300,
+  "shared_noise_dgpo_checkpoint": 8000,
+  "nominal_bundle_sha256": "190a6458b5e33ed1c0fde6160d50e16d19493e4198d5e992492d0d8048cfe102",
+  "sample_selected": 38385,
+  "sample_full": 56343,
+  "seed": 42,
+  "sampling": "raw K1/DDIM20",
+  "fd": "Squared Gaussian W2 in six neutrino Cartesian momenta, scaled by MC coordinate SD, ddof=1",
+  "w1": "Unbinned 1D W1 for pT, eta and top mass, circular geodesic W1 for phi; top mass uses reco visibles + MC neutrinos",
+  "w1_circular_reference": "https://arxiv.org/abs/0906.5499",
+  "w1_scaled_mean": "Equal-weight average of W1 divided by MC sample SD for linear observables and pi rad for phi",
+  "w1_reference_scales": {
+    "nu_pt": 38.475897864514764,
+    "nu_eta": 1.3538831957988329,
+    "nu_phi": 3.141592653589793,
+    "top_mass": 17.451733122516053
+  },
+  "svd": "RooUnfoldSvd kreg=7, Hunfold(2), abs wrapped dilepton angle / pi; median per-bin reduction",
+  "joint_binning": {
+    "m_tt": [
+      0,
+      400,
+      500,
+      800,
+      "inf"
+    ],
+    "dphi_ll": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "pt_t1": [
+      0,
+      75,
+      125,
+      175,
+      "inf"
+    ],
+    "pt_t2": [
+      0,
+      75,
+      125,
+      175,
+      "inf"
+    ],
+    "pt_tt": [
+      0,
+      70,
+      140,
+      200,
+      "inf"
+    ],
+    "y_tt": [
+      "-inf",
+      -1.0,
+      0.0,
+      1.0,
+      "inf"
+    ]
+  },
+  "source_hashes": {
+    "/Users/yirenwu/EveNet-private/RL/Unfolding/tt2l_two_model_unfolding.py": "0f612786704943741469efaf1dce9236dbad5575c035863906754d67f7ff064b",
+    "/Users/yirenwu/EveNet-private/downstreams/nu2flow/distributions.py": "2e5ed58ad566cc45637c0e57c6649a7f3d85fcb5c516075c9b8f44f44917d68d",
+    "/Users/yirenwu/EveNet-private/downstreams/nu2flow/unfolding/unfold.py": "88f1de9bd009b80814d90608dbeed54625990a6c5d2a0a32d7de9fb14540d2e4",
+    "/Users/yirenwu/Ztautau/ml_pipeline/scripts/verify_ttbar_full_validation_frechet.py": "bf7acf65e5ac56b4538e320cce39e86f18248a784bd6d8c7828f56942f36e11a",
+    "/Users/yirenwu/Ztautau/ml_pipeline/scripts/evaluate_ttbar_four_arm_cache.py": "bf72afca4faaaf3edc0172fad1664dbe7cebeb2a94f1f04b255c473a1736ed62"
+  },
+  "static_sample": "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_pair_anchor/top-classifier-comparison-run-01/inputs/pretrain/validation/policy-step-000000",
+  "root_version": "6.40.00",
+  "verification": "Reproduced archived five-arm SVD and TV, shared-noise SVD, and historical epoch115 and step7300 Fr\u00e9chet distances."
+}

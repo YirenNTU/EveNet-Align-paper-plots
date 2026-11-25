@@ -1,0 +1,69 @@
+{
+  "a": {
+    "epoch287": {
+      "theta": 0.0013274932612976228,
+      "phi": 0.0027631113044423246,
+      "phi_circular_check": 0.0027044586189582925,
+      "joint_sliced": 0.002036054216527973
+    },
+    "step17000": {
+      "theta": 0.00032946630744667076,
+      "phi": 0.0008062802172773383,
+      "phi_circular_check": 0.0008023947048010238,
+      "joint_sliced": 0.0005755872489764337
+    },
+    "mc_half_split_floor": {
+      "theta": 0.00029599741665744617,
+      "phi": 0.00023291885937778284,
+      "joint_sliced": 0.0003206182347893149
+    },
+    "reduction_pct": {
+      "theta": 75.1813197812682,
+      "phi": 70.81984297986618,
+      "joint_sliced": 71.73025922865813
+    },
+    "reduction_pct_bootstrap_std": {
+      "theta": 2.2870853622375895,
+      "phi": 2.8838841272334874,
+      "joint_sliced": 2.2080801801537326
+    }
+  },
+  "settings": {
+    "events": 595012,
+    "phi_wrap": "wrapped to (-pi, pi], then seam moved to -pi/2 so dphi in (-pi/2, 3pi/2]",
+    "sliced_projections": 180,
+    "bootstrap": 20,
+    "bootstrap_projections": 36,
+    "seed": 20261123,
+    "source_sha256": "614a4e4cc75dab425d73f47b20baafb4a52d11b44f7a500e14771a60dbf40be4"
+  },
+  "b": {
+    "epoch287": {
+      "theta": 0.0010097030445825098,
+      "phi": 0.0026119046614178736,
+      "phi_circular_check": 0.002597931219088113,
+      "joint_sliced": 0.0018110763078822212
+    },
+    "step17000": {
+      "theta": 0.0003471332584327142,
+      "phi": 0.0006964983680703938,
+      "phi_circular_check": 0.00069498127315321,
+      "joint_sliced": 0.0005211203184277781
+    },
+    "mc_half_split_floor": {
+      "theta": 0.00047786071259747857,
+      "phi": 0.00025101197772880003,
+      "joint_sliced": 0.0004186331178082492
+    },
+    "reduction_pct": {
+      "theta": 65.62026228451691,
+      "phi": 73.33369864686028,
+      "joint_sliced": 71.22593254852143
+    },
+    "reduction_pct_bootstrap_std": {
+      "theta": 3.8903345034123418,
+      "phi": 2.8958215619996683,
+      "joint_sliced": 2.748790328729577
+    }
+  }
+}

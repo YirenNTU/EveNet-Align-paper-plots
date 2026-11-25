@@ -1,0 +1,12 @@
+protocol,arm,method,policy_step,events,fpd_full,baseline_arm,baseline_fpd_full,reduction_pct,cache_path
+native,dgpo0,Epoch 115 (DGPO draw),0,56343,0.009606523237702823,dgpo0,0.009606523237702823,0.0,/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz
+native,pidm0,Epoch 115 (PIDM draw),0,56343,0.009816833771451062,pidm0,0.009816833771451062,0.0,/tmp/ttbar-arms-1122/ttbar-cartesian-c2-bce0p01-nu8-top-outer-refit1-run-01/step-000000
+native,nominal,Nominal DGPO,7300,56343,0.005216248568688537,dgpo0,0.009606523237702823,45.70097381104258,/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz
+native,classifier,Classifier-only DGPO,3050,56343,0.0014566649255869336,dgpo0,0.009606523237702823,84.83671053987622,/tmp/ttbar-late-3050.1xtcAo/paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01/step-003050
+native,truth,Truth-guided DGPO,3750,56343,0.06825701437357012,dgpo0,0.009606523237702823,-610.527759987933,/tmp/ttbar-late-3050.1xtcAo/paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02/step-003750
+native,b1,B1 p4 PIDM (0.01),3182,56343,0.0034036791681044147,pidm0,0.009816833771451062,65.32813687848251,/tmp/ttbar-phys.6xSz2Y/ttbar-cartesian-p4-b1-p4-0p01-single-gpu-run-01/epoch-037
+native,b2,B2 p4 PIDM (0.1),3182,56343,0.01573872631033551,pidm0,0.009816833771451062,-60.32385468424928,/tmp/ttbar-phys.6xSz2Y/ttbar-cartesian-p4-b2-p4-0p1-single-gpu-run-01/epoch-037
+native,velocity,Velocity + BCE,38,56343,0.0025935425874544504,pidm0,0.009816833771451062,73.58066105797889,/private/tmp/ttbar-method-scorecard.fLV9gz/inputs/velocity
+native,c2_common,Matched C2 p4 + BCE,38,56343,0.0016654329616601392,pidm0,0.009816833771451062,83.03492754961903,/private/tmp/ttbar-method-scorecard.fLV9gz/inputs/c2_common
+native,velocity60,Velocity + BCE,60,56343,0.0016272696793571105,pidm0,0.009816833771451062,83.42368102341233,/private/tmp/ttbar-classifier-pidm-step60.jTag9k/inputs/classifier-pidm
+native,c2,Matched C2 p4 + BCE,60,56343,0.001420097680233984,pidm0,0.009816833771451062,85.53405595637304,/tmp/ttbar-latest-c260/ttbar-cartesian-c2-bce0p01-nu8-top-outer-refit1-run-01/step-000060

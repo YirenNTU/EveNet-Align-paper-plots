@@ -1,0 +1,16 @@
+{
+ "inputs": {
+  "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz": "190a6458b5e33ed1c0fde6160d50e16d19493e4198d5e992492d0d8048cfe102",
+  "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_p4_refit500_aligned/unfolding-step650-run-01/inputs/pretrain/CACHE_COMPLETE.json": "26ec7bb77e15394d118276f7ebf51170a7f976bc7d5f235cfc140a16c12f6b2c"
+ },
+ "run_id": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+ "selected_events": 38385,
+ "input_events": 56343,
+ "best_step": 7300,
+ "arms": {
+  "pretrained": "matched epoch115 step-0 validation draw (raw K1/DDIM20, seed 42, batch 4096)",
+  "dgpo": "DGPO 30/70 hybrid step 7300, same draw family",
+  "mc": "MC neutrino; top mass = same reco b + lepton + MC neutrino"
+ },
+ "layout": "each array: two legs of each selected event, flattened in native process_data order"
+}
