@@ -11,6 +11,8 @@ import pandas as pd
 
 from figures.common import (annotate_final, clean_ticks, figsize, padded_limits, repo_path, savefig, select_steps,
                             sha256, write_outputs, zero_line)
+from matplotlib.lines import Line2D
+
 from styles.style import METHOD_COLORS, METHOD_PRETTY, TTBAR_UNFOLD_LABELS
 
 
@@ -62,6 +64,39 @@ def make(cfg, style, out_root, formats):
             written += savefig(fig, out, f"ttbar-unfolded-uncertainty-history-{obs}", formats)
             plt.close(fig)
 
+        if cfg.get("grid", True):
+            # all observables as small panels on one figure, shared axes; the spare cell holds the legend
+            obs = cfg["observables"]
+            nrow, ncol = cfg["grid_shape"]
+            fig, axes = plt.subplots(nrow, ncol, sharex=True, sharey=True, layout="constrained",
+                                     figsize=figsize(cfg["grid_width_mm"], cfg["grid_row_height_mm"] * nrow))
+            axes = np.ravel(axes)
+            for ax, o in zip(axes, obs):
+                t = tab[tab.observable == o]
+                zero_line(ax)
+                ax.plot(t.step / 1000, t.median_reduction_pct, color=color)
+                ax.set_xlim(0, tab.step.max() / 1000)
+                ax.set_ylim(*(ylim or padded_limits(tab.median_reduction_pct)))
+                ax.set_title(TTBAR_UNFOLD_LABELS[o])
+                annotate_final(ax, t.median_reduction_pct.iloc[-1], loc="upper left")
+                clean_ticks(ax)
+            for i, ax in enumerate(axes):
+                if i >= len(obs):
+                    ax.axis("off")
+                if i % ncol == 0:
+                    ax.set_ylabel("Unfolded uncertainty\nreduction [%]")
+                if i + ncol >= len(obs) and i < len(obs):
+                    ax.set_xlabel(r"Policy optimizer step [$10^3$]")
+                    ax.xaxis.set_tick_params(labelbottom=True)
+            handles = [Line2D([], [], color="black", ls="--", lw=0.8), Line2D([], [], color=color)]
+            labels = [METHOD_PRETTY["pretrained"], label]
+            if len(axes) > len(obs):
+                axes[-1].legend(handles, labels, loc="center", handlelength=2.2, frameon=False)
+            else:
+                fig.legend(handles, labels, loc="outside upper center", ncol=2, handlelength=2.2)
+            written += savefig(fig, out, "ttbar-unfolded-uncertainty-history-grid", formats)
+            plt.close(fig)
+
     steps = sorted(tab.step.unique())
     final = tab[tab.step == steps[-1]].set_index("observable")["median_reduction_pct"]
     caption = f"""
@@ -78,7 +113,8 @@ events, 38,385 after the original TT2L selection. Pretrained = the matched epoch
 run (dashed zero line). Positive = smaller uncertainty. Corner label = value at step {steps[-1]}
 ({', '.join(f'{o} {final[o]:+.2f}%' for o in cfg['observables'])}). Response and measured histogram come from
 the same events, response-MC statistics are not included, and no interval is shown on the reductions or on
-step-to-step changes; each checkpoint is a separate stochastic draw.
+step-to-step changes; each checkpoint is a separate stochastic draw. The `-grid` figure shows the same five
+curves as small panels on a shared y axis.
 """
     write_outputs(out, tables={"source-table.csv": tab}, caption=caption,
                   provenance={"inputs": {cfg["data"]: sha256(repo_path(cfg["data"])),

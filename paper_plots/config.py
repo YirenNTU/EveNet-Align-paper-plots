@@ -22,6 +22,9 @@ FIGURES = {
         "share_y": True,             # same y range for all observables
         "y_lim": None,               # e.g. (-0.5, 6) to fix it by hand
         "show_legend": True,
+        "grid": True,                # also all observables as small panels in one figure (-grid.png)
+        "grid_shape": (2, 3),        # 5 panels + legend cell
+        "grid_width_mm": 180, "grid_row_height_mm": 45,
     },
     "ttbar_distributions": {
         "out": "ttbar/distribution/pretrained_vs_dgpo_step7300",
