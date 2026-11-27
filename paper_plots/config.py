@@ -69,6 +69,25 @@ FIGURES = {
         "color_cap": {"distribution": 100.0, "unfolding": 6.0},   # |value| that saturates the color
         "width_mm": 180, "height_mm": 72,
     },
+    "ttbar_unfolding_tilts": {
+        "out": "ttbar/Unfolded_Uncertainty/mtt_tilt_stress_step7300",
+        "stem": "ttbar-unfolded-uncertainty-mtt-tilts",
+        "per_bin": "data/ttbar/unfolding_tilts/per-bin.csv",       # copy of step7300-unfolding-mtt-tilt-stress-run-02
+        "summary": "data/ttbar/unfolding_tilts/summary.csv",
+        "provenance": "data/ttbar/unfolding_tilts/provenance.json",
+        "baseline_branch": "pretrain", "model_branch": "step7300",
+        "stresses": ["m_tt_tilt_up15", "m_tt_tilt_down15", "m_tt_tilt_up30", "m_tt_exp_soft", "m_tt_quadratic"],
+        "stress_labels": {"m_tt_tilt_up15": "Harder, linear 15%", "m_tt_tilt_down15": "Softer, linear 15%",
+                          "m_tt_tilt_up30": "Harder, linear 30%", "m_tt_exp_soft": "Softer, exponential",
+                          "m_tt_quadratic": "Both tails, quadratic",
+                          "m_tt_linear": "Harder, linear 15%", "m_tt_bump": "Bump at 600 GeV"},
+        # short names next to the drawn weight shapes in the key (the caption gives the definitions)
+        "key_labels": {"none": "Unstressed", "m_tt_tilt_up15": "Harder 15%", "m_tt_tilt_down15": "Softer 15%",
+                       "m_tt_tilt_up30": "Harder 30%", "m_tt_exp_soft": "Softer, exp.",
+                       "m_tt_quadratic": "Both tails"},
+        "observables": ["pt_t1", "pt_t2", "pt_tt", "y_tt", "dphi_ll"],
+        "width_mm": 88, "height_mm": 68,
+    },
     # ------------------------------------------------------------------ Ztautau
     "tau_offsets": {
         "out": "Ztautau/distribution/angular_offsets_pretrained_vs_dgpo",

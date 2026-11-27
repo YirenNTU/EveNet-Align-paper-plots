@@ -33,6 +33,7 @@ caption with population, reference, uncertainty definition) and `provenance.json
 | `ttbar_history` | `ttbar/Unfolded_Uncertainty/training_history_every500` | median per-bin unfolded-uncertainty reduction vs policy step, DGPO 30/70 hybrid, every 500 steps + latest (8150); one PNG per observable |
 | `ttbar_distributions` | `ttbar/distribution/pretrained_vs_dgpo_step7300` | neutrino pT, η, φ and top mass, pretrained vs DGPO 30/70 hybrid step 7300, native nu2flow bins |
 | `ttbar_ablation` | `ttbar/Unfolded_Uncertainty/method_comparison_scorecard` | six methods × (full-sample FPD, per-observable W1, five unfolded uncertainties), % vs matched pretrained; both PIDM classifier arms at step 60 |
+| `ttbar_unfolding_tilts` | `ttbar/Unfolded_Uncertainty/mtt_tilt_stress_step7300` | median unfolded-uncertainty reduction, DGPO step 7300 vs pretrained, for unstressed and five m_tt-tilted pseudo-data |
 | `tau_offsets` | `Ztautau/distribution/angular_offsets_pretrained_vs_dgpo` | Δθ, Δφ offsets for both τ, pretrained vs DGPO step 17000 vs MC, with ratio panels |
 | `tau_history` | `Ztautau/Spin_Correlation/training_history_every500` | uncertainty reduction of B (6), C_ij (9) and legacy concurrence every 500 steps to 17000; grids + one PNG per coefficient in `single/` |
 

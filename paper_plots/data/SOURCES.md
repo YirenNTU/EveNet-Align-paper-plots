@@ -26,4 +26,8 @@ Copied 2026-11-25. Paths are on yirenwu's Mac. sha256 of the copy in this repo.
 | `data/ttbar/ablation/classifier-pidm-step60/README.md` | `d8688444437a115d` | same folder, README.md |
 | `data/ttbar/ablation/fpd-full-validation.csv` | `4f861d7585ddb61a` | added by Yi-Ren 2026-11-25: full-sample FPD (fd_full definition) for every native arm incl. velocity60 (step 60); scorecard FPD column |
 
+| `data/ttbar/unfolding_tilts/per-bin.csv` | `bacd3622e86f5f94` | Preferenced Optimization for Underconstrained Physics/Paper/ttbar/step7300-unfolding-mtt-tilt-stress-run-02/per-bin.csv — ml_pipeline/scripts/stress_ttbar_unfolding_bias.py, five m_tt tilts + unstressed, Asimov + 200 replicas, epoch115 vs step7300 vs MC neutrino |
+| `data/ttbar/unfolding_tilts/summary.csv` | `6ea1dba50834dc81` | same folder, summary.csv (reconciled by the figure) |
+| `data/ttbar/unfolding_tilts/provenance.json` | `b1b0c533e95a9336` | same folder, provenance.json |
+
 `data/ttbar/ablation/event-mae.csv` (not yet present) is written by `prepare/export_ttbar_mae.py`.
