@@ -35,3 +35,6 @@ Copied 2026-11-25. Paths are on yirenwu's Mac. sha256 of the copy in this repo.
 | `data/ttbar/unfolding_tilts/provenance.json` | `b1b0c533e95a9336` | same folder, provenance.json |
 
 `data/ttbar/ablation/event-mae.csv` (not yet present) is written by `prepare/export_ttbar_mae.py`.
+| `data/ttbar/reward_history_every500/distributions-w1.csv` | `e168daf5bba5c80c` | prepare/export_ttbar_reward_w1.py (2026-11-28) on the three runs' own NERSC validation caches (ids, truth, physics_keep, candidates), steps 0–3500 every 500; unbinned W1 (circular for φ), 38,385 TT2L events, legs pooled |
+| `data/ttbar/reward_history_every500/uncertainty.csv` | `adb2bd5e682d3e51` | same export — median of 16 per-bin SVD reductions vs own step 0; per-step spectra in `<arm>-<step>-unfolding.csv` |
+| `data/ttbar/reward_history_every500/provenance.json` | `6a1f9ee953023ba9` | same export — policy and candidate hashes; steps 500/1500/2500 reproduce `reward_history/` TV and unfolding (45 checks) |

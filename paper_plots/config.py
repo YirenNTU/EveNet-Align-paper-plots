@@ -86,7 +86,7 @@ FIGURES = {
     "ttbar_reward_history": {
         "out": "ttbar/Unfolded_Uncertainty/reward_ablation_history",
         "stem": "ttbar-reward-ablation-history",
-        "data": "data/ttbar/reward_history",
+        "data": "data/ttbar/reward_history_every500",
         "arms": ["nominal", "classifier", "truth"],
         "arm_labels": {"nominal": "DGPO 30/70 hybrid", "classifier": "DGPO classifier only", "truth": "DGPO truth only"},
         "linestyles": {"nominal": "-", "classifier": ":", "truth": "-."},
