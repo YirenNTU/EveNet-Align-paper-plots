@@ -1,0 +1,13 @@
+{
+  "inputs": {
+    "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz": "190a6458b5e33ed1c0fde6160d50e16d19493e4198d5e992492d0d8048cfe102",
+    "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_p4_refit500_aligned/unfolding-step650-run-01/inputs/pretrain/CACHE_COMPLETE.json": "26ec7bb77e15394d118276f7ebf51170a7f976bc7d5f235cfc140a16c12f6b2c",
+    "/sessions/rcw-01lkhk3majwj1hfmh9aeex9f/mnt/step7300-unfolding-run-01/per-bin.csv": "33cb60870095ff60cc3afa36572284d4e91586d1240612d246c2e3ba15888178",
+    "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_p4_refit500_aligned/unfolding-latest-run-21/history/ttbar-history.csv": "d9100e50da39faffdfacab9fa0c86f4f82d871e84585c6072d4bb9b01ef1c589",
+    "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_p4_refit500_aligned/unfolding-latest-run-21/history/ttbar-per-bin-history.csv": "b9b5202761897af503e4fa164ce4d67cf4ba37ef778a55ec87620d0054788023",
+    "/sessions/rcw-01lkhk3majwj1hfmh9aeex9f/mnt/step7300-unfolding-run-01/pretrain-unfolding.csv": "5f020163f50ba3aeaeb24ae623aa5bb3f8ec41238d89b39b12f7eef667d220e0",
+    "/sessions/rcw-01lkhk3majwj1hfmh9aeex9f/mnt/step7300-unfolding-run-01/step7300-unfolding.csv": "2b2fd21a23bbd22bc94cc567331699c8e24bb008c4ffcb75c24ad9f64fba326d",
+    "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/paper_figures_ttbar_20261123/make_ttbar_figures.py": "d771318de017d0e4a34db81e49591496e630c6b692234018293404e3c3f958a1"
+  },
+  "run_id": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01"
+}

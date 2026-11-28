@@ -1,0 +1,41 @@
+{
+  "question": "Question: when the parton-level truth differs from the response sample, is the step-7300 reduction in unfolded uncertainty accompanied by a larger unfolding bias than the matched epoch-115 draw?",
+  "events": 38385,
+  "replicas": 1000,
+  "seed": 20261127,
+  "arms": {
+    "pretrain": "epoch115",
+    "step7300": "step7300"
+  },
+  "baseline": "pretrain",
+  "scenarios": [
+    "none",
+    "m_tt_linear",
+    "m_tt_bump"
+  ],
+  "stress_variable": "parton-level m_tt",
+  "m_tt_linear": {
+    "amp": 0.15,
+    "lo_gev": 300.0,
+    "hi_gev": 1000.0
+  },
+  "m_tt_bump": {
+    "amp": 0.5,
+    "mass_gev": 600.0,
+    "width_gev": 50.0
+  },
+  "unfolding": "RooUnfoldSvd kreg=7, Hunfold(2), native 4x4 (m_tt, X), absolute dphi_ll/pi",
+  "response": "full unweighted selected sample, one per branch and observable; not independent of pseudo-data",
+  "pseudo_data": "N events drawn with replacement (multinomial), frequency proportional to w(parton m_tt); unweighted counts, sigma = sqrt(count)",
+  "bias_definition": "mean over replicas of unfolded - replica truth; asimov_bias uses expected counts",
+  "startup_check": "full-sample unfolding reproduces unfold.main and the saved epoch115 table",
+  "inputs": {
+    "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz": "190a6458b5e33ed1c0fde6160d50e16d19493e4198d5e992492d0d8048cfe102",
+    "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_p4_refit500_aligned/unfolding-latest-run-21/analysis/absolute-pretrain-unfolding.csv": "46814b76d733dc30dab4d5693e4a95362c8f1acc703c5b85300fe2212ce14b8d"
+  },
+  "source_sha256": {
+    "/Users/yirenwu/Ztautau/ml_pipeline/scripts/stress_ttbar_unfolding_bias.py": "da92743a42c84daa29549812b69d3638c8da07a869b27cc79df4348057f4e65c",
+    "/Users/yirenwu/EveNet-private/downstreams/nu2flow/unfolding/unfold.py": "88f1de9bd009b80814d90608dbeed54625990a6c5d2a0a32d7de9fb14540d2e4",
+    "/Users/yirenwu/EveNet-private/downstreams/nu2flow/distributions.py": "2e5ed58ad566cc45637c0e57c6649a7f3d85fcb5c516075c9b8f44f44917d68d"
+  }
+}

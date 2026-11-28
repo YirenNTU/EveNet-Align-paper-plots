@@ -1,0 +1,560 @@
+{
+  "inputs": {
+    "nominal0": {
+      "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+      "step": 0,
+      "identity": {
+        "policy_sha256": "1d13c6a6b4ad37ac0a63e9e5993d56e6c2b416fa5c9b52543e8faf3203f3abe8",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "nominal50": {
+      "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+      "step": 50,
+      "identity": {
+        "policy_sha256": "97f9090d8ac24f391c9aa45e8ca80fc4d88a97ebb747fadd1d2a559c93d9ab94",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "nominal500": {
+      "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+      "step": 500,
+      "identity": {
+        "policy_sha256": "0798731b3c2d4b3314525c5d2eee5ca2e7ec9414a1e2621bcc8baa3823ed9c50",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "nominal1500": {
+      "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+      "step": 1500,
+      "identity": {
+        "policy_sha256": "a31d3fed3a1ad046cbf937a04ee2769c7f3edf68347e0f2b797d13e9da4e9593",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "nominal2500": {
+      "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+      "step": 2500,
+      "identity": {
+        "policy_sha256": "316e58acb38d2eb8813362a43931b197df3a1bbe0dd5f0e4eef42ca06a3f8c6b",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "nominal2950": {
+      "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+      "step": 2950,
+      "identity": {
+        "policy_sha256": "4651e130b7b64eb3aa4436e083efc9a75104e8833d54eeb0c7fd38bf9a51131e",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "truth0": {
+      "run": "paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02",
+      "step": 0,
+      "identity": {
+        "policy_sha256": "1d13c6a6b4ad37ac0a63e9e5993d56e6c2b416fa5c9b52543e8faf3203f3abe8",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "truth50": {
+      "run": "paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02",
+      "step": 50,
+      "identity": {
+        "policy_sha256": "8b0a09bf643dccaeabae88ce4feb897eaf627da7190cd073667218e70d5943b7",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "truth500": {
+      "run": "paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02",
+      "step": 500,
+      "identity": {
+        "policy_sha256": "276fd97e15db105302baf97fa401d336913fb5928f56c15cb862913042b030ae",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "truth1500": {
+      "run": "paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02",
+      "step": 1500,
+      "identity": {
+        "policy_sha256": "dbbeb68addf04c55809d74fa24262065f7c3ca97094dfe430769096314537d3c",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "truth2500": {
+      "run": "paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02",
+      "step": 2500,
+      "identity": {
+        "policy_sha256": "83396c45413a6ef062d57e176c3becd20578ca97bcb41e04109a3223b53e6628",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "truth2950": {
+      "run": "paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02",
+      "step": 2950,
+      "identity": {
+        "policy_sha256": "9872cb2b46c6f63c70ebb3e1c7a22725b124af21fa6930dae6a193816a0a20cd",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "classifier0": {
+      "run": "paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01",
+      "step": 0,
+      "identity": {
+        "policy_sha256": "1d13c6a6b4ad37ac0a63e9e5993d56e6c2b416fa5c9b52543e8faf3203f3abe8",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "classifier50": {
+      "run": "paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01",
+      "step": 50,
+      "identity": {
+        "policy_sha256": "7d13df29cdd786a66633f82a27624d6eb574dc81cd1477c40db833f555e5ba1e",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "classifier500": {
+      "run": "paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01",
+      "step": 500,
+      "identity": {
+        "policy_sha256": "5f37a60f5beab43c780376645ca8f15fc539d70528d3b94a47f0f03cb86b05c9",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "classifier1500": {
+      "run": "paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01",
+      "step": 1500,
+      "identity": {
+        "policy_sha256": "1f5891c481bf27423d0ca30673b31bb1a4a66c214b81b57619b7dc377ccb22dd",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "classifier2500": {
+      "run": "paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01",
+      "step": 2500,
+      "identity": {
+        "policy_sha256": "70952273c7082303183315852cac19c90296c182cb7dad707011a2f8a7f38bfe",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "classifier2950": {
+      "run": "paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01",
+      "step": 2950,
+      "identity": {
+        "policy_sha256": "758a351b67b8be2c342c149a5fbafe649988f3f951b2d2a0baaedc99d1d6b5fc",
+        "candidates": 1,
+        "validation_only": true,
+        "top_features": true,
+        "top_feature_protocol": "general-nu8-top-p4-outer-v1",
+        "ddim_steps": 20
+      }
+    },
+    "c20": {
+      "run": "ttbar-cartesian-c2-bce0p01-nu8-top-outer-refit1-run-01",
+      "step": 0,
+      "identity": {
+        "schema": "ttbar-raw-policy-validation-v1",
+        "policy_sha256": "3ef60440261c36581a38885fed83288fd41889e33228f8ea7fbad0f044fa7b43",
+        "weights": "live state_dict; no EMA swap",
+        "epoch": 0,
+        "global_step": 0,
+        "candidates": 1,
+        "ddim_steps": 20,
+        "seed": 42,
+        "batch_size": 2048,
+        "world_size": 1,
+        "files": [
+          {
+            "path": "/pscratch/sd/y/yiren/RL/nu2flow_dataset/mg5_test/data_mg5_test.parquet",
+            "bytes": 26180487,
+            "mtime_ns": 1776689079000000000,
+            "rows": 56343
+          }
+        ],
+        "shape_metadata": {
+          "path": "/pscratch/sd/y/yiren/RL/nu2flow_dataset/mg5_test/shape_metadata.json",
+          "sha256": "bfd8ea2b28cc67a805e3ee4c4df46acbe8c82534026edc86e5ffd8962ec932e4"
+        },
+        "normalization": {
+          "path": "/pscratch/sd/y/yiren/Preference_Optimization/ttbar-general-reco-truthnu-oracle30-full-mg5-run-02/normalization.pt",
+          "sha256": "b59e3b8fd7aec8e17b52b41eaad418cb6deec299ffa5d5c171c14923b25e12a2"
+        },
+        "policy_updates": 0
+      }
+    },
+    "c210": {
+      "run": "ttbar-cartesian-c2-bce0p01-nu8-top-outer-refit1-run-01",
+      "step": 10,
+      "identity": {
+        "schema": "ttbar-raw-policy-validation-v1",
+        "policy_sha256": "941e13711bd32e2ddc0bac65cbcdbc8fd7cdd488eb5c4e65dd2af597058aeb1b",
+        "weights": "live state_dict; no EMA swap",
+        "epoch": 0,
+        "global_step": 50,
+        "candidates": 1,
+        "ddim_steps": 20,
+        "seed": 42,
+        "batch_size": 2048,
+        "world_size": 1,
+        "files": [
+          {
+            "path": "/pscratch/sd/y/yiren/RL/nu2flow_dataset/mg5_test/data_mg5_test.parquet",
+            "bytes": 26180487,
+            "mtime_ns": 1776689079000000000,
+            "rows": 56343
+          }
+        ],
+        "shape_metadata": {
+          "path": "/pscratch/sd/y/yiren/RL/nu2flow_dataset/mg5_test/shape_metadata.json",
+          "sha256": "bfd8ea2b28cc67a805e3ee4c4df46acbe8c82534026edc86e5ffd8962ec932e4"
+        },
+        "normalization": {
+          "path": "/pscratch/sd/y/yiren/Preference_Optimization/ttbar-general-reco-truthnu-oracle30-full-mg5-run-02/normalization.pt",
+          "sha256": "b59e3b8fd7aec8e17b52b41eaad418cb6deec299ffa5d5c171c14923b25e12a2"
+        },
+        "policy_updates": 10
+      }
+    },
+    "c220": {
+      "run": "ttbar-cartesian-c2-bce0p01-nu8-top-outer-refit1-run-01",
+      "step": 20,
+      "identity": {
+        "schema": "ttbar-raw-policy-validation-v1",
+        "policy_sha256": "d81a30df8211919793d756812e7db78efb560a6174bd2733a7c82f4155571221",
+        "weights": "live state_dict; no EMA swap",
+        "epoch": 0,
+        "global_step": 100,
+        "candidates": 1,
+        "ddim_steps": 20,
+        "seed": 42,
+        "batch_size": 2048,
+        "world_size": 1,
+        "files": [
+          {
+            "path": "/pscratch/sd/y/yiren/RL/nu2flow_dataset/mg5_test/data_mg5_test.parquet",
+            "bytes": 26180487,
+            "mtime_ns": 1776689079000000000,
+            "rows": 56343
+          }
+        ],
+        "shape_metadata": {
+          "path": "/pscratch/sd/y/yiren/RL/nu2flow_dataset/mg5_test/shape_metadata.json",
+          "sha256": "bfd8ea2b28cc67a805e3ee4c4df46acbe8c82534026edc86e5ffd8962ec932e4"
+        },
+        "normalization": {
+          "path": "/pscratch/sd/y/yiren/Preference_Optimization/ttbar-general-reco-truthnu-oracle30-full-mg5-run-02/normalization.pt",
+          "sha256": "b59e3b8fd7aec8e17b52b41eaad418cb6deec299ffa5d5c171c14923b25e12a2"
+        },
+        "policy_updates": 20
+      }
+    },
+    "c230": {
+      "run": "ttbar-cartesian-c2-bce0p01-nu8-top-outer-refit1-run-01",
+      "step": 30,
+      "identity": {
+        "schema": "ttbar-raw-policy-validation-v1",
+        "policy_sha256": "12af3710e247c81ff6201ca20f9c35a77f213a677d905ba949aeea13ccfa679b",
+        "weights": "live state_dict; no EMA swap",
+        "epoch": 0,
+        "global_step": 150,
+        "candidates": 1,
+        "ddim_steps": 20,
+        "seed": 42,
+        "batch_size": 2048,
+        "world_size": 1,
+        "files": [
+          {
+            "path": "/pscratch/sd/y/yiren/RL/nu2flow_dataset/mg5_test/data_mg5_test.parquet",
+            "bytes": 26180487,
+            "mtime_ns": 1776689079000000000,
+            "rows": 56343
+          }
+        ],
+        "shape_metadata": {
+          "path": "/pscratch/sd/y/yiren/RL/nu2flow_dataset/mg5_test/shape_metadata.json",
+          "sha256": "bfd8ea2b28cc67a805e3ee4c4df46acbe8c82534026edc86e5ffd8962ec932e4"
+        },
+        "normalization": {
+          "path": "/pscratch/sd/y/yiren/Preference_Optimization/ttbar-general-reco-truthnu-oracle30-full-mg5-run-02/normalization.pt",
+          "sha256": "b59e3b8fd7aec8e17b52b41eaad418cb6deec299ffa5d5c171c14923b25e12a2"
+        },
+        "policy_updates": 30
+      }
+    },
+    "c240": {
+      "run": "ttbar-cartesian-c2-bce0p01-nu8-top-outer-refit1-run-01",
+      "step": 40,
+      "identity": {
+        "schema": "ttbar-raw-policy-validation-v1",
+        "policy_sha256": "a09bc7bd0dd3f302b71d5000d9e3a20d1366f7f2f16e2fe4008326e2d7697cec",
+        "weights": "live state_dict; no EMA swap",
+        "epoch": 0,
+        "global_step": 200,
+        "candidates": 1,
+        "ddim_steps": 20,
+        "seed": 42,
+        "batch_size": 2048,
+        "world_size": 1,
+        "files": [
+          {
+            "path": "/pscratch/sd/y/yiren/RL/nu2flow_dataset/mg5_test/data_mg5_test.parquet",
+            "bytes": 26180487,
+            "mtime_ns": 1776689079000000000,
+            "rows": 56343
+          }
+        ],
+        "shape_metadata": {
+          "path": "/pscratch/sd/y/yiren/RL/nu2flow_dataset/mg5_test/shape_metadata.json",
+          "sha256": "bfd8ea2b28cc67a805e3ee4c4df46acbe8c82534026edc86e5ffd8962ec932e4"
+        },
+        "normalization": {
+          "path": "/pscratch/sd/y/yiren/Preference_Optimization/ttbar-general-reco-truthnu-oracle30-full-mg5-run-02/normalization.pt",
+          "sha256": "b59e3b8fd7aec8e17b52b41eaad418cb6deec299ffa5d5c171c14923b25e12a2"
+        },
+        "policy_updates": 40
+      }
+    },
+    "c250": {
+      "run": "ttbar-cartesian-c2-bce0p01-nu8-top-outer-refit1-run-01",
+      "step": 50,
+      "identity": {
+        "schema": "ttbar-raw-policy-validation-v1",
+        "policy_sha256": "6c93347d126b07ca33f39b1d2cce3f20d3f662c3e626911f438ca2e1454e091a",
+        "weights": "live state_dict; no EMA swap",
+        "epoch": 1,
+        "global_step": 250,
+        "candidates": 1,
+        "ddim_steps": 20,
+        "seed": 42,
+        "batch_size": 2048,
+        "world_size": 1,
+        "files": [
+          {
+            "path": "/pscratch/sd/y/yiren/RL/nu2flow_dataset/mg5_test/data_mg5_test.parquet",
+            "bytes": 26180487,
+            "mtime_ns": 1776689079000000000,
+            "rows": 56343
+          }
+        ],
+        "shape_metadata": {
+          "path": "/pscratch/sd/y/yiren/RL/nu2flow_dataset/mg5_test/shape_metadata.json",
+          "sha256": "bfd8ea2b28cc67a805e3ee4c4df46acbe8c82534026edc86e5ffd8962ec932e4"
+        },
+        "normalization": {
+          "path": "/pscratch/sd/y/yiren/Preference_Optimization/ttbar-general-reco-truthnu-oracle30-full-mg5-run-02/normalization.pt",
+          "sha256": "b59e3b8fd7aec8e17b52b41eaad418cb6deec299ffa5d5c171c14923b25e12a2"
+        },
+        "policy_updates": 50
+      }
+    }
+  },
+  "input_events": 56343,
+  "selected_events": 38385,
+  "baseline_exact": {
+    "nominal": true,
+    "truth": true,
+    "classifier": true,
+    "c2": false
+  },
+  "svd": "native RooUnfoldSvd kreg=7 Hunfold(2), original 4x4 bins, absolute dilepton dphi/pi",
+  "distribution_style": "scripts/evaluate_ttbar_four_arm_cache.py::plot_distributions",
+  "display_binning": {
+    "nu_pt": [
+      0.0,
+      5.0,
+      10.0,
+      15.0,
+      20.0,
+      25.0,
+      30.0,
+      35.0,
+      40.0,
+      45.0,
+      50.0,
+      55.0,
+      60.0,
+      65.0,
+      70.0,
+      75.0,
+      80.0,
+      85.0,
+      90.0,
+      95.0,
+      100.0,
+      105.0,
+      110.0,
+      115.0,
+      120.0,
+      125.0,
+      130.0,
+      135.0,
+      140.0,
+      145.0,
+      150.0
+    ],
+    "nu_eta": [
+      -4.0,
+      -3.6,
+      -3.2,
+      -2.8,
+      -2.4,
+      -2.0,
+      -1.5999999999999996,
+      -1.1999999999999997,
+      -0.7999999999999998,
+      -0.3999999999999999,
+      0.0,
+      0.40000000000000036,
+      0.8000000000000007,
+      1.2000000000000002,
+      1.6000000000000005,
+      2.0,
+      2.4000000000000004,
+      2.8000000000000007,
+      3.2,
+      3.6000000000000005,
+      4.0
+    ],
+    "nu_phi": [
+      -3.141592653589793,
+      -2.748893571891069,
+      -2.356194490192345,
+      -1.9634954084936207,
+      -1.5707963267948966,
+      -1.1780972450961724,
+      -0.7853981633974483,
+      -0.39269908169872414,
+      0.0,
+      0.39269908169872414,
+      0.7853981633974483,
+      1.178097245096172,
+      1.5707963267948966,
+      1.9634954084936211,
+      2.356194490192345,
+      2.7488935718910685,
+      3.141592653589793
+    ],
+    "top_mass": [
+      100.0,
+      102.8,
+      105.6,
+      108.4,
+      111.2,
+      114.0,
+      116.8,
+      119.6,
+      122.4,
+      125.2,
+      128.0,
+      130.8,
+      133.6,
+      136.4,
+      139.2,
+      142.0,
+      144.8,
+      147.6,
+      150.4,
+      153.2,
+      156.0,
+      158.8,
+      161.6,
+      164.39999999999998,
+      167.2,
+      170.0,
+      172.8,
+      175.6,
+      178.39999999999998,
+      181.2,
+      184.0,
+      186.8,
+      189.6,
+      192.39999999999998,
+      195.2,
+      198.0,
+      200.8,
+      203.6,
+      206.39999999999998,
+      209.2,
+      212.0,
+      214.8,
+      217.6,
+      220.39999999999998,
+      223.2,
+      226.0,
+      228.79999999999998,
+      231.6,
+      234.39999999999998,
+      237.2,
+      240.0
+    ]
+  },
+  "tv": "same coarse bins plus separate underflow and overflow; lower is closer to MC",
+  "selected_static_fields": "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_pair_anchor/top-classifier-comparison-run-01/inputs/pretrain/validation/policy-step-000000"
+}

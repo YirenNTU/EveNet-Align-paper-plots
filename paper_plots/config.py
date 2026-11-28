@@ -36,6 +36,9 @@ FIGURES = {
         # native nu2flow / tt2l_two_model_unfolding bins (plot_distributions defaults)
         "bins": {"nu_pt": (0.0, 150.0, 30), "nu_eta": (-4.0, 4.0, 20),
                  "nu_phi": (-3.141592653589793, 3.141592653589793, 16), "top_mass": (100.0, 240.0, 50)},
+        # drawn bins: finer than the native bins (pT 2.5 GeV, eta 0.2, phi pi/16, mass 1.4 GeV)
+        "plot_bins": {"nu_pt": (0.0, 150.0, 60), "nu_eta": (-4.0, 4.0, 40),
+                      "nu_phi": (-3.141592653589793, 3.141592653589793, 32), "top_mass": (100.0, 240.0, 100)},
         "title": "K=1, DDIM 20 | {events:,} events",
         "width_mm": 180, "height_mm": 120,
     },
@@ -69,6 +72,55 @@ FIGURES = {
         "color_cap": {"distribution": 100.0, "unfolding": 6.0},   # |value| that saturates the color
         "width_mm": 180, "height_mm": 72,
     },
+    # Reward-only ablation: the three DGPO preferences, same scorecard layout without the PIDM rows.
+    "ttbar_reward_ablation": {
+        "out": "ttbar/Unfolded_Uncertainty/reward_ablation_scorecard",
+        "stem": "ttbar-reward-ablation-scorecard",
+        "rows": [
+            ("nominal", "dgpo_hybrid"),
+            ("truth", "dgpo_truth"),
+            ("classifier", "dgpo_classifier"),
+        ],
+        "height_mm": 40,
+    },
+    "ttbar_reward_history": {
+        "out": "ttbar/Unfolded_Uncertainty/reward_ablation_history",
+        "stem": "ttbar-reward-ablation-history",
+        "data": "data/ttbar/reward_history",
+        "arms": ["nominal", "classifier", "truth"],
+        "arm_labels": {"nominal": "DGPO 30/70 hybrid", "classifier": "DGPO classifier only", "truth": "DGPO truth only"},
+        "linestyles": {"nominal": "-", "classifier": ":", "truth": "-."},
+        "unfold_observables": ["pt_t1", "pt_t2", "pt_tt", "y_tt", "dphi_ll"],
+        "dist_observables": ["nu_pt", "nu_eta", "nu_phi", "top_mass"],
+        "dist_titles": {"nu_pt": r"Neutrino $p_T$", "nu_eta": r"Neutrino $\eta$", "nu_phi": r"Neutrino $\phi$",
+                        "top_mass": "Top-quark mass"},
+        "width_mm": 180, "height_mm": 80,
+    },
+    "ttbar_unfolding_bins": {
+        "out": "ttbar/Unfolded_Uncertainty/unfolding_bins_step7300",
+        "stem": "ttbar-unfolded-uncertainty-per-bin",
+        "data": "data/ttbar/unfolding_bins/source-table.csv",
+        "evenet_renderer": str(__import__("pathlib").Path(__file__).resolve().parents[2] / "EveNet-private/downstreams/plotting/unfolding.py") if (__import__("pathlib").Path(__file__).resolve().parents[2] / "EveNet-private").exists() else "/Users/yirenwu/EveNet-private/downstreams/plotting/unfolding.py",
+        "dgpo_label": "DGPO 30/70 hybrid",
+        "observables": ["pt_t1", "pt_tt", "y_tt", "dphi_ll"],
+        "mtt_labels": [r"$m_{t\bar t}<400$ GeV", r"$400$–$500$ GeV", r"$500$–$800$ GeV", r"$m_{t\bar t}\geq 800$ GeV"],
+        "xlabels": {"pt_t1": (r"Leading top $p_T$ [GeV]", ["<75", "75–125", "125–175", "≥175"]),
+                    "pt_tt": (r"$p_T^{t\bar t}$ [GeV]", ["<70", "70–140", "140–200", "≥200"]),
+                    "y_tt": (r"$y_{t\bar t}$", ["<−1", "−1–0", "0–1", "≥1"]),
+                    "dphi_ll": (r"$|\Delta\phi(\ell^+,\ell^-)|/\pi$", ["0–0.25", "0.25–0.5", "0.5–0.75", "0.75–1"])},
+        "width_mm": 180, "height_mm": 84,
+    },
+    "ttbar_unfolding_stress": {
+        "out": "ttbar/Unfolded_Uncertainty/mtt_stress_bias_step7300",
+        "stem": "ttbar-unfolding-bias-mtt-stress",
+        "per_bin": "data/ttbar/unfolding_stress/per-bin.csv",
+        "summary": "data/ttbar/unfolding_stress/summary.csv",
+        "provenance": "data/ttbar/unfolding_stress/provenance.json",
+        "baseline_branch": "pretrain", "model_branch": "step7300",
+        "scenarios": ["none", "m_tt_linear", "m_tt_bump"],
+        "observables": ["pt_t1", "pt_t2", "pt_tt", "y_tt", "dphi_ll"],
+        "width_mm": 180, "height_mm": 80,
+    },
     "ttbar_unfolding_tilts": {
         "out": "ttbar/Unfolded_Uncertainty/mtt_tilt_stress_step7300",
         "stem": "ttbar-unfolded-uncertainty-mtt-tilts",
@@ -94,11 +146,11 @@ FIGURES = {
         "data": "data/ztautau/offsets/histograms.npz",
         "w1": "data/ztautau/offsets/source-table.csv",
         "arms": {"epoch287": "pretrained", "step17000": "dgpo_hybrid"},
-        "dgpo_label": "DGPO",                # tau DGPO arm display name
+        "dgpo_label": "DGPO 30/70 hybrid",                # tau DGPO arm display name
         "unit": "mrad",                      # "rad" or "mrad" on the x axis
         "ratio_ylim": (0.75, 1.25),
         "log_y": False,
-        "width_mm": 180, "height_mm": 118,
+        "width_mm": 180, "height_mm": 100,
     },
     "tau_history": {
         "out": "Ztautau/Spin_Correlation/training_history_every500",
@@ -106,11 +158,15 @@ FIGURES = {
         "step_stride": 500,
         "include_last": True,
         "method": "dgpo_hybrid",
-        "dgpo_label": "DGPO",
+        "dgpo_label": "DGPO 30/70 hybrid",
         "grids": True,       # 2x3 polarization grid, 3x3 spin-correlation grid, 2-panel concurrence
         "singles": True,     # also one 88 mm PNG per coefficient
         "share_y": True,     # one y range within each grid
-        "grid_width_mm": 180, "grid_row_height_mm": 40,
+        "grid_width_mm": 180, "grid_row_height_mm": 33,
         "single_width_mm": 88, "single_height_mm": 58,
     },
 }
+
+# The reward-only scorecard inherits every other setting from the full method comparison.
+FIGURES["ttbar_reward_ablation"] = {**FIGURES["ttbar_ablation"], **FIGURES["ttbar_reward_ablation"]}
+FIGURES["ttbar_reward_ablation"].pop("extra_arms", None)

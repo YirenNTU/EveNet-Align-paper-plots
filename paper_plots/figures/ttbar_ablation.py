@@ -183,7 +183,7 @@ def make(cfg, style, out_root, formats):
         ax.set_xticks([])
         for s in ax.spines.values():
             s.set_visible(False)
-        written = savefig(fig, out_root / cfg["out"], "ttbar-method-comparison-scorecard", formats)
+        written = savefig(fig, out_root / cfg["out"], cfg.get("stem", "ttbar-method-comparison-scorecard"), formats)
         plt.close(fig)
 
     steps = ", ".join(f"{r.method} {r.policy_step:,}" for r in tab.itertuples())

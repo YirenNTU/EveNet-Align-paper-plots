@@ -44,7 +44,8 @@ def make(cfg, style, out_root, formats):
     with style.context():
         fig, axes = plt.subplots(2, 2, figsize=figsize(cfg["width_mm"], cfg["height_mm"]), layout="constrained")
         for ax, var in zip(axes.flat, OBS):
-            edges = edges_for(cfg["bins"][var])
+            native = edges_for(cfg["bins"][var])                      # reconciliation bins (saved tables)
+            edges = edges_for(cfg.get("plot_bins", cfg["bins"])[var])  # drawn bins
             ref = z[f"mc_{var}"].reshape(-1).astype(float)
             ax.hist(ref, bins=edges, histtype="step", density=True, color=METHOD_COLORS["mc"],
                     ls=METHOD_LINESTYLES["mc"], lw=1.3, label="MC neutrino")
@@ -56,19 +57,21 @@ def make(cfg, style, out_root, formats):
                 ax.hist(v, bins=edges, histtype="step", density=True, color=METHOD_COLORS[method],
                         lw=1.1, label=METHOD_PRETTY[method])
                 counts[arm] = np.histogram(v, edges)[0]
+                ncounts = np.histogram(v, native)[0]
+                nmc = np.histogram(ref, native)[0]
                 # reconcile with the saved native-bin counts of the method comparison
                 saved = check[(check.protocol == "native") & (check.arm == CHECK_ARM[arm]) & (check.observable == var)]
                 saved = saved[np.isfinite(saved.low) & np.isfinite(saved.high)].sort_values("low")
-                np.testing.assert_allclose(saved.low, edges[:-1], atol=1e-6)
+                np.testing.assert_allclose(saved.low, native[:-1], atol=1e-6)
                 # identical except single events sitting on a bin edge (float32 vs float64 mass in the two
                 # pipelines): allow |diff| <= 1 per bin, equal totals; record the count of moved events
-                diff = saved.model_count.values - counts[arm]
+                diff = saved.model_count.values - ncounts
                 assert np.abs(diff).max() <= 1 and diff.sum() == 0, f"{arm} {var} counts differ"
-                dmc = saved.mc_count.values - counts["mc"]
+                dmc = saved.mc_count.values - nmc
                 assert np.abs(dmc).max() <= 1 and dmc.sum() == 0, f"mc {var} counts differ"
                 edge_moves[f"{arm}:{var}"] = int(np.abs(diff).sum() // 2)
                 edge_moves[f"mc:{var}"] = int(np.abs(dmc).sum() // 2)
-                summ.append(dict(observable=var, arm=arm, method=METHOD_PRETTY[method], **metrics(v, ref, var, edges)))
+                summ.append(dict(observable=var, arm=arm, method=METHOD_PRETTY[method], **metrics(v, ref, var, native)))
             for i in range(len(edges) - 1):
                 rows.append(dict(observable=var, bin_low=edges[i], bin_high=edges[i + 1],
                                  **{f"{k}_counts": int(c[i]) for k, c in counts.items()}))
@@ -91,6 +94,7 @@ def make(cfg, style, out_root, formats):
 
     summ = pd.DataFrame(summ)
     m = summ.set_index(["observable", "arm"])
+    pb = ", ".join(f"{k} {(v[1]-v[0])/v[2]:.3g}" for k, v in cfg.get("plot_bins", cfg["bins"]).items())
     caption = f"""
 **Question.** Does DGPO move the predicted neutrinos and the reconstructed top mass toward the MC reference?
 
@@ -99,7 +103,7 @@ reconstructed top and antitop mass, for the pretrained model and {METHOD_PRETTY[
 {cfg['dgpo_step']:,}. Dashed black: MC neutrinos; for the mass, the same reconstructed b jet and lepton combined
 with the MC neutrino (not the parton-level top mass). {events:,} events after the original TT2L selection, raw
 K = 1 / DDIM 20, one draw per event; pretrained is the matched epoch-115 step-0 draw. Each histogram is normalized
-over the displayed range; bins are the original nu2flow bins (pT 5 GeV, η 0.4, φ π/8, mass 2.8 GeV). No uncertainty
+over the displayed range; drawn bins: {pb}. TV and counts are reconciled on the original nu2flow bins (pT 5 GeV, η 0.4, φ π/8, mass 2.8 GeV). No uncertainty
 bands are drawn. Event-wise mean absolute error to the MC reference (pretrained → DGPO): $p_T$
 {m.loc[('nu_pt','pretrained'),'mae']:.2f} → {m.loc[('nu_pt','dgpo'),'mae']:.2f} GeV, η
 {m.loc[('nu_eta','pretrained'),'mae']:.3f} → {m.loc[('nu_eta','dgpo'),'mae']:.3f}, φ
