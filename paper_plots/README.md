@@ -34,6 +34,7 @@ caption with population, reference, uncertainty definition) and `provenance.json
 | `ttbar_distributions` | `ttbar/distribution/pretrained_vs_dgpo_step7300` | neutrino pT, η, φ and top mass, pretrained vs DGPO 30/70 hybrid step 7300, native nu2flow bins |
 | `ttbar_ablation` | `ttbar/Unfolded_Uncertainty/method_comparison_scorecard` | six methods × (full-sample FPD, per-observable W1, five unfolded uncertainties), % vs matched pretrained; both PIDM classifier arms at step 60 |
 | `ttbar_reward_history` | `ttbar/Unfolded_Uncertainty/reward_ablation_history` | DGPO hybrid vs classifier-only vs truth-only, every 500 policy updates to 3500: median unfolded-uncertainty reduction (top) and marginal W1 improvement to MC (bottom) |
+| `ttbar_group_size` | `ttbar/Unfolded_Uncertainty/group_size_k3_vs_k6` | median unfolded-uncertainty reduction vs policy updates, DGPO hybrid with group size K = 3 vs K = 6, every 500 updates to 6000, shared step-0 draw |
 | `ttbar_unfolding_stress` | `ttbar/Unfolded_Uncertainty/mtt_stress_bias_step7300` | per-bin unfolding bias, DGPO step 7300 vs pretrained, and median uncertainty reduction, under unstressed and m_tt-stressed sampling pseudo-data |
 | `ttbar_unfolding_tilts` | `ttbar/Unfolded_Uncertainty/mtt_tilt_stress_step7300` | median unfolded-uncertainty reduction, DGPO step 7300 vs pretrained, for unstressed and five m_tt-tilted pseudo-data |
 | `tau_offsets` | `Ztautau/distribution/angular_offsets_pretrained_vs_dgpo` | Δθ, Δφ offsets for both τ, pretrained vs DGPO step 17000 vs MC, with ratio panels |

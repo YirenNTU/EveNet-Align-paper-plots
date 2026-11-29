@@ -96,6 +96,19 @@ FIGURES = {
                         "top_mass": "Top-quark mass"},
         "width_mm": 180, "height_mm": 80,
     },
+    "ttbar_group_size": {
+        "out": "ttbar/Unfolded_Uncertainty/group_size_k3_vs_k6",
+        "stem": "ttbar-group-size-k3-vs-k6-history",
+        "data": "data/ttbar/group_size",
+        "arms": ["k6", "k3"],
+        "arm_labels": {"k6": "DGPO hybrid, $K=6$", "k3": "DGPO hybrid, $K=3$"},
+        "linestyles": {"k6": "-", "k3": "-."},
+        "observables": ["pt_t1", "pt_t2", "pt_tt", "y_tt", "dphi_ll"],
+        "step_stride": 500,
+        "bootstrap": "bootstrap-k3-vs-k6-step6000.csv",  # paired event bootstrap at the last step
+        "grid_shape": (2, 3),        # 5 panels + legend cell
+        "width_mm": 180, "row_height_mm": 45,
+    },
     "ttbar_unfolding_bins": {
         "out": "ttbar/Unfolded_Uncertainty/unfolding_bins_step7300",
         "stem": "ttbar-unfolded-uncertainty-per-bin",

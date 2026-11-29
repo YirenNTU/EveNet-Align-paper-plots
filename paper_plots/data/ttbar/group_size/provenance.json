@@ -1,0 +1,203 @@
+{
+ "inputs": {
+  "k30": {
+   "run": "paper-ttbar-group-size-k3-batch2048-p6-oracle30-refit500-1gpu-epoch115-run-01",
+   "step": 0,
+   "policy_sha256": "1d13c6a6b4ad37ac0a63e9e5993d56e6c2b416fa5c9b52543e8faf3203f3abe8",
+   "candidates_sha256": "e68411a2479305e6e76aba28cfd5bb53460fbaccd8b1cc7aa789303fcc370b8b"
+  },
+  "k3500": {
+   "run": "paper-ttbar-group-size-k3-batch2048-p6-oracle30-refit500-1gpu-epoch115-run-01",
+   "step": 500,
+   "policy_sha256": "a212e5a7fcc989e2b4f2448c48ea369b6cf449d24d89d98454ac9fc817e6ec89",
+   "candidates_sha256": "48cb17f538647e218f332ca7a9c3f5aba14d08f001440ad1de85add6f8fc99db"
+  },
+  "k31000": {
+   "run": "paper-ttbar-group-size-k3-batch2048-p6-oracle30-refit500-1gpu-epoch115-run-01",
+   "step": 1000,
+   "policy_sha256": "bbc70b8bc35eee97add6690904afde379a7e28ccad660f5fcb90998de1bcfd9d",
+   "candidates_sha256": "e62b787e08c9059bb2c3a2d71daef972f303d919e456f3d52050d34dc951463d"
+  },
+  "k31500": {
+   "run": "paper-ttbar-group-size-k3-batch2048-p6-oracle30-refit500-1gpu-epoch115-run-01",
+   "step": 1500,
+   "policy_sha256": "51f2b708cd9043c5c87160c77234237dec911ee280c3f03c9e85d69b66849444",
+   "candidates_sha256": "77804b3af4dd11c1c78489012a1561485fd499c37620ca9a8e228500cffa4f15"
+  },
+  "k32000": {
+   "run": "paper-ttbar-group-size-k3-batch2048-p6-oracle30-refit500-1gpu-epoch115-run-01",
+   "step": 2000,
+   "policy_sha256": "89bb095cc7251702ac6b3b4ec20889b7ddd488119626caebc93c537b33832e3b",
+   "candidates_sha256": "f52d994b296bcac7064b47b901ceeb356d7903a63a977aefff391e6e15fd56b4"
+  },
+  "k32500": {
+   "run": "paper-ttbar-group-size-k3-batch2048-p6-oracle30-refit500-1gpu-epoch115-run-01",
+   "step": 2500,
+   "policy_sha256": "b4e0cdc9582364d0525d6b96f823b8c7b53e0dd40d60856c80fe4173c7858716",
+   "candidates_sha256": "1d3788bb3b30ed6d89df8f46ae336fd9c96711a2772483b50d8a50de088fbaa2"
+  },
+  "k33000": {
+   "run": "paper-ttbar-group-size-k3-batch2048-p6-oracle30-refit500-1gpu-epoch115-run-01",
+   "step": 3000,
+   "policy_sha256": "c64a55b8e29dee57494d0c0a69ea5a19c41549665182b01ee02a94d7fb95308e",
+   "candidates_sha256": "13c18fb89047fb64c17f9e0cfed578cfad17473d51aaa28bd8ed3e6bf5967b70"
+  },
+  "k33500": {
+   "run": "paper-ttbar-group-size-k3-batch2048-p6-oracle30-refit500-1gpu-epoch115-run-01",
+   "step": 3500,
+   "policy_sha256": "03be064511a90945908ce246d974bd50edc58352a0bb48cf9ccded4984e5ea4d",
+   "candidates_sha256": "dea56f4dcd40e3c8ca1e947d63072b3103b5ba92810fa28768fd7c5de0848a64"
+  },
+  "k34000": {
+   "run": "paper-ttbar-group-size-k3-batch2048-p6-oracle30-refit500-1gpu-epoch115-run-01",
+   "step": 4000,
+   "policy_sha256": "33738737572acade1bc2e33390fdc0f886a9e2d62d5eb3226e7fbd0939785c02",
+   "candidates_sha256": "474ce28838c96ca4fcb05e9b60bdd35733393a971223cbec06fb0d83caaeb6ac"
+  },
+  "k34500": {
+   "run": "paper-ttbar-group-size-k3-batch2048-p6-oracle30-refit500-1gpu-epoch115-run-01",
+   "step": 4500,
+   "policy_sha256": "b2de5c23f47e10f730138e5728d529fd245ed1d8cdcebb4f999d3cd06e52527e",
+   "candidates_sha256": "3a3b1b0a8eeef8788e42141bb492a0ddf16eabea7a45dff3f0168e3aa54ea1ec"
+  },
+  "k35000": {
+   "run": "paper-ttbar-group-size-k3-batch2048-p6-oracle30-refit500-1gpu-epoch115-run-01",
+   "step": 5000,
+   "policy_sha256": "b7c48ae06f51519e9493a7ec8f2f6037840a62349c3dd059940a9fb42d5c8d6b",
+   "candidates_sha256": "70de86ecdca89f8a7b07606d729c3f65da4554f5fa3b78de4006343e08620f45"
+  },
+  "k35500": {
+   "run": "paper-ttbar-group-size-k3-batch2048-p6-oracle30-refit500-1gpu-epoch115-run-01",
+   "step": 5500,
+   "policy_sha256": "7ab82ec004f1116dd285b603b67dd8be59eec70d353596a1940a1471e951ba8d",
+   "candidates_sha256": "548e3833c7bfc9e1cd554d7d5e74f55a55ddf7bcf43453e39027f746c7796bf4"
+  },
+  "k36000": {
+   "run": "paper-ttbar-group-size-k3-batch2048-p6-oracle30-refit500-1gpu-epoch115-run-01",
+   "step": 6000,
+   "policy_sha256": "9f6621fca42787bedba83548d8493bb0c8c4e1257358d481d1d4c5dfd1e673af",
+   "candidates_sha256": "bc8099d4ba11ea0de38d8d62b5702647f6cc8b2637d402c97ff9b21c9278fcc4"
+  },
+  "k60": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "step": 0,
+   "policy_sha256": "1d13c6a6b4ad37ac0a63e9e5993d56e6c2b416fa5c9b52543e8faf3203f3abe8",
+   "candidates_sha256": "e68411a2479305e6e76aba28cfd5bb53460fbaccd8b1cc7aa789303fcc370b8b"
+  },
+  "k6500": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "step": 500,
+   "policy_sha256": "0798731b3c2d4b3314525c5d2eee5ca2e7ec9414a1e2621bcc8baa3823ed9c50",
+   "candidates_sha256": "d17dc9bc3a17ab84129a1c56e73bcdb6673892c6553c7a0cec049dc298c07f7f"
+  },
+  "k61000": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "step": 1000,
+   "policy_sha256": "b4c5643a9cde3e2de7618a0c47db17ce8c598dc3eb1f243ee28f9f59a09bd2ca",
+   "candidates_sha256": "63e7c258895b82c3df23501707008d47b6c20a30bc4d2fdfdceca78f6b1bf5b5"
+  },
+  "k61500": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "step": 1500,
+   "policy_sha256": "a31d3fed3a1ad046cbf937a04ee2769c7f3edf68347e0f2b797d13e9da4e9593",
+   "candidates_sha256": "730ff39c083b37082797f4f2adfa38158cd0a89a9eaf604a1811fbe4e1a3d25e"
+  },
+  "k62000": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "step": 2000,
+   "policy_sha256": "cfbdcae34b9f8233400a37bc7d5e83ac0b8fd46903b642bd4b1a427c5334a36c",
+   "candidates_sha256": "69169654dfda285a6676df8644ad969751becaf1679d13ccb606d544f374b36b"
+  },
+  "k62500": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "step": 2500,
+   "policy_sha256": "316e58acb38d2eb8813362a43931b197df3a1bbe0dd5f0e4eef42ca06a3f8c6b",
+   "candidates_sha256": "aabf0cc77621a5c358ce139744ed397e871b67dd53590cae85c45d287cc1f52f"
+  },
+  "k63000": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "step": 3000,
+   "policy_sha256": "f690e271e18ac9378fa24c7e96ac0c35bc6fb57c3588a332bbc964520ad9e536",
+   "candidates_sha256": "af272df8b01b220f0a329635d958c9ad543bd28b18597a4be573c250ef06a11f"
+  },
+  "k63500": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "step": 3500,
+   "policy_sha256": "4b2e23b41063305ff3e0d4077c86a2f64635b6adc59649ae6e7ac2f0116336fd",
+   "candidates_sha256": "2231b6a895c206fd2bf707ed5f9927b4099f76448115fcc590ebaf1a3d1396a3"
+  },
+  "k64000": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "step": 4000,
+   "policy_sha256": "b87892e7f50bd5a7e2dd9632f7180dfb250a04dc1cce52d451ba61a6e8ed51f5",
+   "candidates_sha256": "7ffa044dc92a5b0d74fb0ec98560c2edeaa2ac3c44f62cd9ac479c1f21d1d18e"
+  },
+  "k64500": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "step": 4500,
+   "policy_sha256": "d148e3aade4044df42c71f7c22bae3f3940b5fcef188042bc9f23a4e8032b61a",
+   "candidates_sha256": "e4ebf54b6b26d3f2f9e35bd3c71110bee76d7189e989e17a220be36619384727"
+  },
+  "k65000": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "step": 5000,
+   "policy_sha256": "252e3e44826adf50c22d1d5fd682191b727b2ffd59be2d80b01003de89de1df3",
+   "candidates_sha256": "e0bff18692f5af0804ae7c3dded5a0613d880b35509fac462df2c125a50b3bc5"
+  },
+  "k65500": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "step": 5500,
+   "policy_sha256": "5fa39ce0e8cdce86217cc15f4f4ee77835f513a7511ca584e647a00cd55d7e7b",
+   "candidates_sha256": "2cdabfccf62c6fe26f0e3b4e7446dbf6dfa239c24f9df052357b531c9e09de4d"
+  },
+  "k66000": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "step": 6000,
+   "policy_sha256": "3124d8897f9988aa1b9aa5d34e27e768d98e9512141a332892f53e8dc3ac5c2d",
+   "candidates_sha256": "b395aa63d1083380d8c7ea67963036720d7e07959d1c3e61bd4daab6614db911"
+  }
+ },
+ "steps": [
+  0,
+  500,
+  1000,
+  1500,
+  2000,
+  2500,
+  3000,
+  3500,
+  4000,
+  4500,
+  5000,
+  5500,
+  6000
+ ],
+ "selected_events": 38385,
+ "sampling": "raw K1 DDIM20, seed 42 (each run's own validation cache)",
+ "svd": "native RooUnfoldSvd kreg=7 Hunfold(2), original 4x4 bins, absolute dilepton dphi/pi",
+ "difference": "group size K only (K3 also runs six training timesteps per pass instead of three; execution detail); 2,048 events per update in both",
+ "policy_update_seconds": {
+  "k3": 8.820686071998207,
+  "k6": 17.296729845259105
+ },
+ "timing_window": "steps 5900-5999, one A100-SXM4-80GB, policy update only",
+ "checks": [
+  "k31000 archived spectra",
+  "k61000 archived spectra",
+  "k34000 archived spectra",
+  "k64000 archived spectra",
+  "k35500 archived spectra",
+  "k65500 archived spectra",
+  "k36000 archived spectra",
+  "k66000 archived spectra",
+  "k60 reward_history_every500",
+  "k6500 reward_history_every500",
+  "k61000 reward_history_every500",
+  "k61500 reward_history_every500",
+  "k62000 reward_history_every500",
+  "k62500 reward_history_every500",
+  "k63000 reward_history_every500",
+  "k63500 reward_history_every500",
+  "65 matched-trend medians per arm"
+ ]
+}
