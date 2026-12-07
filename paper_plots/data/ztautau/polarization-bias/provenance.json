@@ -1,0 +1,32 @@
+{
+  "sample": "Simulated Z to tau pairs",
+  "checkpoint_paths": {
+    "Pretrain epoch 287": "/pscratch/sd/y/yiren/paper_release/full-validation-paper-run-01/tau/snapshots/pretrain.ckpt",
+    "Combined DGPO step 17000": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ztautau/paper-tau-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch287-run-01/checkpoints/dgpo-epoch=83-next_ep=83-step=17000.ckpt",
+    "Truth-only DGPO step 3000": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ztautau/paper-tau-truth-uniform-winner-reference500-k6-epoch287-run-02/checkpoints/dgpo-epoch=14-next_ep=14-step=3000.ckpt"
+  },
+  "files": {
+    "shapes.csv": {
+      "sha256": "c0208fef9e3ff1901772d27a0603a19b354aa3b622fd58a6d908b9be79e9a788",
+      "source": "EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/direct-shapes/shapes.csv"
+    },
+    "ratios.csv": {
+      "sha256": "c9d5f613c07a3ada5126ed7740d16999ea127fcc7636a63dab061e204d003e7d",
+      "source": "EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/ratios.csv"
+    },
+    "shape-tv.csv": {
+      "sha256": "f27b3b5b713bf3ed64e4447d349c0c59e797fe51e71b9c23ba6eeabe647c57de",
+      "source": "EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/direct-shapes/shape-tv.csv"
+    },
+    "shape-tv-summary.json": {
+      "sha256": "e423890fd6b8bf64b9cadd1bf8d8d723562988425d1cf21b2415f228d9976270",
+      "source": "EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/direct-shapes/shape-tv-summary.json"
+    },
+    "fit-results.csv": {
+      "sha256": "31dcf2e2edec316e461d1c6d55e1da51a0ddd61becb0beae03af256ed8a2b718",
+      "source": "EveNet-Align_paper/figure/bias-test/fit-results.csv"
+    }
+  },
+  "shape_collection_script": "Ztautau/ml_pipeline/scripts/plot_tau_bias_over_sm.py",
+  "metric_script": "Ztautau/ml_pipeline/scripts/summarize_tau_polarized_shape_bias.py"
+}

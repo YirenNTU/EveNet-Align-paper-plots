@@ -1,0 +1,46 @@
+{
+  "metric": "TV in percentage points = 50 * sum of absolute bin fraction differences from MC truth.",
+  "endpoint": "Descriptive direct shape comparison. Equal average of six TVs over three polarized samples and two decay groups. Ten bins; each histogram normalized separately. SM is used only for the shift metric.",
+  "shift_error": "Half the L1 norm of (polarized minus SM) model bin fractions minus the same MC truth shift, in percentage points.",
+  "selections": {
+    "individual-cuts": {
+      "pretrain_tv_pp": 5.426565289830193,
+      "phypo_tv_pp": 3.6681023603934158,
+      "pretrain_shift_error_pp": 2.6316640100181714,
+      "phypo_shift_error_pp": 2.645910765798303,
+      "relative_reduction_pct": 32.40471339637752
+    },
+    "no-cuts": {
+      "pretrain_tv_pp": 5.541588263112627,
+      "phypo_tv_pp": 3.832979042167176,
+      "pretrain_shift_error_pp": 2.699779735944878,
+      "phypo_shift_error_pp": 2.681880128690205,
+      "relative_reduction_pct": 30.832482310509135
+    },
+    "overlap": {
+      "pretrain_tv_pp": 5.175723114514656,
+      "phypo_tv_pp": 3.38182159310337,
+      "pretrain_shift_error_pp": 2.4838825509418068,
+      "phypo_shift_error_pp": 2.548327263180034,
+      "relative_reduction_pct": 34.65992058927028
+    }
+  },
+  "individual_cut_95pct_mc_interval_relative_reduction": [
+    30.683167553532332,
+    33.34606315815151
+  ],
+  "individual_cut_95pct_mc_interval_shift_error_phypo_minus_pretrain_pp": [
+    -0.10713314142490651,
+    0.1033724825585921
+  ],
+  "pairs_per_sample": {
+    "plus": 219006,
+    "minus": 267709,
+    "half": 241392
+  },
+  "bootstrap": {
+    "replicates": 2000,
+    "seed": 42,
+    "method": "Percentile interval from independent resampling within each sample; both legs and all three curves share each event draw. Conditional on frozen checkpoints."
+  }
+}

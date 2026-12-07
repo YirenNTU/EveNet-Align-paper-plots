@@ -41,3 +41,15 @@ Copied 2026-11-25. Paths are on yirenwu's Mac. sha256 of the copy in this repo.
 | `data/ttbar/group_size/per-bin.csv` | `2d5a50c23d30d740` | prepare/export_ttbar_group_size.py (2026-11-28) on the K3 run (paper-ttbar-group-size-k3-batch2048-p6-...-run-01) and K6 nominal run validation caches, steps 0–6000 every 500; per-bin SVD sigmas vs shared step 0 |
 | `data/ttbar/group_size/provenance.json` | `537ee5e4167f5e0c` | same export — policy/candidate hashes, policy-update timing (EveNet-private/artifacts/ttbar_k3_p6_unfolding/step-006000), reproduces that study's matched-trend.csv medians and archived spectra |
 | `data/ttbar/group_size/bootstrap-k3-vs-k6-step6000.csv` | `39df31eb10dfea28` | EveNet-private/artifacts/ttbar_k3_p6_unfolding/step-006000/summary.csv, K3-vs-K6 rows — paired event bootstrap (1,000 replicates) of the per-bin K3/K6 sigma ratio at step 6000 |
+
+## Z → ττ polarization bias test
+
+Frozen on 2026-12-08. [Study guide](ztautau/polarization-bias/README.md).
+
+| File | SHA-256 (first 16) | Source |
+| --- | --- | --- |
+| `data/ztautau/polarization-bias/shapes.csv` | `c0208fef9e3ff190` | `EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/direct-shapes/shapes.csv` |
+| `data/ztautau/polarization-bias/ratios.csv` | `c9d5f613c07a3ada` | `EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/ratios.csv` |
+| `data/ztautau/polarization-bias/shape-tv.csv` | `f27b3b5b713bf3ed` | `EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/direct-shapes/shape-tv.csv` |
+| `data/ztautau/polarization-bias/shape-tv-summary.json` | `e423890fd6b8bf64` | `EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/direct-shapes/shape-tv-summary.json` |
+| `data/ztautau/polarization-bias/fit-results.csv` | `31dcf2e2edec316e` | `EveNet-Align_paper/figure/bias-test/fit-results.csv` |
