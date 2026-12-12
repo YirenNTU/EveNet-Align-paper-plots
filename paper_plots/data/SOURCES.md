@@ -53,3 +53,26 @@ Frozen on 2026-12-08. [Study guide](ztautau/polarization-bias/README.md).
 | `data/ztautau/polarization-bias/shape-tv.csv` | `f27b3b5b713bf3ed` | `EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/direct-shapes/shape-tv.csv` |
 | `data/ztautau/polarization-bias/shape-tv-summary.json` | `e423890fd6b8bf64` | `EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/direct-shapes/shape-tv-summary.json` |
 | `data/ztautau/polarization-bias/fit-results.csv` | `31dcf2e2edec316e` | `EveNet-Align_paper/figure/bias-test/fit-results.csv` |
+| `data/ztautau/polarization-bias/overlap-bootstrap.json` | `36614eccf285041c` | `Preferenced Optimization for Underconstrained Physics/Ztautau polarization over SM bias test run 01/overlap-bootstrap-run-01/bootstrap_overlap_tv.py` (2026-12-10): 2,000 paired event-bootstrap replicates of the TV and shift-error metric for the overlap selection (same events for every curve); point histograms asserted equal to shapes.csv overlap rows. Paper figure: ztautau_polarization_shapes (overlap). |
+
+## Synthetic toy (toy v9)
+
+Frozen on 2026-12-10. Protocol: `Ztautau/ml_pipeline/experiments/dgpo_toy/UNDERCONSTRAINED_PROTOCOL.md` (Toy v9 sections). Run: `Ztautau/ml_pipeline/artifacts/dgpo_toy/mirror_s3_v9_data16384_kin_plr5e-4_clr5e-5_s15000`, one seed, policy step 15,000.
+
+| File | SHA-256 (first 16) | Source |
+| --- | --- | --- |
+| `data/toy/v9/conditional-width.npz` | `9fce29029345b0b4` | `experiments/dgpo_toy/v9_paper_figures.py sample` (2026-12-10): 200,000 events, seed 98001, aligned width-normalized histograms per model and per side, 80 bins on [−4, 4] |
+| `data/toy/v9/poi-toys-summary.json` | `91dae2da0dfd0618` | run folder `v5_poi_toys_step15000_summary.json` (`mirror_v5_poi_toys.py --toy v9`): per-bin relative unfolded uncertainty and Asimov sigma(xi), mean of 5 replicas |
+| `data/toy/v9/eval-step15000.json` | `3e636192b9345fcf` | run folder `v5_eval_step15000.json` (`mirror_v5_eval.py --toy v9`, 400k panel): lambda, kappa, sigma(xi) for the text and table |
+
+## Z->tautau polarized bias test
+
+Frozen on 2026-12-10 (user: replaces the ttbar m_tt stress test in the paper).
+
+| File | SHA-256 (first 16) | Source |
+| --- | --- | --- |
+| `data/ztautau/polarized-bias/ratios.csv` | `50a03da8942dbbe8` | `Preferenced Optimization for Underconstrained Physics/Ztautau polarization over SM bias test run 01/ratios.csv`: signed cos(theta_k) shape ratios polarized / nominal, 10 bins, MC truth, pretrain epoch 287, combined DGPO step 17000, truth-only step 3000 |
+| `data/ztautau/polarized-bias/fit-summary.json` | `c9d5f613c07a3ada` | `.../Ztautau polarized fit epoch287 vs step17000 run 01/response-truth-reference-run-01/fit-summary.json`: forward-folding fit of the plus / minus / half samples with each model's nominal response; entries [fit, err down, fiducial MC truth moment, err up, sigma] |
+| `data/ztautau/polarized-bias/truth-reference-preselected.json` | `1d81b3b1d4efb385` | `.../Ztautau polarized fit epoch287 vs step17000 run 01/truth-reference-preselected-run-01/` (compute_preselected_truth_reference.py, MyEve env): fiducial MC B_Ak, B_Bk, C_kk moments on the preselected events only and on the overlap events, [value, MC SE]. The fit target stays the all-event fiducial reference in fit-summary.json (the nominal response includes preselection efficiency; see "Ztautau four sample nominal response closure run 01") |
+| `data/toy/v9/eval-pidm-100-dgpo.json` | `99fe3d0b1895cfd5` | `Preferenced Optimization for Underconstrained Physics/Paper/toy/mirror-v9-run-05-pidm-100/v5_eval_pidm_dgpo.json` (2026-12-10): toy v9 run 05, 400k panel, pretrained, PIDM and DGPO combined (oracle30) after 25/50/75/100 updates. Paper: Table (tab:toy), 100-update rows. |
+| `data/toy/v9/eval-pidm-100-clf.json` | `45ab14329e655664` | same run, `v5_eval_pidm_clf.json`: PIDM + classifier after 25/50/75/100 updates. |

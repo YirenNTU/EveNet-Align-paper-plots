@@ -26,6 +26,14 @@ Every figure folder in `output/` also gets `source-table.csv` (the plotted numbe
 caption with population, reference, uncertainty definition) and `provenance.json` (input hashes). Run details
 (steps, event counts, sampler) live in the caption, not on the figure.
 
+**As few words on the plot as possible** (user rule, 2026-12-10). The plot keeps only what a reader needs to
+decode it: axis labels with units, tick labels, and a short legend. Everything descriptive goes in `CAPTION.md`:
+no figure or panel titles, no in-panel labels that say what a panel shows (e.g. "More probable solution": write
+"left: ..., right: ..." in the caption), no settings or numbers boxes. Shorten legend entries to the distinguishing
+word ("Classifier only", not "DGPO classifier only") and name the shared part once in the caption. Panels that
+share an axis quantity share one axis label (`fig.supxlabel`). When a caption gains a word the plot lost, check
+the caption still says it.
+
 ## Figures
 
 | key | output folder | shows |
@@ -39,9 +47,27 @@ caption with population, reference, uncertainty definition) and `provenance.json
 | `ttbar_unfolding_tilts` | `ttbar/Unfolded_Uncertainty/mtt_tilt_stress_step7300` | median unfolded-uncertainty reduction, DGPO step 7300 vs pretrained, for unstressed and five m_tt-tilted pseudo-data |
 | `tau_offsets` | `Ztautau/distribution/angular_offsets_pretrained_vs_dgpo` | Δθ, Δφ offsets for both τ, pretrained vs DGPO step 17000 vs MC, with ratio panels |
 | `tau_history` | `Ztautau/Spin_Correlation/training_history_every500` | uncertainty reduction of B (6), C_ij (9) and legacy concurrence every 500 steps to 17000; grids + one PNG per coefficient in `single/` |
+| `toy_normalized_conditional` | `toy/normalized_conditional` | **paper Fig. `fig:toy_conditional`**: toy v9, generated solutions around both solutions on one axis (solutions at ±4 w), target vs pretrained vs distribution-level / event-level / combined preference, policy step 15,000 |
+| `toy_conditional_width` | `toy/conditional_width` | same toy v9 histograms as two panels (less / more probable solution), offset from the nearest solution in units of the peak width w |
+| `toy_unfolded_per_bin` | `toy/unfolded_uncertainty_per_bin` | toy v9 relative unfolded uncertainty per cos ω bin (top) and reduction vs pretrained (bottom), mean of 5 replicas |
+| `ztautau_polarization_shapes` | `ztautau/polarization_shapes` | **paper Fig. `fig:ztautau_bias`** (bias test): signed cos θ_k per τ leg, nominal and P = +1 / −1 / 0.5 samples, hadronic and leptonic rows, truth vs pretrained (epoch 287) vs DGPO (step 17000), `overlap` selection (same events for every curve) |
+| `ztautau_polarized_bias` | `ztautau/polarized_bias` | bias test as ratios: polarized / nominal shape per sample (not in the paper; the fitted B_k, C_kk are the paper table `tab:ztautau_bias`, from `data/ztautau/polarized-bias/fit-summary.json`) |
 
 Every module re-derives what it plots from the saved inputs and asserts agreement with the saved summaries
 (per-bin → median, sigma → reduction, histogram counts), so a wrong input fails loudly instead of plotting.
+
+### Toy and bias-test figures (added 2026-12-12)
+
+```
+python plot.py --only toy_normalized_conditional toy_conditional_width toy_unfolded_per_bin \
+                      ztautau_polarization_shapes ztautau_polarized_bias --formats pdf png
+```
+
+The two figures marked **paper** above reproduce the PDFs in the Overleaf project pixel for pixel. The toy figures share
+`_TOY_COMMON` in `config.py` (legend names, Okabe-Ito colours, line widths); check a new palette with
+`python styles/cvd_check.py` (edit its `sets`; needs `pip install colorspacious`). Axes follow EveNet_Result_Plot (`styles/result_plot.py`). The toy figures are drawn on
+a large canvas (`fig_in`) and scaled down in LaTeX, so change font sizes and widths together with `fig_in`.
+`ztautau_polarization_shapes` takes `"selection"`: `overlap` (paper), `no-cuts` or `individual-cuts`.
 
 ## Data
 

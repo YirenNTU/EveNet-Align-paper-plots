@@ -183,3 +183,106 @@ FIGURES = {
 # The reward-only scorecard inherits every other setting from the full method comparison.
 FIGURES["ttbar_reward_ablation"] = {**FIGURES["ttbar_ablation"], **FIGURES["ttbar_reward_ablation"]}
 FIGURES["ttbar_reward_ablation"].pop("extra_arms", None)
+
+# ------------------------------------------------------------------ synthetic toy (toy v9, 2026-12-10)
+# Overlaid lines; Okabe-Ito colors (see "colors" below); axes in the
+# EveNet_Result_Plot look (styles/result_plot.py). Drawn on a large canvas and scaled down in LaTeX.
+_TOY_COMMON = {
+    "arms": ["classifier", "truth", "hybrid"],
+    "arm_method": {"target": "mc", "pretrained": "pretrained", "classifier": "dgpo_classifier",
+                   "truth": "dgpo_truth", "hybrid": "dgpo_hybrid"},
+    # as few words on the plot as possible: "DGPO", panel meaning and settings go in the caption
+    # user's names (2026-12-10), by the information each preference uses: distribution-level (classifier term
+    # only), event-level (oracle term only, matched simulation truth), combined (both); "preference", "DGPO" and
+    # lambda_phys are given in the caption
+    "labels": {"target": "Target distribution", "pretrained": "Pretrained model", "classifier": "Distribution-level",
+               "truth": "Event-level", "hybrid": "Combined"},
+    "linestyles": {"target": "--", "pretrained": "-", "classifier": "-", "truth": "-", "hybrid": "-"},
+    # Okabe-Ito hues at full strength (user, 2026-12-10: event-level and combined were too close as two blues).
+    # Checked under simulated deutan/protan/tritan (CAM02-UCS): event-level vs combined >= 49; weakest pair
+    # pretrained vs distribution-level 21 (deutan) with the lighter grey.
+    "colors": {"target": "#000000", "pretrained": "#BBBBBB", "classifier": "#009E73", "truth": "#D55E00",
+               "hybrid": "#0072B2"},
+    "line_lw": 2.0, "target_lw": 2.2,
+}
+FIGURES["toy_conditional_width"] = {
+    **_TOY_COMMON,
+    "out": "toy/conditional_width",
+    "stem": "toy-conditional-width",
+    "data": "data/toy/v9/conditional-width.npz",
+    "npz_key": {"target": "target", "pretrained": "pretrained", "classifier": "classifier_only",
+                "truth": "truth_only", "hybrid": "hybrid"},
+    "arms": ["pretrained", "classifier", "truth", "hybrid"],
+    "rebin": 2,                # saved bins are 0.1 w; drawn at 0.2 w
+    "xlabel": r"Offset from nearest solution / $w$",
+    "fig_in": (15.0, 5.6),     # printed at 180 mm (about 0.47x)
+}
+FIGURES["toy_normalized_conditional"] = {
+    **FIGURES["toy_conditional_width"],      # same data, arms, binning and colors; one axis instead of two panels
+    "out": "toy/normalized_conditional",
+    "stem": "toy-normalized-conditional",
+    "gap": 4.0,                # solutions drawn at -4 w and +4 w (as mirror_v5_normalized_conditional.py)
+}
+FIGURES["toy_unfolded_per_bin"] = {
+    **_TOY_COMMON,
+    "out": "toy/unfolded_uncertainty_per_bin",
+    "stem": "toy-unfolded-uncertainty-per-bin",
+    "data": "data/toy/v9/poi-toys-summary.json",
+    "summary_key": {"target": "perfect", "pretrained": "S1", "classifier": "classifier_only",
+                    "truth": "oracle_only", "hybrid": "oracle30"},
+    "edges": [-1.0, -0.5, 0.0, 0.5, 1.0],
+    "fig_in": (7.5, 7.4),      # printed at 88 mm (about 0.46x)
+}
+
+# ------------------------------------------------------------------ Z->tautau polarized bias test (2026-12-10)
+# User 2026-12-10: replaces the ttbar m_tt stress test in the paper; the 10-bin signed cos(theta_k) shape is the
+# main bias evidence, the fitted B_k / C_kk a table. Paper palette: MC reference black dashed, pretrained grey,
+# DGPO (combined preference) blue, as in the toy figures.
+FIGURES["ztautau_polarized_bias"] = {
+    "out": "ztautau/polarized_bias",
+    "stem": "ztautau-polarized-bias",
+    "data": "data/ztautau/polarized-bias/ratios.csv",
+    # user 2026-12-10: MC truth and the models must use the same events (an earlier bug took the truth from a
+    # different, partly non-preselected population). "overlap" = events passing the truth selection and every
+    # model's analysis selection, from the same preselected prediction inputs; the SM denominator likewise.
+    "selection": "overlap",
+    "curves": {"target": "MC truth", "pretrained": "Pretrain epoch 287", "hybrid": "Combined DGPO step 17000"},
+    "labels": {"target": "Truth", "pretrained": "Pretrained model", "hybrid": "DGPO"},
+    "colors": {"target": "#000000", "pretrained": "#BBBBBB", "hybrid": "#0072B2"},
+    "linestyles": {"target": "--", "pretrained": "-", "hybrid": "-"},
+    "line_lw": 2.0, "target_lw": 2.2,
+    "groups": ["hadronic", "leptonic"],
+    "samples": ["plus", "minus", "half"],
+    "ylim": (0.4, 1.7),
+    "xlabel": r"Signed $\cos\theta_k$",
+    "ylabel": "Polarized / nominal (normalized shapes)",
+    # user 2026-12-10: "fig 8 要清楚一點": label the panels on the figure itself
+    "sample_titles": {"plus": r"$P=+1$", "minus": r"$P=-1$", "half": r"$P=0.5$"},
+    "group_titles": {"hadronic": r"Hadronic $\tau$ ($\pi$, $\rho$)", "leptonic": r"Leptonic $\tau$ ($e$, $\mu$)"},
+    "fig_in": (15.0, 9.0),     # printed at 180 mm
+}
+
+# user 2026-12-10: the paper uses the latest (frozen 2026-12-08) bias study, direct shapes vs truth, same events.
+FIGURES["ztautau_polarization_shapes"] = {
+    "out": "ztautau/polarization_shapes",
+    "stem": "ztautau-polarization-shapes",
+    "data": "data/ztautau/polarization-bias/shapes.csv",
+    # "overlap" = the paper figure (Fig. ztautau_bias, Overleaf 2026-12-10): truth and both models on the same events,
+    # those passing the truth selection and every model's analysis selection. "no-cuts" (all preselected events, no cut
+    # on model outputs) and "individual-cuts" are also in shapes.csv.
+    "selection": "overlap",
+    "curves": {"target": "MC truth", "pretrained": "Pretrain epoch 287", "hybrid": "Combined DGPO step 17000"},
+    "labels": {"target": "Truth", "pretrained": "Pretrained model", "hybrid": "DGPO"},
+    "colors": {"target": "#000000", "pretrained": "#BBBBBB", "hybrid": "#0072B2"},
+    "linestyles": {"target": "--", "pretrained": "-", "hybrid": "-"},
+    "line_lw": 2.2, "target_lw": 2.4,
+    "groups": ["hadronic", "leptonic"],
+    "samples": ["sm", "plus", "minus", "half"],
+    "sample_titles": {"sm": "Nominal", "plus": r"$P=+1$", "minus": r"$P=-1$", "half": r"$P=0.5$"},
+    "group_titles": {"hadronic": r"Hadronic $\tau$ ($\pi$, $\rho$)", "leptonic": r"Leptonic $\tau$ ($e$, $\mu$)"},
+    "ylim": (2.0, 18.0),
+    "xlabel": r"Signed $\cos\theta_k$",
+    "ylabel": "Legs per bin (%)",
+    "fig_in": (18.0, 8.8),
+}
+
