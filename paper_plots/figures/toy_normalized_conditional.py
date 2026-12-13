@@ -1,10 +1,10 @@
 """Toy v9: the normalized conditional distribution, all events stacked on one axis.
 
-Same histograms as toy_conditional_width (data/toy/v9/conditional-width.npz): each generated z is projected on the
+Same histograms as toy_conditional_width (per-event offsets, data/toy/v9/conditional-events.npz): each generated z is projected on the
 line joining its event's two solutions, oriented so the solution favoured by h(c) is on the right, and its offset
 from the nearer solution is divided by that event's true peak width w(c). Here the two solutions are drawn on one
 axis, the less probable at -4 and the more probable at +4 (in units of w), as in mirror_v5_normalized_conditional.py.
-The saved offsets cover [-4, 4] per solution, so the two halves join exactly at 0 without resampling.
+With range (-4, 4) and gap 4 the two halves join exactly at 0.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator, MultipleLocator
 
 from figures.common import repo_path, savefig, sha256, write_outputs
-from figures.toy_conditional_width import load
+from figures.toy_conditional_width import load, source
 from styles import result_plot as rp
 
 
@@ -22,6 +22,7 @@ def make(cfg, style, out_root, formats):
     """One panel, overlaid lines; colors from the figure's config entry, axes as styles/result_plot.py."""
     tab, edges, n = load(cfg)
     gap = cfg["gap"]
+    assert edges[0] >= -gap and edges[-1] <= gap, "range must fit inside +-gap so the two halves do not overlap"
     out = out_root / cfg["out"]
     color, ls = cfg["colors"], cfg["linestyles"]
     lw = {a: cfg["target_lw"] if a == "target" else cfg["line_lw"] for a in color}
@@ -62,6 +63,6 @@ simulation truth) and combined (λ_phys = 0.3); target distribution: exact poste
 One training run.
 """
     write_outputs(out, tables={"source-table.csv": tab}, caption=caption,
-                  provenance={"inputs": {repo_path(cfg["data"]).name: sha256(repo_path(cfg["data"]))},
+                  provenance={"inputs": source(cfg),
                               "n_events": n, "policy_step": 15000, "gap_in_w": gap})
     return written

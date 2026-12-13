@@ -16,20 +16,52 @@ from figures.common import repo_path, savefig, sha256, write_outputs
 from styles import result_plot as rp
 
 
-def load(cfg):
-    d = np.load(repo_path(cfg["data"]))
-    k = cfg.get("rebin", 1)                                   # merge k adjacent saved bins (exact: counts add)
-    edges, n = d["edges"][::k], int(d["n_events"])
-    assert (len(d["edges"]) - 1) % k == 0
-    rows = []
+def edges_of(cfg):
+    lo, hi = cfg["range"]
+    nb = round((hi - lo) / cfg["bin_width"])
+    assert abs(nb * cfg["bin_width"] - (hi - lo)) < 1e-9, "range must be a whole number of bins"
+    return np.linspace(lo, hi, nb + 1)
+
+
+def counts_from_events(cfg):
+    """Histogram the per-event offsets (data/toy/v9/conditional-events.npz) with any range and bin width."""
+    d = np.load(repo_path(cfg["events"]))
+    edges, n = edges_of(cfg), int(d["n_events"])
+    out = {}
     for arm in ["target"] + cfg["arms"]:
-        more = d[f"{cfg['npz_key'][arm]}_more"].reshape(-1, k).sum(1)
-        less = d[f"{cfg['npz_key'][arm]}_less"].reshape(-1, k).sum(1)
-        assert more.sum() + less.sum() <= n and more.sum() + less.sum() > 0.97 * n, arm   # within the drawn range
-        for side, counts in (("less", less), ("more", more)):
-            for i, c in enumerate(counts):
-                rows.append((arm, side, edges[i], edges[i + 1], int(c), c / (n * (edges[i + 1] - edges[i]))))
+        key = cfg["npz_key"][arm]
+        r, side = d[f"{key}_offset"], d[f"{key}_side"]
+        out[arm] = {"more": np.histogram(r[side > 0], edges)[0], "less": np.histogram(r[side < 0], edges)[0]}
+    return out, edges, n
+
+
+def counts_from_histograms(cfg):
+    """Fallback: the frozen 80-bin histograms (conditional-width.npz); only merges of k adjacent bins are possible."""
+    d = np.load(repo_path(cfg["data"]))
+    k = cfg.get("rebin", 1)
+    assert (len(d["edges"]) - 1) % k == 0
+    out = {arm: {s: d[f"{cfg['npz_key'][arm]}_{s}"].reshape(-1, k).sum(1) for s in ("more", "less")}
+           for arm in ["target"] + cfg["arms"]}
+    return out, d["edges"][::k], int(d["n_events"])
+
+
+def load(cfg):
+    counts, edges, n = counts_from_events(cfg) if cfg.get("events") else counts_from_histograms(cfg)
+    rows = []
+    for arm, c in counts.items():
+        inside = c["more"].sum() + c["less"].sum()
+        assert 0 < inside <= n, arm
+        if cfg.get("events") is None or tuple(cfg["range"]) == (-4.0, 4.0):
+            assert inside > 0.97 * n, arm                       # nearly every sample lies within +-4 w
+        for side in ("less", "more"):
+            for i, v in enumerate(c[side]):
+                rows.append((arm, side, edges[i], edges[i + 1], int(v), v / (n * (edges[i + 1] - edges[i]))))
     return pd.DataFrame(rows, columns=["arm", "side", "low", "high", "count", "density"]), edges, n
+
+
+def source(cfg):
+    p = repo_path(cfg["events"] if cfg.get("events") else cfg["data"])
+    return {p.name: sha256(p)}
 
 
 def make(cfg, style, out_root, formats):
@@ -48,7 +80,7 @@ def make(cfg, style, out_root, formats):
                 t = tab[(tab.arm == a) & (tab.side == side)]
                 ax.stairs(t.density.to_numpy(), edges, color=color[a], ls=ls[a], lw=lw[a], baseline=None)
             ax.set_xlim(edges[0], edges[-1])
-            ax.set_xticks([-4, -2, 0, 2, 4])
+            ax.set_xticks([v for v in (-4, -2, 0, 2, 4) if edges[0] <= v <= edges[-1]])
             ax.xaxis.set_major_formatter(rp.minus)
             rp.style_axis(ax)
         axes[1].tick_params(labelleft=False)
@@ -73,6 +105,6 @@ The three DGPO preferences differ in the information they use: distribution-leve
 distribution: exact posterior on the same 200,000 events. One training run.
 """
     write_outputs(out, tables={"source-table.csv": tab}, caption=caption,
-                  provenance={"inputs": {repo_path(cfg["data"]).name: sha256(repo_path(cfg["data"]))},
-                              "n_events": n, "policy_step": 15000})
+                  provenance={"inputs": source(cfg), "n_events": n, "policy_step": 15000,
+                              "bins": [float(edges[0]), float(edges[-1]), len(edges) - 1]})
     return written

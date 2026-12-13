@@ -67,7 +67,10 @@ The two figures marked **paper** above reproduce the PDFs in the Overleaf projec
 `_TOY_COMMON` in `config.py` (legend names, Okabe-Ito colours, line widths); check a new palette with
 `python styles/cvd_check.py` (edit its `sets`; needs `pip install colorspacious`). Axes follow EveNet_Result_Plot (`styles/result_plot.py`). The toy figures are drawn on
 a large canvas (`fig_in`) and scaled down in LaTeX, so change font sizes and widths together with `fig_in`.
-`ztautau_polarization_shapes` takes `"selection"`: `overlap` (paper), `no-cuts` or `individual-cuts`.
+The toy conditional figures read per-event offsets (`data/toy/v9/conditional-events.npz`), so `range` and `bin_width` in
+their config entry can be anything (keep `gap` >= the range end for `toy_normalized_conditional`); the paper uses
+(-4, 4) and 0.2 w. The Z->tautau shapes and the toy per-bin uncertainty are saved binned (10 and 4 bins), so only their
+style can change. `ztautau_polarization_shapes` takes `"selection"`: `overlap` (paper), `no-cuts` or `individual-cuts`.
 
 ## Data
 

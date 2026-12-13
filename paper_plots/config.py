@@ -209,11 +209,16 @@ FIGURES["toy_conditional_width"] = {
     **_TOY_COMMON,
     "out": "toy/conditional_width",
     "stem": "toy-conditional-width",
+    # per-event offsets (prepare/export_toy_v9_events.py): any range and bin width; the paper uses (-4, 4) and 0.2 w.
+    # Remove "events" to fall back to the frozen 80-bin histograms in "data" (then only "rebin" applies).
+    "events": "data/toy/v9/conditional-events.npz",
+    "range": (-4.0, 4.0),      # offset from the nearer solution, in units of w
+    "bin_width": 0.2,
     "data": "data/toy/v9/conditional-width.npz",
     "npz_key": {"target": "target", "pretrained": "pretrained", "classifier": "classifier_only",
                 "truth": "truth_only", "hybrid": "hybrid"},
     "arms": ["pretrained", "classifier", "truth", "hybrid"],
-    "rebin": 2,                # saved bins are 0.1 w; drawn at 0.2 w
+    "rebin": 2,                # fallback only: saved bins are 0.1 w; drawn at 0.2 w
     "xlabel": r"Offset from nearest solution / $w$",
     "fig_in": (15.0, 5.6),     # printed at 180 mm (about 0.47x)
 }
@@ -221,7 +226,7 @@ FIGURES["toy_normalized_conditional"] = {
     **FIGURES["toy_conditional_width"],      # same data, arms, binning and colors; one axis instead of two panels
     "out": "toy/normalized_conditional",
     "stem": "toy-normalized-conditional",
-    "gap": 4.0,                # solutions drawn at -4 w and +4 w (as mirror_v5_normalized_conditional.py)
+    "gap": 4.0,                # solutions drawn at -4 w and +4 w (as mirror_v5_normalized_conditional.py); keep >= range
 }
 FIGURES["toy_unfolded_per_bin"] = {
     **_TOY_COMMON,
