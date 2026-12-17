@@ -1,0 +1,21 @@
+% Load graphicx. Copy the PDFs and captions next to this file or adjust the paths.
+% Pass your own assembled artwork as the argument to \FigureTwo.
+% For this option, assemble with Figure2_a_no_legend.pdf and omit the internal key.
+\newcommand{\FigureTwo}[1]{%
+  \begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.80\textwidth]{Figure2_legend.pdf}\par
+    \smallskip
+    \includegraphics[width=\textwidth]{#1}
+    \input{Figure2_caption.tex}
+    \label{fig:toy_conditional}
+  \end{figure*}%
+}
+\newcommand{\FigureTwoAppendix}{%
+  \begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{Figure2_appendix.pdf}
+    \input{Figure2_appendix_caption.tex}
+    \label{fig:toy_coverage_checks}
+  \end{figure*}%
+}
