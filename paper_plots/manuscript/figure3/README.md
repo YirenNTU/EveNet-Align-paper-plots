@@ -1,25 +1,31 @@
 # Figure 3 · Dileptonic top-quark pairs
 
-[Figure 3](Figure3_ttbar.pdf) · [PNG](Figure3_ttbar.png) · [Alternative with flattened bins](Figure3_ttbar_flat.pdf) · [Caption](Figure3_ttbar_caption.tex)
+[Combined PDF](Figure3_ttbar.pdf) · [PNG](Figure3_ttbar.png) · [Caption](Figure3_ttbar_caption.tex) · [REVTeX example](Figure3_ttbar_revtex.tex)
 
-The main version compares the four mass regions within each leading-top transverse-momentum bin. The small horizontal offsets separate the mass regions within a category. In the [alternative](Figure3_ttbar_b_flat.pdf), the repeated ticks mark the three interior bin edges. Both versions use the same 16 measurements.
-
-## Reproduction
-
-Run these commands from paper_plots with the packages in requirements.txt.
+Run from `paper_plots` with the packages in `requirements.txt`.
 
 ```sh
 python3 Figure3_ttbar.py --output output/figure3
 python3 Figure3_ttbar.py --manuscript /path/to/main.tex --output output/figure3
 ```
 
-The second form also parses the live table and checks all 60 cells against the archived table. The manuscript is read only. The source snapshot in data/ttbar/figure3/table-v.csv comes from tab:ttbar_methods at manuscript revision 1236eeee0fcdc0e19d448a0ba9f8814fce246b19. Figure 2 supplies the shared print width, font settings, palette and model markers. Edit figure3_config.py to change layout, checkpoints or scales.
+The second command also checks all 60 entries against the manuscript's `tab:ttbar_methods` table. Both commands leave the manuscript and input files unchanged. The snapshot in `data/ttbar/figure3/table-v.csv` comes from manuscript revision `1236eeee0fcdc0e19d448a0ba9f8814fce246b19`.
 
-Compile Figure3_ttbar_revtex.tex in this directory for an example at 510 TeX points. Set the parts switch to 1 in that example to place the [legend](Figure3_ttbar_legend.pdf) and panels [(a)](Figure3_ttbar_a.pdf), [(b)](Figure3_ttbar_b.pdf) and [(c)](Figure3_ttbar_c.pdf) separately at the same size. The assembled files already include the legend. The alternative panel (b) has the same physical size.
+Compile `Figure3_ttbar_revtex.tex` with pdfLaTeX to see the combined figure at the full 510 TeX points. Set `\parts` to 1 to assemble the [legend](Figure3_ttbar_legend.pdf) and panels [(a)](Figure3_ttbar_a.pdf), [(b)](Figure3_ttbar_b.pdf) and [(c)](Figure3_ttbar_c.pdf) at the same size. The palette, markers and typography come from Figure 2. Layout, checkpoint choices and axis settings live in `figure3_config.py`.
 
-## Numerical checks
+## Shared measurements
 
-* [Trajectories](trajectories.csv) use the common epoch-115 draw and seven evaluations per arm from reward_history_every500. The loader checks the candidate hashes and recalculates the medians from the 16 individual SVD errors at each evaluation. The diffusion point appears once per arm in the CSV and once on the plot. The population points at 2,500 and 3,500 updates nearly coincide. The 3,000 point belongs to the connected series. The oracle and hybrid reports at 3,750 and 7,300 lie outside the shared budget and appear as isolated markers.
-* [Leading-top bins](leading-top-bins.csv) come from unfolding_bins/source-table.csv. The baseline and hybrid uncertainties agree bin by bin with the native 7,300 comparison in ablation/unfolded-by-bin.csv. All 16 reductions are positive. Horizontal offsets within a category have no physical meaning.
-* [Cell checks](validation.csv) use the table value for each printed entry. Fifty-nine cells also reproduce to one decimal from matched numerical evaluations. The sole blank in recomputed_pct is the population DGPO FPD at step 3,000. Its 86.2% value comes directly from the manuscript. The older FPD summary uses 3,050 updates for that arm. The four distances and five uncertainty reductions for this row are checked against the 3,000 history. The full-sample FPD definition is used throughout.
-* Each method uses its own pretrained draw. DGPO uses 3,000, 3,750 and 7,300 updates in population, oracle and hybrid order. The corresponding PIDM steps are 60, 3,182 and 60. Positive entries are reductions. The diverging scales clip only the colours, at ±90% and ±7%. Every printed number retains its sign and one decimal place. No intervals or coverage estimates are inferred from these measurements.
+| Reward | DGPO updates | PIDM updates | Relative neutrino pT W₁ | Median reduction | Bins improved |
+|---|---:|---:|---:|---:|---:|
+| Population | 3,000 | 60 | 0.377 | 1.4% | 14/16 |
+| Oracle | 3,750 | 3,182 | 3.632 | 6.2% | 16/16 |
+| Hybrid | 7,300 | 60 | 0.946 | 4.5% | 16/16 |
+
+The final three columns refer to DGPO. The median is taken over the 16 binwise percentage reductions of the joint leading-top transverse momentum and top-pair mass measurement.
+
+* [Trajectories](trajectories.csv) start at diffusion (1, 0). Lines join the common evaluations every 500 updates through 3,500. The population report lies on its trajectory. Oracle and hybrid reports beyond this range appear as isolated markers. The loader recomputes all common medians from per-bin errors. To change the horizontal axis, supply the measured checkpoint reductions to `history()` and select the metric, ratio column, label, ticks and limits in `X_METRIC`. Missing evaluations are never interpolated.
+* [Leading-top bins](leading-top-bins.csv) use `4 * mtt_bin + observable_bin`. Long dashes denote diffusion, short dashes population, dots oracle and a solid line hybrid. All upper curves share the MC-neutrino denominator in `unfolding_bins/source-table.csv`. The three lower curves use the diffusion uncertainty in each bin. Population uses the classifier history at 3,000 and step zero. Oracle and hybrid use the native comparisons in `ablation/unfolded-by-bin.csv`. The population reduction is negative in the last pT bin of each of the two highest mass regions.
+* The loader checks the common diffusion draw hash, the hybrid input hash, the sample sizes (56,343 input and 38,385 selected), the sampling and SVD settings, bin order, truth counts and MC errors in the history files, and all native baseline errors. The hybrid result also agrees with the original per-bin table. The CSV files support aggregate checks only. They do not include individual event identifiers.
+* [Table V checks](validation.csv) record all 60 values and the numerical source for each. Fifty-nine reproduce to one decimal place from matched evaluations. Population DGPO FPD at 3,000 updates uses the table's 86.2% directly. The available native FPD file measures 3,050 updates. Each run uses its own pretrained draw. The two broken oracle DGPO bars keep the full signed values in the plotting data. Only the visible rectangles are clipped.
+
+The three legacy files with `_flat` in their names are retained from revision `c6f4fee`. They show the earlier hybrid-only comparison and heatmap. Use the unsuffixed PDF and the linked panels above for the current figure.

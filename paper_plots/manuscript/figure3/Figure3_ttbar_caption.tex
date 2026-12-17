@@ -1,10 +1,10 @@
-\caption{Distributional fidelity and measurement precision in dileptonic $t\bar t$ events.
-(a) The neutrino $p_T$ Wasserstein distance to simulation and the unfolded uncertainty on leading-top $p_T$ are normalized to the same pretrained diffusion model.
-The vertical coordinate is the median of the uncertainty ratios over 16 joint $(m_{t\bar t},p_T^{t_1})$ bins.
-Lines connect evaluations every 500 updates through 3,500. Filled symbols mark the baseline and the reported checkpoints, labelled by update count. Later checkpoints are shown separately.
-(b) Hybrid DGPO at 7,300 updates reduces the uncertainty in all 16 bins.
-(c) Each pair compares DGPO with the corresponding information added to the diffusion loss (PIDM). Entries give $100(1-\mathrm{method}/\mathrm{baseline})$ relative to each run's pretrained model, with binwise reductions summarized by their median.
-FPD denotes the Fr\'echet physics distance for the joint neutrino momenta.
-The two colour scales saturate independently.
-The population reward improves all four marginals. The oracle reward gives the largest precision gains but increases the neutrino $p_T$ distance. Hybrid DGPO improves all ten metrics.
-Unfolding uses the same 38,385 events for the response and measured spectrum and omits the statistical uncertainty of the response.}
+\caption{Hybrid DGPO improves all five distributional metrics and reduces all five median unfolded uncertainties in dileptonic $t\bar t$ events.
+(a) Training trajectories show the neutrino $p_T$ Wasserstein distance to simulation relative to diffusion and the median uncertainty reduction over the 16 joint $(m_{t\bar t},p_T^{t_1})$ bins in (b).
+Lines connect evaluations every 500 updates through 3,500. Filled symbols mark diffusion and the reported checkpoints.
+We report the population run at 3,000 updates and the oracle run at its last evaluation (3,750).
+For hybrid DGPO, the mean of four monitored median reductions peaked at 7,300 updates on the plateau.
+(b) Unfolded uncertainties relative to those obtained with MC neutrino momenta (top) and reductions $100(1-\sigma_i/\sigma_i^{\mathrm{diff}})$ in each bin (bottom).
+Long dashes, short dashes, dots and solid lines follow the legend order.
+(c) Each pair compares DGPO and PIDM with the same information. From left to right, the pairs use population, oracle and hybrid information. Positive values indicate improvements relative to each run's pretrained model.
+Double slashes mark the two truncated oracle DGPO bars for the Fr\'echet physics distance (FPD) and $W_1(p_T^\nu)$, with full values below.
+The response and measured spectrum use the same 38,385 events. Uncertainties exclude response MC statistics.}

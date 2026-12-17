@@ -1,10 +1,11 @@
 """Read Table V and independently reconcile it with the native ttbar evaluations."""
+import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from figure3_config import ABLATION, BINS, DIST, HISTORY, METRICS, RUNS, TABLE, UNFOLD
+from figure3_config import ABLATION, BINS, DIST, HISTORY, METRICS, OBS, RUNS, TABLE, UNFOLD, X_METRIC
 from figures.common import repo_path
 from figures.ttbar_ablation import unfolding_medians
 from figures.ttbar_reward_history import load as load_history
@@ -35,7 +36,7 @@ def native_inputs():
     return comp, fpd, bins
 
 
-def history():
+def history(comp):
     # The existing loader checks the common draw hash, the W1 ratios and all 16-bin medians.
     unc, dist, prov = load_history(HISTORY)
     u = unc.pivot(index=["arm", "step"], columns="observable", values="median")[UNFOLD]
@@ -45,10 +46,11 @@ def history():
     assert all((arm, 0) in values.index for arm in HISTORY["arms"])
     steps = sorted(set.intersection(*(set(values.loc[arm].index) for arm in HISTORY["arms"])))
     assert steps[0] == 0 and np.all(np.diff(steps) == 500)
-    nu = dist.query("observable == 'nu_pt' and step > 0")
-    np.testing.assert_allclose(nu.pretrain_w1, nu.pretrain_w1.iloc[0])
+    for name in DIST:
+        rows = dist[(dist.observable == name) & (dist.step > 0)]
+        np.testing.assert_allclose(rows.pretrain_w1, comp.loc["dgpo0", "w1_" + name])
     assert steps == prov["steps"]
-    return values, steps
+    return values, steps, prov
 
 
 def pidm_population(arm, step, comp, bins):
@@ -119,31 +121,84 @@ def check_methods(table, values, comp, fpd, bins):
 
 def trajectories(values, steps, checks):
     data = []
+    xy = [X_METRIC["metric"], OBS]
+    if xy[0] not in values:
+        raise ValueError(f"Missing checkpoint evaluations for {xy[0]}")
     for _, model, (arm, report), _ in RUNS.values():
         at_report = checks[(checks.arm == arm) & (checks.step == report)].set_index("metric")
-        xy = ["nu_pt", "pt_t1"]
         for step in sorted(set(steps) | {report}):
-            gain = (values.loc[(arm, step), xy] if step in steps else at_report.loc[xy, "recomputed_pct"])
-            x, y = 1 - gain.to_numpy(dtype=float) / 100
+            gain = values.loc[(arm, step), xy] if step in steps else at_report.loc[xy, "recomputed_pct"]
+            x_gain, y = gain.to_numpy(dtype=float)
             if step == report:
-                np.testing.assert_allclose([x, y], 1 - at_report.loc[xy, "table_pct"] / 100, atol=0.0005, rtol=0)
-            data.append([model, arm, step, x, y, step in steps, step == report])
-    return pd.DataFrame(data, columns=["model", "arm", "step", "w1_ratio", "sigma_ratio", "common", "reported"])
+                np.testing.assert_allclose([x_gain, y], at_report.loc[xy, "table_pct"], atol=0.05, rtol=0)
+            data.append([model, arm, step, 1 - x_gain/100, 1 - y/100, y, step in steps, step == report])
+    return pd.DataFrame(data, columns=["model", "arm", "step", X_METRIC["column"], "sigma_ratio",
+                                       "median_reduction_pct", "common", "reported"])
 
 
-def differential(bins):
-    arm, step = RUNS["Hybrid"][2]
-    d = pd.read_csv(repo_path(BINS["data"])).query("observable == 'pt_t1'").sort_values("bin").copy()
-    native = bins[(bins.arm == arm) & (bins.policy_step == step) & (bins.observable == "pt_t1")]
-    native = native.sort_values(["mass_bin", "observable_bin"])
-    np.testing.assert_array_equal(d[["mtt_bin", "observable_bin"]], native[["mass_bin", "observable_bin"]])
-    np.testing.assert_array_equal(d.bin, np.arange(16))
-    np.testing.assert_array_equal(4 * d.mtt_bin + d.observable_bin, d.bin)
-    np.testing.assert_allclose(d.sigma_pretrained, native.sigma_epoch115)
-    np.testing.assert_allclose(d.sigma_dgpo, native.sigma_model)
-    d["gain"] = 100 * (1 - d.sigma_dgpo / d.sigma_pretrained)
-    np.testing.assert_allclose(d.gain, d.reduction_vs_pretrained_percent, rtol=0, atol=1e-9)
-    return d
+def differential(bins, comp, prov):
+    source = repo_path(BINS["data"])
+    d = pd.read_csv(source)
+    d = d[d.observable == OBS].sort_values("bin").reset_index(drop=True)
+    native = json.loads(repo_path(ABLATION["data"]).with_name("method-comparison-provenance.json").read_text())
+    inputs = json.loads(source.with_name("provenance.json").read_text())["inputs"]
+    assert native["nominal_bundle_sha256"] in inputs.values()
+    assert native["sample_full"] == prov["input_events"] == comp.fd_events.unique().item()
+    assert native["sample_selected"] == prov["selected_events"] == comp.w1_svd_events.unique().item()
+    assert d.parton_truth_count.sum() == prov["selected_events"]
+    assert f'seed {native["seed"]}' in prov["sampling"]
+    for field, tokens in (("sampling", ("K1", "DDIM20")), ("svd", ("kreg=7", "Hunfold(2)"))):
+        assert all(token in native[field] and token in prov[field] for token in tokens)
+
+    n = len(BINS["xlabels"][OBS][1])
+    m = len(BINS["mtt_labels"])
+    assert len(native["joint_binning"][OBS]) == n + 1 and len(native["joint_binning"]["m_tt"]) == m + 1
+    np.testing.assert_array_equal(d.bin, np.arange(m*n))
+    np.testing.assert_array_equal(d.mtt_bin, d.bin // n)
+    np.testing.assert_array_equal(d.observable_bin, d.bin % n)
+    assert (d[["sigma_mc_neutrino", "sigma_pretrained"]] > 0).all().all()
+    np.testing.assert_allclose(d.sigma_pretrained / d.sigma_mc_neutrino, d.ratio_pretrained_to_mcnu, rtol=1e-12)
+
+    def history_errors(arm, step):
+        meta = prov["inputs"][f"{arm}{step}"]
+        assert meta["step"] == step
+        if step == 0:
+            assert meta["candidates_sha256"] == native["arms"]["native/dgpo0"]["candidates_sha256"]
+        h = pd.read_csv(repo_path(HISTORY["data"]) / f"{arm}-{step}-unfolding.csv")
+        for kind in ("truthnu", "prednu"):
+            np.testing.assert_array_equal(h[f"{OBS}_{kind}_truth_content"], d.parton_truth_count)
+        np.testing.assert_allclose(h[f"{OBS}_truthnu_unfold_error"], d.sigma_mc_neutrino, rtol=1e-12)
+        return h[f"{OBS}_prednu_unfold_error"]
+
+    def native_errors(arm, step):
+        meta = native["arms"][f"native/{arm}"]
+        assert meta["step"] == step and meta["baseline"] == "dgpo0"
+        rows = bins[(bins.arm == arm) & (bins.observable == OBS)].sort_values(["mass_bin", "observable_bin"])
+        assert set(rows.policy_step) == {step} and set(rows.baseline) == {"dgpo0"}
+        np.testing.assert_array_equal(rows[["mass_bin", "observable_bin"]], d[["mtt_bin", "observable_bin"]])
+        np.testing.assert_allclose(rows.sigma_epoch115, d.sigma_pretrained, rtol=1e-12)
+        np.testing.assert_allclose(100 * (1 - rows.sigma_model / rows.sigma_epoch115),
+                                   rows.reduction_pct, atol=1e-9)
+        return rows.sigma_model.to_numpy()
+
+    np.testing.assert_allclose(native_errors("dgpo0", 0), d.sigma_pretrained, rtol=1e-12)
+    for _, model, (arm, step), _ in RUNS.values():
+        baseline = history_errors(arm, 0)
+        np.testing.assert_allclose(baseline, d.sigma_pretrained, rtol=1e-12)
+        # The native classifier evaluation is at 3050. Use the measured 3000 draw and its own step 0.
+        if step in prov["steps"]:
+            sigma = history_errors(arm, step)
+        else:
+            sigma = native_errors(arm, step)
+            baseline = d.sigma_pretrained
+        assert np.isfinite(sigma).all() and (sigma > 0).all()
+        d[f"sigma_{model}"] = sigma
+        d[f"ratio_{model}_to_mcnu"] = sigma / d.sigma_mc_neutrino
+        d[f"reduction_{model}_pct"] = 100 * (1 - sigma / baseline)
+    np.testing.assert_allclose(d.sigma_hybrid, d.sigma_dgpo, rtol=1e-12)
+    np.testing.assert_allclose(d.ratio_hybrid_to_mcnu, d.ratio_dgpo_to_mcnu, rtol=1e-12)
+    np.testing.assert_allclose(d.reduction_hybrid_pct, d.reduction_vs_pretrained_percent, atol=1e-9)
+    return d.drop(columns=["sigma_dgpo", "ratio_dgpo_to_mcnu", "reduction_vs_pretrained_percent"])
 
 
 def load(manuscript=None):
@@ -151,12 +206,15 @@ def load(manuscript=None):
     if manuscript:
         live = table_from_tex(manuscript)
         pd.testing.assert_frame_equal(live, table)
-        table = live
     comp, fpd, bins = native_inputs()
-    values, steps = history()
+    values, steps, prov = history(comp)
     checks = check_methods(table, values, comp, fpd, bins)
     points = trajectories(values, steps, checks)
-    by_bin = differential(bins)
-    hybrid = points[(points.model == "hybrid") & points.reported].iloc[0]
-    np.testing.assert_allclose(hybrid.sigma_ratio, np.median(by_bin.sigma_dgpo / by_bin.sigma_pretrained))
+    by_bin = differential(bins, comp, prov)
+    for group, (_, model, (arm, step), _) in RUNS.items():
+        report = points[points.reported & (points.model == model)]
+        assert report.arm.item() == arm and report.step.item() == step
+        gain = by_bin[f"reduction_{model}_pct"].median()
+        np.testing.assert_allclose(report.median_reduction_pct.item(), gain, atol=1e-9, rtol=0)
+        assert round(gain, 1) == table.loc[(group, "DGPO"), OBS]
     return table, points, by_bin, checks
