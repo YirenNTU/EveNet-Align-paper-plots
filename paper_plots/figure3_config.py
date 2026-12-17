@@ -15,7 +15,7 @@ RUNS = {
     "Oracle": ("p4 (MC truth)", "truth", ("truth", 3750), ("b1", 3182)),
     "Hybrid": ("Classifier + p4", "hybrid", ("nominal", 7300), ("c2", 60)),
 }
-STYLE = FIGURE2
+STYLE = {**FIGURE2, "labels": {**FIGURE2["labels"], "pretrained": "EveNet f.t."}}
 OBS = "pt_t1"
 X_METRIC = {
     "metric": "nu_pt", "column": "w1_ratio", "label": r"Relative $W_1(p_T^\nu)$",
@@ -28,18 +28,15 @@ LAYOUT = {
     # Left, bottom, right and top margins inside each export.
     "plot_margin_pt": {"a": (32, 47, 5, 9), "b": (34, 47, 6, 9), "c": (32, 20, 6, 33)},
     "trajectory_ylim": (-0.68, 6.9),
+    "guide": {"color": "0.73", "lw": 0.55, "zorder": 0},
     "steps": {
         "heights": (1.64, 1), "angle": 52, "label_pt": 7.0,
         "ratio_ylim": (1.29, 2.36), "gain_ylim": (-1.5, 9),
-        "linestyles": {
-            "pretrained": (0, (6, 1.7)), "classifier": (0, (3, 1.5)),
-            "hybrid": "-", "truth": (0, (1.48, 1.12)),
-        },
         "linewidth": PRINT["line_lw"], "label_offset_pt": 25.5,
     },
     "bars": {
         "gap_pt": 28, "side_margin": 0.55, "width": 0.11, "pair_gap": 0.052, "within_pair": 0.014,
-        "hatch": "/////", "hatch_width_pt": 0.55, "outline_pt": 0.62,
+        "key_gray": "0.45", "hatch": "/////", "hatch_width_pt": 0.55, "outline_pt": 0.62,
         "charts": [
             ("Reduction in FPD and $W_1$ (%)", ["fpd", *DIST], (-50, 100), 25, 5),
             ("Reduction in unfolded uncertainty (%)", UNFOLD, (-3.5, 7), 1, 0.5),

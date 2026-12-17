@@ -10,7 +10,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import to_rgb
 from matplotlib.gridspec import GridSpec
-from matplotlib.legend_handler import HandlerTuple
 from matplotlib.patches import Patch, Rectangle
 from matplotlib.ticker import LogLocator, MultipleLocator, NullFormatter
 
@@ -56,7 +55,7 @@ def trajectory(frame, points):
     ax.xaxis.set_minor_formatter(NullFormatter())
     ax.yaxis.set_major_locator(MultipleLocator(1))
     ax.yaxis.set_minor_locator(MultipleLocator(0.25))
-    guide = dict(color="0.65", ls=(0, (4, 3)), lw=0.65, zorder=0)
+    guide = LAYOUT["guide"]
     ax.axvline(1, **guide)
     ax.axhline(0, **guide)
     assert points[col].between(*X_METRIC["limits"], inclusive="neither").all()
@@ -108,16 +107,15 @@ def differential(frame, bins):
         ax.yaxis.label.set_va("center")
         ax.tick_params(axis="x", which="major", length=0)
         for edge in edges[len(labels):-1:len(labels)]:
-            ax.axvline(edge, color="0.52", lw=0.55, ls=(0, (3.2, 2.4)), zorder=0)
+            ax.axvline(edge, **LAYOUT["guide"])
     bottom.yaxis.set_major_locator(MultipleLocator(2))
     bottom.yaxis.set_minor_locator(MultipleLocator(1))
     bottom.axhline(0, color="0.62", lw=0.6, zorder=0)
     for i, label in enumerate(masses):
         top.text((i+0.5)/len(masses), 0.91, label, ha="center", va="center",
                  transform=top.transAxes, fontsize=spec["label_pt"])
-    assert set(spec["linestyles"]) == {"pretrained", *(run[1] for run in RUNS.values())}
-    for model, style in spec["linestyles"].items():
-        kw = dict(edges=edges, baseline=None, color=STYLE["colors"][model], ls=style, lw=spec["linewidth"])
+    for model in ["pretrained", *(run[1] for run in RUNS.values())]:
+        kw = dict(edges=edges, baseline=None, color=STYLE["colors"][model], lw=spec["linewidth"])
         ratio = bins[f"ratio_{model}_to_mcnu"]
         assert ratio.between(*spec["ratio_ylim"], inclusive="neither").all()
         top.stairs(ratio, **kw)
@@ -150,11 +148,9 @@ def broken_bar(ax, bar):
 def comparison(frame, table):
     spec = LAYOUT["bars"]
     methods = ("DGPO", "PIDM")
-    colors = [STYLE["colors"][v[1]] for v in RUNS.values()]
-    keys = [tuple(Patch(**bar_style(method, color)) for color in colors) for method in methods]
+    keys = [Patch(**bar_style(method, spec["key_gray"])) for method in methods]
     frame.legend(keys, methods, loc="upper center", bbox_to_anchor=(0.5, 0.96), ncols=2,
-                 handler_map={tuple: HandlerTuple(ndivide=None, pad=0.18)}, fontsize=LAYOUT["key_pt"],
-                 **{**STYLE["legend_style"], "handlelength": 2.6})
+                 fontsize=LAYOUT["key_pt"], **STYLE["legend_style"])
     x0, y0, w, h = plot_bounds(frame, "c")
     gap = spec["gap_pt"] / (frame.get_position().width * frame.figure.get_figwidth() * 72)
     width = (w-gap)/2
