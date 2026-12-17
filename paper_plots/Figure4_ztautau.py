@@ -58,22 +58,28 @@ def ticks(axis, major, minor):
     axis.set_minor_locator(MultipleLocator(minor))
 
 
-def precision(frame, points):
+def precision(frame, overview):
     spec = LAYOUT["a"]
     ax = frame.inset_axes(plot_area(frame, "a"), transform=frame.transData)
-    ax.set(xlim=spec["xlim"], ylim=spec["ylim"], xlabel=r"$W_1(\Delta\theta_A)$ [mrad]",
-           ylabel=r"Concurrence uncertainty $\sigma_C$")
+    ax.set(xlim=spec["xlim"], ylim=spec["ylim"], xlabel=r"Policy updates [$10^3$]",
+           ylabel="Uncertainty reduction [%]")
     ticks(ax.xaxis, *spec["xticks"])
     ticks(ax.yaxis, *spec["yticks"])
-    base = points.loc["pretrained"]
-    ax.axvline(base.w1_mrad, **LAYOUT["guide"])
-    ax.axhline(base.sigma_C, **LAYOUT["guide"])
-    for model, row in points.iterrows():
-        assert spec["xlim"][0] < row.w1_mrad < spec["xlim"][1]
-        assert spec["ylim"][0] < row.sigma_C < spec["ylim"][1]
-        marker, size = MARKERS[model]
-        ax.plot(row.w1_mrad, row.sigma_C, marker=marker, ms=size+1.2, ls="none", zorder=3,
-                color=STYLE["colors"][model], mec="white", mew=0.5)
+    ax.axhline(0, **LAYOUT["guide"])
+    steps = overview.index.to_numpy()/1000
+    curves = spec["curves"]
+    for i, (name, (label, color)) in enumerate(curves.items()):
+        values = overview[name].to_numpy()
+        assert spec["ylim"][0] < values.min() and values.max() < spec["ylim"][1]
+        if name + "_min" in overview:
+            lo, hi = (overview[name + suffix].to_numpy() for suffix in ("_min", "_max"))
+            assert spec["ylim"][0] < lo.min() and hi.max() < spec["ylim"][1]
+            ax.fill_between(steps, lo, hi, color=color, alpha=spec["band_alpha"], lw=0)
+        ax.plot(steps, values, color=color, lw=PRINT["line_lw"], marker="o",
+                ms=spec["end_ms"], mew=0, markevery=[-1])
+        ax.text((i+0.5)/len(curves), spec["label_y"], f"{label}\n{signed(values[-1], 1)}%",
+                transform=ax.transAxes, va="top", ha="center", fontsize=spec["annotation_pt"],
+                color=color, linespacing=1.1)
 
 
 def angular_grid(variant):
@@ -232,7 +238,7 @@ def correlations(frame, history):
     frame.text(x-26, y+h/2, "Uncertainty reduction [%]", rotation=90, ha="center", va="center", fontsize=size)
 
 
-def render(out, points, shapes, metrics, history, variant="main"):
+def render(out, overview, shapes, metrics, history, variant="main"):
     n = int(np.sqrt(len(CORRELATIONS)))
     total = LAYOUT["width_mm"]
     if variant in LAYOUT["left_fraction"]:
@@ -256,7 +262,7 @@ def render(out, points, shapes, metrics, history, variant="main"):
     for frame in frames.values():
         frame.set_axis_off()
     legend(frames["legend"])
-    precision(frames["a"], points)
+    precision(frames["a"], overview)
     angular(frames["b"], shapes, metrics, variant)
     correlations(frames["c"], history)
     suffix = "" if variant == "main" else f"_{variant}"
@@ -301,7 +307,8 @@ def main():
     parser.add_argument("--output", type=Path, default=repo_path("output/figure4"))
     out = parser.parse_args().output
     out.mkdir(exist_ok=True, parents=True)
-    points, fits, history = load()
+    points, fits, history, overview = load()
+    overview.to_csv(out / "precision-overview.csv")
     shapes, metrics, validation = polarization()
     shapes.to_csv(out / "polarization-bins.csv")
     metrics.to_csv(out / "polarization-metrics.csv")
@@ -314,7 +321,7 @@ def main():
             copyfile(source, out / source.name)
     with BASE_STYLE.context(), plt.rc_context(STYLE["typography"]):
         for variant in ("main", "compact", "full", "w1"):
-            render(out, points, shapes, metrics, history, variant)
+            render(out, overview, shapes, metrics, history, variant)
         supplements(out, shapes, metrics, fits)
 
 

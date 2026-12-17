@@ -1,13 +1,14 @@
 % Defaults for the main figure. The REVTeX proof overrides these for the alternatives.
 \providecommand{\polarizationSample}{$\tau\to\pi\nu$ and $\tau\to\rho\nu$ decays combined at three injected polarizations $P$}
 \providecommand{\shapeDistance}{Colored labels give each model's total variation distance (TV) to MC truth, $\tfrac12\sum_i|p_i^{\rm model}-p_i^{\rm MC}|$, expressed as a percentage of the normalized probability mass.}
-\caption{Reconstruction of $\tau$ directions and spin measurements in simulated $Z\to\tau\tau$ events.
-(a) The two points show EveNet f.t.\ at epoch 287 (diamond) and hybrid DGPO after 17,000 updates (circle).
-For the polar-angle offset between $\tau_A$ and its visible decay products, the unbinned Wasserstein distance to the MC distribution decreases by 75.2\%.
-The expected concurrence uncertainty $\sigma_C$, the mean of the upward and downward fit errors, decreases by 5.6\%.
+\caption{Spin measurement precision and angular reconstruction in simulated $Z\to\tau\tau$ events.
+(a) At each checkpoint $s$, the fitted uncertainty reduction is $100[1-\sigma(s)/\sigma(0)]$ relative to EveNet f.t.\ at epoch 287.
+The red and blue lines show the median reductions across the six polarization coefficients $B_i^{A,B}$ and nine spin correlations $C_{ij}$, respectively.
+The shaded bands span the full range across coefficients at each checkpoint.
+The ochre line shows the reduction for the concurrence $\mathcal C$, using the mean of its upward and downward fit errors.
 (b) Robustness under variations in $\tau$ polarization.
 The histograms show unit-area densities of signed $\cos\theta_k$ for \polarizationSample.
 All curves use the same selected events within each independently simulated sample, before forward folding.
 \shapeDistance{}
-(c) Each curve gives $100[1-\sigma_{ij}(s)/\sigma_{ij}(0)]$ for an individual spin-correlation fit at update $s$. Labels give the reductions at 17,000 updates.
-Panels (a) and (c) use 595,012 nominal validation events and signal-only Asimov fits.}
+(c) The nine individual $C_{ij}$ histories follow the helicity-basis order $n,r,k$.
+Panels (a) and (c) use signal-only Asimov fits to 595,012 nominal validation events every 500 updates. Their labels give the reductions after 17,000 hybrid DGPO updates.}

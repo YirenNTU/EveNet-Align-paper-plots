@@ -2,7 +2,7 @@
 from config import FIGURES
 from figure2_config import PRINT
 from figure3_config import STYLE
-from styles.style import TAU_C
+from styles.style import TAU_B, TAU_C
 
 OFFSETS = FIGURES["tau_offsets"]
 HISTORY = FIGURES["tau_history"]
@@ -22,6 +22,7 @@ OVERLAP = {
     "metric_columns": {"pretrained": "pretrain", "hybrid": "phypo"},
 }
 OBSERVABLES = ("B_Ak", "B_Bk", "C_kk")
+POLARIZATIONS = tuple(TAU_B)
 CORRELATIONS = tuple(TAU_C)
 MARKERS = {"pretrained": STYLE["markers"]["pretrained"], "hybrid": ("o", 5.1)}
 
@@ -31,8 +32,14 @@ LAYOUT = {
     # Left, bottom, right, top margins in physical points.
     "a": {
         "margin": (40, 32, 6, 18), "min_height_mm": 57,
-        "xlim": (0, 1.72), "xticks": (0.4, 0.1),
-        "ylim": (0.1288, 0.1408), "yticks": (0.002, 0.0005),
+        "xlim": (0, 18), "xticks": (4, 1), "ylim": (-3, 12.5), "yticks": (3, 1),
+        "end_ms": 3.8, "annotation_pt": 7.6, "band_alpha": 0.17, "label_y": 0.947,
+        # Observable colors are independent of the model and MC swatches.
+        "curves": {
+            "polarization": ("Polarization", "#982F41"),
+            "spin_correlation": ("Spin correlation", "#244F86"),
+            "concurrence": ("Concurrence", "#B15D06"),
+        },
     },
     "b": {
         "margin": (40, 32, 6, 18), "column_gap": 12, "row_gap": 6,

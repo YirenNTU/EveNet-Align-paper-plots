@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from figure4_config import (BIAS, CORRELATIONS, FINAL_STEP, HISTORY, INJECTIONS,
-                            OBSERVABLES, OFFSETS, OVERLAP, RUNS)
+                            OBSERVABLES, OFFSETS, OVERLAP, POLARIZATIONS, RUNS)
 from figures.common import repo_path, sha256
 from figures.tau_history import load as load_history
 from figures.ztautau_polarization_shapes import load as load_shapes
@@ -139,4 +139,15 @@ def load():
     spin.columns = CORRELATIONS
     assert np.isfinite(spin.to_numpy()).all()
     np.testing.assert_array_equal(spin.loc[0], 0)
-    return endpoints(history), injections(), spin
+    # Reduce each coefficient relative to its own baseline before taking the median.
+    polar = history[[f"reduction_pct_{q}" for q in POLARIZATIONS]]
+    overview = pd.DataFrame(index=history.index)
+    for name, group in (("polarization", polar), ("spin_correlation", spin)):
+        # The envelope spans every coefficient at this checkpoint.
+        overview[name + "_min"] = group.min(axis=1, skipna=False)
+        overview[name] = group.median(axis=1, skipna=False)
+        overview[name + "_max"] = group.max(axis=1, skipna=False)
+    overview["concurrence"] = history["reduction_pct_concurrence_uncertainty"]
+    assert np.isfinite(overview.to_numpy()).all()
+    np.testing.assert_array_equal(overview.loc[0], 0)
+    return endpoints(history), injections(), spin, overview

@@ -12,7 +12,7 @@ python3 Figure4_ztautau.py --output output/figure4
 
 The script reads the existing evaluation files and writes vector PDFs, 600 dpi PNGs and the tables underlying the panels. `figure4_config.py` controls the print layout, axes, checkpoints and sample choices. `figures/ztautau_figure4_data.py` validates the input tables. The visual settings come from Figures 2 and 3.
 
-Run pdfLaTeX on `Figure4_ztautau_revtex.tex` in the output directory to proof the figure at 510 TeX points. Set `\parts` to 1 to assemble the [legend](Figure4_ztautau_legend.pdf) and panels [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf) and [(c)](Figure4_ztautau_c.pdf) separately. The left column stacks (a) and (b). The nine histories in (c) span the right column. The twelve small frames in (b) and (c) have equal side lengths in the main layout.
+Run pdfLaTeX on `Figure4_ztautau_revtex.tex` in the output directory to proof the figure at 510 TeX points. Set `\parts` to 1 to assemble the [legend](Figure4_ztautau_legend.pdf) and panels [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf) and [(c)](Figure4_ztautau_c.pdf) separately. The model legend spans the top. The left column stacks (a) and (b). The nine histories in (c) span the right column. The twelve small frames in (b) and (c) have equal side lengths in the main layout.
 
 | REVTeX `\layoutchoice` | Figure 4 | Panel (b) | Scope |
 | --- | --- | --- | --- |
@@ -25,14 +25,19 @@ At REVTeX size the main layout keeps all three injections visible and aligns the
 
 ## Measurement checks
 
-### (a) Two matched evaluations
+### (a) Spin precision during training
 
-| Model | Evaluation | W₁(Δθ_A) in mrad | Expected σ_C |
-|---|---|---:|---:|
-| EveNet f.t. | Epoch 287, update 0 | 1.327493 | 0.13830 |
-| DGPO (hybrid reward) | Update 17,000 | 0.329466 | 0.13055 |
+[Precision overview](precision-overview.csv) retains all 35 checkpoints, including update zero (EveNet f.t., epoch 287). The uncertainty reduction for each observable is 100 times one minus the ratio to its own initial fitted uncertainty. The lines summarize the components at each update. The bands cover the full minimum to maximum across the components at that update. They have no statistical confidence level.
 
-[Endpoint values](concurrence.csv) combine the unbinned distance to MC from `offsets/w1-metrics.json` with the nominal fit at each matching update. The loader converts radians to milliradians, checks `offsets/source-table.csv` and counts the entries including the tails in `offsets/histograms.npz`. It checks σ_C against the mean of the two fitted errors. The archived histograms do not contain the event-level offsets needed to repeat the unbinned calculation. No matched W₁ series was available between the two endpoints. The fit uncertainty describes expected precision only.
+| Observable | Curve | Reduction at update 17,000 | Component range at update 17,000 |
+| --- | --- | ---: | ---: |
+| Polarization | Median of six B coefficients | +1.5% | +0.6% to +4.3% |
+| Spin correlation | Median of nine C coefficients | +5.0% | +2.5% to +8.9% |
+| Concurrence | Reduction for the single concurrence uncertainty | +5.6% | — |
+
+The red and blue bands retain the excursions of the individual coefficients. The blue curve summarizes the same measurements shown separately in (c). Concurrence uses the mean of the upward and downward errors. This expected precision diagnostic uses separate marginal fits with no joint covariance.
+
+The [two matched angular evaluations](concurrence.csv) are retained for reference. The loader still checks the unbinned W₁ of the polar-angle offset against the source table and verifies the histogram counts including tails. Only updates 0 and 17,000 have this matched angular evaluation.
 
 ### (b) Robustness under variations in tau polarization
 
