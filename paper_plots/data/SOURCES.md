@@ -66,6 +66,11 @@ Frozen on 2026-12-10. Protocol: `Ztautau/ml_pipeline/experiments/dgpo_toy/UNDERC
 | `data/toy/v9/poi-toys-summary.json` | `91dae2da0dfd0618` | run folder `v5_poi_toys_step15000_summary.json` (`mirror_v5_poi_toys.py --toy v9`): per-bin relative unfolded uncertainty and Asimov sigma(xi), mean of 5 replicas |
 | `data/toy/v9/eval-step15000.json` | `3e636192b9345fcf` | run folder `v5_eval_step15000.json` (`mirror_v5_eval.py --toy v9`, 400k panel): lambda, kappa, sigma(xi) for the text and table |
 | `data/toy/v9/w1-cos-omega.json` | `dcc2aba1be3950fe` | `Preferenced Optimization for Underconstrained Physics/Underconstrained mirror toy v9 run 01 15k/w1-cos-omega-run-01/` (w1_cos_omega.py): W1 of the cos(omega) distribution to the exact posterior, 400k panel seed 95001; perfect = two-sample floor. Paper: Table (tab:toy) W1 column and toy text. |
+| `data/toy/v9/coverage/fresh-coverage-step15000-perfect.json` | `95bc4a04003e7b28` | run folder `v9_fresh_coverage_step15000_perfect.json` (`v9_fresh_coverage.py`, 2026-12-10; protocol 'Toy v9 coverage test with fresh events and response uncertainty'): exact posterior; per true xi (0.3, 0.5, 0.7) 500 fresh 50,000-event pseudo-experiments with xi_hat, sigma_stat, sigma_resp. Figure: toy_coverage |
+| `data/toy/v9/coverage/fresh-coverage-step15000-S1.json` | `630550598fee8ace` | same, pretrained |
+| `data/toy/v9/coverage/fresh-coverage-step15000-classifier_only.json` | `dac89a09375b8e28` | same, distribution-level (classifier only) |
+| `data/toy/v9/coverage/fresh-coverage-step15000-oracle_only.json` | `6381668addea7c41` | same, event-level (truth only) |
+| `data/toy/v9/coverage/fresh-coverage-step15000-oracle30.json` | `7f80231a153db551` | same, combined (a = 0.3) |
 
 ## Z->tautau polarized bias test
 
@@ -78,3 +83,4 @@ Frozen on 2026-12-10 (user: replaces the ttbar m_tt stress test in the paper).
 | `data/ztautau/polarized-bias/truth-reference-preselected.json` | `1d81b3b1d4efb385` | `.../Ztautau polarized fit epoch287 vs step17000 run 01/truth-reference-preselected-run-01/` (compute_preselected_truth_reference.py, MyEve env): fiducial MC B_Ak, B_Bk, C_kk moments on the preselected events only and on the overlap events, [value, MC SE]. The fit target stays the all-event fiducial reference in fit-summary.json (the nominal response includes preselection efficiency; see "Ztautau four sample nominal response closure run 01") |
 | `data/toy/v9/eval-pidm-100-dgpo.json` | `99fe3d0b1895cfd5` | `Preferenced Optimization for Underconstrained Physics/Paper/toy/mirror-v9-run-05-pidm-100/v5_eval_pidm_dgpo.json` (2026-12-10): toy v9 run 05, 400k panel, pretrained, PIDM and DGPO combined (oracle30) after 25/50/75/100 updates. Paper: Table (tab:toy), 100-update rows. |
 | `data/toy/v9/eval-pidm-100-clf.json` | `45ab14329e655664` | same run, `v5_eval_pidm_clf.json`: PIDM + classifier after 25/50/75/100 updates. |
+| `data/toy/v9/eval-pidm-100-clf-only.json` | `571842548173bc74` | same run (run 05b, 2026-12-10), `v5_eval_pidm_clf_only.json`: PIDM classifier only (data loss + classifier BCE, no physics term; the ttbar velocity + classifier control) after 25/50/75/100 updates. Not yet in the paper table. |

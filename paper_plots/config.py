@@ -238,6 +238,21 @@ FIGURES["toy_unfolded_per_bin"] = {
     "edges": [-1.0, -0.5, 0.0, 0.5, 1.0],
     "fig_in": (7.5, 7.4),      # printed at 88 mm (about 0.46x)
 }
+# fresh-event coverage test (protocol "Toy v9 coverage test with fresh events and response uncertainty", read
+# 2026-12-10); same models and palette as the toy figures above, exact posterior drawn in the target color.
+FIGURES["toy_coverage"] = {
+    **_TOY_COMMON,
+    "out": "toy/coverage",
+    "stem": "toy-coverage",
+    "data_dir": "data/toy/v9/coverage",
+    "coverage_key": {"target": "perfect", "pretrained": "S1", "classifier": "classifier_only",
+                     "truth": "oracle_only", "hybrid": "oracle30"},
+    "rows": ["target", "pretrained", "classifier", "truth", "hybrid"],
+    "xis": [0.3, 0.5, 0.7],
+    "markers": {"0.3": "o", "0.5": "s", "0.7": "D"},
+    "xlim": (0.62, 0.76),
+    "fig_in": (9.5, 6.8),      # printed at 88 mm
+}
 
 # ------------------------------------------------------------------ Z->tautau polarized bias test (2026-12-10)
 # User 2026-12-10: replaces the ttbar m_tt stress test in the paper; the 10-bin signed cos(theta_k) shape is the
