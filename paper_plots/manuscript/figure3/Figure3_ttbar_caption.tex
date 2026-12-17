@@ -1,8 +1,7 @@
 \caption{Hybrid DGPO improves all five distributional metrics and reduces all five median unfolded uncertainties in dileptonic $t\bar t$ events.
 (a) The neutrino $p_T$ Wasserstein distance to simulation and the median uncertainty reduction over the 16 joint $(m_{t\bar t},p_T^{t_1})$ bins in (b) are measured relative to EveNet f.t.\ (diamond).
-Lines connect the evaluations common to all three runs, every 500 updates through 3,500.
-The square marks the population result at 3,000 updates.
-The two later checkpoints are shown separately. The triangle marks the last oracle evaluation (3,750 updates). The cross marks the hybrid checkpoint with the largest mean of the four monitored median reductions on the plateau (7,300 updates).
+Solid lines connect measured checkpoints in training order. All three runs are shown every 500 updates through 3,500, with the population result marked at 3,000 (square).
+The final segments connect 3,500 updates directly to the last oracle evaluation at 3,750 (triangle) and the selected hybrid checkpoint at 7,300 (cross), where the mean of the four monitored median reductions peaked on the plateau.
 (b) Unfolded uncertainties relative to those obtained with MC neutrino momenta (top) and binwise percentage reductions relative to EveNet f.t.\ (bottom). Vertical lines separate the four $m_{t\bar t}$ regions.
 (c) Each pair compares DGPO and PIDM with the same information. From left to right, the pairs use population, oracle and hybrid information. Positive values indicate improvements relative to each run's pretrained model.
 Double slashes mark the two truncated oracle DGPO bars for the Fr\'echet physics distance (FPD) and $W_1(p_T^\nu)$, with full values below.

@@ -61,12 +61,13 @@ def trajectory(frame, points):
     assert points[col].between(*X_METRIC["limits"], inclusive="neither").all()
     assert points.median_reduction_pct.between(*LAYOUT["trajectory_ylim"], inclusive="neither").all()
     for model, group in points.groupby("model", sort=False):
-        p = group[group.common].sort_values("step")
+        p = group.sort_values("step")
         color = STYLE["colors"][model]
         marker, size = STYLE["markers"][model]
         x, y = p[col].to_numpy(), p.median_reduction_pct.to_numpy()
-        ax.plot(x, y, color=color, lw=0.95, marker="o", ms=2.75, mfc="white", mew=0.8,
-                markevery=slice(1, None))
+        intermediate = np.flatnonzero((p.step > 0) & ~p.reported)
+        ax.plot(x, y, color=color, ls="-", lw=0.95, marker="o", ms=2.75, mfc="white", mew=0.8,
+                markevery=intermediate)
         # Place an arrow on the first measured segment in log-space display coordinates.
         frac = np.array([0.38, 0.62])
         xx, yy = x[0]*(x[1]/x[0])**frac, y[0]+(y[1]-y[0])*frac
