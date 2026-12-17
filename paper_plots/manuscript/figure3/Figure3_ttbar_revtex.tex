@@ -1,0 +1,23 @@
+% Compile with pdflatex from this directory. Set \parts to 1 to place the components separately.
+\documentclass[reprint,amsmath,amssymb,aps]{revtex4-2}
+\usepackage{graphicx}
+\newcommand{\parts}{0}
+\newcommand{\panelasset}[1]{\includegraphics{Figure3_ttbar_#1.pdf}}
+\begin{document}
+\setcounter{figure}{2}
+\begin{figure*}[t]
+  \centering
+  \ifnum\parts=1
+    \resizebox{\linewidth}{!}{%
+      \setbox0=\hbox{\panelasset{c}}%
+      \vbox{\offinterlineskip
+        \hbox to \wd0{\hfil\panelasset{legend}\hfil}%
+        \hbox to \wd0{\panelasset{a}\hfil\panelasset{b}}%
+        \box0}}
+  \else
+    \includegraphics[width=\linewidth]{Figure3_ttbar.pdf}
+  \fi
+  \input{Figure3_ttbar_caption.tex}
+  \label{fig:ttbar_results}
+\end{figure*}
+\end{document}

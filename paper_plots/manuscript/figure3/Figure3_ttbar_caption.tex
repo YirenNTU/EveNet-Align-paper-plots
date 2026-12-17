@@ -1,0 +1,10 @@
+\caption{Distributional fidelity and measurement precision in dileptonic $t\bar t$ events.
+(a) The neutrino $p_T$ Wasserstein distance to simulation and the unfolded uncertainty on leading-top $p_T$ are normalized to the same pretrained diffusion model.
+The vertical coordinate is the median of the uncertainty ratios over 16 joint $(m_{t\bar t},p_T^{t_1})$ bins.
+Lines connect evaluations every 500 updates through 3,500. Filled symbols mark the baseline and the reported checkpoints, labelled by update count. Later checkpoints are shown separately.
+(b) Hybrid DGPO at 7,300 updates reduces the uncertainty in all 16 bins.
+(c) Each pair compares DGPO with the corresponding information added to the diffusion loss (PIDM). Entries give $100(1-\mathrm{method}/\mathrm{baseline})$ relative to each run's pretrained model, with binwise reductions summarized by their median.
+FPD denotes the Fr\'echet physics distance for the joint neutrino momenta.
+The two colour scales saturate independently.
+The population reward improves all four marginals. The oracle reward gives the largest precision gains but increases the neutrino $p_T$ distance. Hybrid DGPO improves all ten metrics.
+Unfolding uses the same 38,385 events for the response and measured spectrum and omits the statistical uncertainty of the response.}
