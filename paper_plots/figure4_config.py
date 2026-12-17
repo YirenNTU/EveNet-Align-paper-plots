@@ -14,28 +14,49 @@ RUNS = {
     "hybrid": (FINAL_STEP, f"step{FINAL_STEP}", f"dgpo-step{FINAL_STEP}"),
 }
 INJECTIONS = {"minus": -1.0, "half": 0.5, "plus": 1.0}
+# The original shape table already includes the analyzing-power sign.
+OVERLAP = {
+    "events": {"sm": 434824, "minus": 196834, "half": 177143, "plus": 160912},
+    "bins": 10, "main_group": "hadronic", "compact_sample": "plus",
+    "decay_label": {"hadronic": r"$\tau\to\pi\nu,\ \tau\to\rho\nu$", "leptonic": r"$\tau\to\ell\nu\nu$"},
+    "metric_columns": {"pretrained": "pretrain", "hybrid": "phypo"},
+}
 OBSERVABLES = ("B_Ak", "B_Bk", "C_kk")
 CORRELATIONS = tuple(TAU_C)
 MARKERS = {"pretrained": STYLE["markers"]["pretrained"], "hybrid": ("o", 5.1)}
 
 LAYOUT = {
-    "width_mm": PRINT["text_mm"], "row_mm": (7, 60, 109),
-    "top_widths": (40, 60), "top_gap": 0.06,
+    "width_mm": PRINT["text_mm"], "legend_mm": 7, "left_fraction": {"full": 0.485, "compact": 0.48}, "xlabel_y": 6,
     "guide": {"color": "0.61", "lw": 0.6, "ls": (0, (4, 3)), "zorder": 0},
     # Left, bottom, right, top margins in physical points.
     "a": {
-        "margin": (40, 32, 6, 18),
+        "margin": (40, 32, 6, 18), "min_height_mm": 57,
         "xlim": (0, 1.72), "xticks": (0.4, 0.1),
         "ylim": (0.1288, 0.1408), "yticks": (0.002, 0.0005),
     },
     "b": {
-        "margin": (40, 32, 5, 18), "gaps": (6, 28),
+        "margin": (40, 32, 6, 18), "column_gap": 12, "row_gap": 6,
+        "density_range": (0, 1.35), "density_ticks": (0, 0.3, 0.6, 0.9, 1.2),
+        "scores": {
+            "tv": {"key": "tv_pp", "label": "TV", "digits": 2, "unit": "%",
+                   "size": 7.5, "inset": (5.2, 4.0), "pitch": 8.8},
+            "w1": {"key": "w1_binned", "label": r"$W_1^{\rm bin}$", "digits": 3, "unit": "",
+                   "size": 7.2, "inset": (5.2, 3.3), "pitch": 10.4},
+        },
+        "text_brightness": {"pretrained": 0.80, "hybrid": 0.92},
+        "truth_lw": 0.7, "model_lw": {"pretrained": 1.05, "hybrid": 0.92},
+        "full": {"margin": (40, 32, 17, 18),
+                 "titles": {"hadronic": r"Hadronic $\tau$", "leptonic": r"Leptonic $\tau$"}},
+        "large_range": (0, 1.10), "large_ticks": (0, 0.2, 0.4, 0.6, 0.8, 1.0),
+    },
+    "bias": {
+        "width_mm": 109, "row_mm": (7, 60), "margin": (40, 32, 5, 18), "gaps": (6, 28),
         "displacement": 0.16, "marker_scale": 0.88, "capsize": 2.1, "error_lw": 0.9,
         "axes": {"B": ((-0.06, 0.21), 0.05, 0.01), "C": ((-0.52, 0.52), 0.2, 0.05)},
     },
     "c": {
-        "margin": (40, 31, 5, 19), "column_gap": 8, "row_gap": 18,
-        "xlim": (0, 17.5), "xticks": (4, 1), "ylim": (-3, 10.5), "yticks": (3, 1),
+        "margin": (36, 32, 5, 18), "column_gap": 7, "row_gap": 18,
+        "xlim": (0, 18), "xticks": (4, 1), "ylim": (-3, 10.5), "yticks": (3, 1),
         "end_ms": 3.6, "annotation_pt": 7.6,
     },
 }

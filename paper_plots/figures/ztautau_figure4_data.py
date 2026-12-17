@@ -1,12 +1,14 @@
-"""Reconcile the unbinned distance, nominal Asimov fits and polarization injections."""
+"""Validate the angular distributions, nominal Asimov fits and supplementary injection fits."""
 import json
 
 import numpy as np
 import pandas as pd
 
-from figure4_config import BIAS, CORRELATIONS, FINAL_STEP, HISTORY, INJECTIONS, OBSERVABLES, OFFSETS, RUNS
+from figure4_config import (BIAS, CORRELATIONS, FINAL_STEP, HISTORY, INJECTIONS,
+                            OBSERVABLES, OFFSETS, OVERLAP, RUNS)
 from figures.common import repo_path, sha256
 from figures.tau_history import load as load_history
+from figures.ztautau_polarization_shapes import load as load_shapes
 
 
 def endpoints(history):
@@ -34,6 +36,71 @@ def endpoints(history):
     np.testing.assert_allclose(result.loc["hybrid", "w1_reduction_pct"],
                                [metrics["a"]["reduction_pct"]["theta"], row.reduction_pct])
     return result
+
+
+def polarization():
+    """Read already signed leg counts. Keep all three curves on the same overlap events."""
+    root = repo_path(BIAS["data"]).parent
+    provenance = json.loads((root / "provenance.json").read_text())
+    for name in ("shapes.csv", "shape-tv.csv", "shape-tv-summary.json"):
+        assert sha256(root / name) == provenance["files"][name]["sha256"]
+    raw = load_shapes({**BIAS, "selection": "overlap"})
+    assert set(raw.selection) == {"overlap"}
+    keys = ["sample", "group", "bin"]
+    index = pd.MultiIndex.from_product(
+        [("sm", *INJECTIONS), BIAS["groups"], range(OVERLAP["bins"])], names=keys)
+    raw = raw.set_index(keys + ["model"], verify_integrity=True)
+    counts = raw.legs.unstack("model").loc[index]
+    totals = counts.groupby(level=["sample", "group"]).transform("sum")
+    probabilities = counts / totals
+    # Validate the denominators and the original physical edges for every curve.
+    bins = raw.xs("target", level="model").loc[index, ["low", "high", "selected_events", "selected_legs"]]
+    expected = index.get_level_values("sample").map(OVERLAP["events"])
+    np.testing.assert_array_equal(bins.selected_events, expected)
+    np.testing.assert_array_equal(counts.groupby(level="sample").sum().target,
+                                  2 * pd.Series(OVERLAP["events"]).sort_index())
+    edges = np.linspace(-1, 1, OVERLAP["bins"] + 1)
+    i = index.get_level_values("bin")
+    np.testing.assert_allclose(bins[["low", "high"]], np.c_[edges[i], edges[i+1]], atol=1e-14)
+    for model in BIAS["curves"]:
+        curve = raw.xs(model, level="model").loc[index]
+        pd.testing.assert_frame_equal(curve[bins.columns], bins)
+        np.testing.assert_array_equal(totals[model], bins.selected_legs)
+        np.testing.assert_allclose(probabilities[model], curve.fraction, rtol=0, atol=1e-14)
+
+    bins = bins.join(probabilities)
+    # Align the SM subtraction by signed bin and decay, before any density conversion.
+    metrics = {}
+    for model, prefix in OVERLAP["metric_columns"].items():
+        error = probabilities[model] - probabilities.target
+        polarized = error.drop("sm", level="sample")
+        delta = polarized - error.loc["sm"]
+        bins[f"{model}_delta_pp"] = 100 * delta
+        for kind, values in (("tv", polarized), ("shift_error", delta)):
+            metrics[f"{prefix}_{kind}_pp"] = 50 * values.abs().groupby(level=["sample", "group"]).sum()
+    pairs = pd.MultiIndex.from_product([INJECTIONS, BIAS["groups"]], names=["sample", "group"])
+    metrics = pd.DataFrame(metrics).loc[pairs]
+    reference = pd.read_csv(root / "shape-tv.csv").query("selection == 'overlap'")
+    reference = reference.set_index(["sample", "decay"], verify_integrity=True)
+    assert len(reference) == len(metrics) == len(INJECTIONS) * len(BIAS["groups"])
+    np.testing.assert_allclose(metrics, reference.loc[metrics.index, metrics.columns], rtol=0, atol=1e-11)
+    # Discrete W1 for masses at the saved bin centers, not the unbinned observable in (a).
+    centers = ((bins.low + bins.high) / 2).unstack("bin").loc[pairs].to_numpy()
+    for model, prefix in OVERLAP["metric_columns"].items():
+        error = (probabilities[model] - probabilities.target).unstack("bin").loc[pairs]
+        cdf_gap = np.abs(error.to_numpy().cumsum(axis=1)[:, :-1])
+        metrics[f"{prefix}_w1_binned"] = (cdf_gap * np.diff(centers, axis=1)).sum(axis=1)
+    means = metrics.mean().to_dict()
+    means["relative_reduction_pct"] = 100 * (1 - means["phypo_tv_pp"] / means["pretrain_tv_pp"])
+    summary = json.loads((root / "shape-tv-summary.json").read_text())
+    for key, value in summary["selections"]["overlap"].items():
+        np.testing.assert_allclose(means[key], value, rtol=0, atol=1e-11)
+    means["shift_difference_pp"] = means["phypo_shift_error_pp"] - means["pretrain_shift_error_pp"]
+    # Only the dedicated overlap file contains the paired intervals for this selection.
+    paired = json.loads((root / "overlap-bootstrap.json").read_text())
+    assert paired["selection"] == "overlap" and paired["replicates"] == summary["bootstrap"]["replicates"]
+    result = {"six_shape_means": means, "paired_event_bootstrap": paired}
+    return bins, metrics, result
 
 
 def injections():

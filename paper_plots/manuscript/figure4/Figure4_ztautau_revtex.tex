@@ -1,21 +1,35 @@
-% Compile with pdflatex from this directory. Set \parts to 1 to place the components separately.
+% Use layout 0 for the main figure, 1 for the full grid, 2 for P=+1 or 3 for binned W1.
+% Set \parts to 1 to assemble the main figure from its separate components.
 \documentclass[reprint,amsmath,amssymb,aps,prx]{revtex4-2}
 \usepackage{graphicx}
 \newcommand{\parts}{0}
+\providecommand{\layoutchoice}{0}
+\ifcase\layoutchoice
+  \newcommand{\figurefile}{Figure4_ztautau.pdf}
+\or
+  \newcommand{\figurefile}{Figure4_ztautau_full.pdf}
+  \newcommand{\polarizationSample}{hadronic and leptonic decays at three injected polarizations $P$}
+\or
+  \newcommand{\figurefile}{Figure4_ztautau_compact.pdf}
+  \newcommand{\polarizationSample}{hadronic and leptonic decays at $P=+1$}
+\or
+  \newcommand{\figurefile}{Figure4_ztautau_w1.pdf}
+  \newcommand{\shapeDistance}{Colored labels give the dimensionless Wasserstein distance $W_1^{\rm bin}$ to MC truth for signed $\cos\theta_k$. For this comparison each of the ten bins carries its probability at the bin center.}
+\fi
 \newcommand{\panelasset}[1]{\includegraphics{Figure4_ztautau_#1.pdf}}
 \begin{document}
 \setcounter{figure}{3}
 \begin{figure*}[t]
   \centering
+  \ifnum\layoutchoice>0\renewcommand{\parts}{0}\fi
   \ifnum\parts=1
     \resizebox{\linewidth}{!}{%
-      \setbox0=\hbox{\panelasset{c}}%
       \vbox{\offinterlineskip
-        \hbox to \wd0{\hfil\panelasset{legend}\hfil}%
-        \hbox to \wd0{\panelasset{a}\hfil\panelasset{b}}%
-        \box0}}
+        \hbox{\panelasset{legend}}%
+        \hbox{\vbox{\offinterlineskip\hbox{\panelasset{a}}\hbox{\panelasset{b}}}%
+              \panelasset{c}}}}
   \else
-    \includegraphics[width=\linewidth]{Figure4_ztautau.pdf}
+    \includegraphics[width=\linewidth]{\figurefile}
   \fi
   \input{Figure4_ztautau_caption.tex}
   \label{fig:ztautau_results}

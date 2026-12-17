@@ -10,9 +10,18 @@ From `paper_plots`, use the dependencies in `requirements.txt` and run
 python3 Figure4_ztautau.py --output output/figure4
 ```
 
-The script reads the existing evaluation files and writes vector PDFs, 600 dpi PNGs and three CSV tables. `figure4_config.py` controls the print layout, axes, checkpoints and sample choices. `figures/ztautau_figure4_data.py` validates the input tables. The visual settings come from Figures 2 and 3.
+The script reads the existing evaluation files and writes vector PDFs, 600 dpi PNGs and the tables underlying the panels. `figure4_config.py` controls the print layout, axes, checkpoints and sample choices. `figures/ztautau_figure4_data.py` validates the input tables. The visual settings come from Figures 2 and 3.
 
-Run pdfLaTeX on `Figure4_ztautau_revtex.tex` in the output directory to proof the figure at 510 TeX points. Set `\parts` to 1 to assemble the [legend](Figure4_ztautau_legend.pdf) and panels [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf) and [(c)](Figure4_ztautau_c.pdf) separately.
+Run pdfLaTeX on `Figure4_ztautau_revtex.tex` in the output directory to proof the figure at 510 TeX points. Set `\parts` to 1 to assemble the [legend](Figure4_ztautau_legend.pdf) and panels [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf) and [(c)](Figure4_ztautau_c.pdf) separately. The left column stacks (a) and (b). The nine histories in (c) span the right column. The twelve small frames in (b) and (c) have equal side lengths in the main layout.
+
+| REVTeX `\layoutchoice` | Figure 4 | Panel (b) | Scope |
+| --- | --- | --- | --- |
+| 0 (main text) | [TV](Figure4_ztautau.pdf) | [Hadronic](Figure4_ztautau_b.pdf) | Combined π and ρ channel, all three polarizations |
+| 1 (A) | [Full](Figure4_ztautau_full.pdf) | [Two rows](Figure4_ztautau_b_full.pdf) | Both decay groups, all three polarizations |
+| 2 (B) | [Compact](Figure4_ztautau_compact.pdf) | [Two columns](Figure4_ztautau_b_compact.pdf) | Both decay groups, fixed P = +1 |
+| 3 | [Binned W₁](Figure4_ztautau_w1.pdf) | [Hadronic](Figure4_ztautau_b_w1.pdf) | Same histograms as the main text, with bin-center distances |
+
+At REVTeX size the main layout keeps all three injections visible and aligns the hadronic histograms with the bottom row of (c). The [standalone appendix](Figure4_polarization_appendix.pdf) gives both decay groups more space than the six small panels in A. Use its [caption](Figure4_polarization_appendix_caption.tex) with the full-width PDF. The P = +1 alternative follows the predefined sample choice.
 
 ## Measurement checks
 
@@ -25,7 +34,27 @@ Run pdfLaTeX on `Figure4_ztautau_revtex.tex` in the output directory to proof th
 
 [Endpoint values](concurrence.csv) combine the unbinned distance to MC from `offsets/w1-metrics.json` with the nominal fit at each matching update. The loader converts radians to milliradians, checks `offsets/source-table.csv` and counts the entries including the tails in `offsets/histograms.npz`. It checks σ_C against the mean of the two fitted errors. The archived histograms do not contain the event-level offsets needed to repeat the unbinned calculation. No matched W₁ series was available between the two endpoints. The fit uncertainty describes expected precision only.
 
-### (b) Independent polarization injections
+### (b) Robustness under variations in tau polarization
+
+The original shape loader reads the `overlap` rows of `polarization-bias/shapes.csv`. MC truth, EveNet f.t. (epoch 287) and hybrid DGPO (update 17,000) share the same events within each independently simulated sample. The overlap is the intersection of truth and all checkpoint selections, including the truth-only checkpoint. The counts are 434,824 (SM), 196,834 (−1), 177,143 (+0.5) and 160,912 (+1).
+
+[Bin probabilities](polarization-bins.csv) divide each leg count by the selected legs for its sample and decay group. The stored bins already reflect negative analyzing power. All ten original bins are retained without smoothing. Only plotted densities divide by the bin width. The gray fill shows MC truth. Colored labels in each frame give the distances to MC, with EveNet f.t. above DGPO.
+
+[Distances](polarization-metrics.csv) use the source prefixes `pretrain` and `phypo` for EveNet f.t. and hybrid DGPO. TV is half the sum of absolute probability differences. The displayed percentages give the fraction of probability mass that must move to match MC. For the shift test, subtract the SM probability from the corresponding polarized bin for each curve. The signed model shift minus the truth shift is stored in percentage points. Half the sum of its absolute values gives the shift discrepancy D. The histograms share events and the archive lacks paired bin-level uncertainties, so the plots omit error bars.
+
+| Hadronic P | TV, EveNet f.t. | TV, DGPO | Binned W₁, EveNet f.t. | Binned W₁, DGPO |
+| --- | ---: | ---: | ---: | ---: |
+| −1 | 5.49% | 2.17% | 0.043 | 0.017 |
+| +0.5 | 6.82% | 3.48% | 0.042 | 0.045 |
+| +1 | 7.64% | 4.38% | 0.047 | 0.055 |
+
+The dimensionless binned W₁ places each bin's mass at its center and sums the absolute CDF gap times the distance between adjacent centers. The archive provides no event-level signed angles for an unbinned distance. TV counts displaced mass, while W₁ also weights the distance it moves. At +0.5 and +1 hadronic TV decreases and binned W₁ increases. The paired confidence intervals below apply only to the archived TV and D comparisons.
+
+[Validation](polarization-summary.json) checks the six sample and decay pairs against `shape-tv.csv` and the equally weighted means against the overlap section of `shape-tv-summary.json`. The archived `overlap-bootstrap.json` supplies the 95% intervals from 2,000 paired event resamples. Both legs and all curves share each draw. The six-shape mean TV falls from 5.176% to 3.382% (relative reduction 34.7%, interval 32.7–35.8%). Mean D changes from 2.484 to 2.548 percentage points (DGPO minus EveNet f.t. +0.064, interval −0.058 to +0.158). This interval includes zero. These results concern reconstruction on the common selection and cannot establish unbiased fitted parameters or coverage.
+
+### Supplementary forward-folding study
+
+[Fit residual figure](Figure4_fit_bias_supplement.pdf) · [Caption](Figure4_fit_bias_supplement_caption.tex)
 
 [Residuals and fit errors](injections.csv) use `polarization-bias/fit-results.csv` and each model's frozen nominal response. Each of the three groups represents a separately simulated sample. Horizontal offsets separate the models. The residual subtracts the fiducial MC coefficient for that sample, independently of the injected polarization parameter. The vertical bars use the downward and upward fit errors. The MC standard error is listed separately in the CSV.
 

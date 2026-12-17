@@ -1,5 +1,6 @@
 """Draw Figure 4 and its independently placeable REVTeX components."""
 import argparse
+import json
 from pathlib import Path
 from shutil import copyfile
 
@@ -14,31 +15,41 @@ from matplotlib.patches import Patch
 from matplotlib.ticker import MultipleLocator
 
 from config import BASE_STYLE
-from figure4_config import CORRELATIONS, INJECTIONS, LAYOUT, MARKERS, OBSERVABLES, PRINT, RUNS, STYLE
+from figure4_config import (BIAS, CORRELATIONS, INJECTIONS, LAYOUT, MARKERS, OBSERVABLES,
+                            OVERLAP, PRINT, RUNS, STYLE)
 from figures.common import figsize, repo_path, signed
-from figures.ztautau_figure4_data import load
-from styles.style import tau_label
+from figures.ztautau_figure4_data import load, polarization
+from styles.style import MM, tau_label
 
 STEM = "Figure4_ztautau"
 
 
-def legend(frame):
+def swatch(model):
     stroke = STYLE["swatch_outline"]
-    handles = []
+    color = STYLE["colors"][model]
+    edge = np.array(to_rgb(color)) * stroke["brightness"]
+    return Patch(facecolor=color, edgecolor=edge, linewidth=stroke["width_pt"])
+
+
+def legend(frame, truth=True):
+    handles, labels = [], []
+    if truth:
+        handles.append(Patch(facecolor=STYLE["colors"]["target"], edgecolor="black", lw=LAYOUT["b"]["truth_lw"]))
+        labels.append(BIAS["curves"]["target"])
     for model in RUNS:
-        color = STYLE["colors"][model]
-        edge = np.array(to_rgb(color)) * stroke["brightness"]
-        handles.append(Patch(facecolor=color, edgecolor=edge, linewidth=stroke["width_pt"]))
-    frame.legend(handles, [STYLE["labels"][m] for m in RUNS], loc="center", ncols=len(RUNS),
+        handles.append(swatch(model))
+        labels.append(STYLE["labels"][model])
+    frame.legend(handles, labels, loc="center", ncols=len(handles),
                  fontsize=PRINT["legend_pt"], **STYLE["legend_style"])
 
 
-def plot_area(frame, code):
+def plot_area(frame, code, margin=None, letter=True):
     """Use physical points for the margins and gaps in each independently exported frame."""
     width, height = frame.get_position().size * frame.figure.get_size_inches() * 72
     frame.set(xlim=(0, width), ylim=(0, height))
-    frame.text(1.5, height-2.7, f"({code})", weight="bold", fontsize=PRINT["letter_pt"], va="top")
-    left, bottom, right, top = LAYOUT[code]["margin"]
+    if letter:
+        frame.text(1.5, height-2.7, f"({code})", weight="bold", fontsize=PRINT["letter_pt"], va="top")
+    left, bottom, right, top = margin or LAYOUT[code]["margin"]
     return left, bottom, width-left-right, height-bottom-top
 
 
@@ -65,9 +76,97 @@ def precision(frame, points):
                 color=STYLE["colors"][model], mec="white", mew=0.5)
 
 
-def bias(frame, data):
+def angular_grid(variant):
+    """Return the display order independently of any measured performance."""
+    groups = BIAS["groups"]
+    if variant == "compact":
+        return [[(OVERLAP["compact_sample"], group) for group in groups]]
+    if variant not in ("full", "appendix"):
+        groups = [OVERLAP["main_group"]]
+    return [[(sample, group) for sample in INJECTIONS] for group in groups]
+
+
+def horizontal_space(spec, ncols):
+    """Width of margins and column gaps in mm."""
+    left, _, right, _ = spec["margin"]
+    return (left + right + (ncols-1)*spec["column_gap"]) / (MM * 72)
+
+
+def square_grid_height(width, spec, nrows, ncols):
+    """Height in mm for square axes with margins and gutters specified in points."""
+    _, bottom, _, top = spec["margin"]
+    side = (width - horizontal_space(spec, ncols)) / ncols
+    return nrows*side + (top + bottom + (nrows-1)*spec["row_gap"]) / (MM * 72)
+
+
+def angular_height(width, variant):
+    rows = angular_grid(variant)
     spec = LAYOUT["b"]
-    x, y, w, h = plot_area(frame, "b")
+    if variant in ("full", "appendix"):
+        spec = {**spec, **spec["full"]}
+    return square_grid_height(width, spec, len(rows), len(rows[0]))
+
+
+def angular(frame, data, metrics, variant):
+    """Show signed densities and two model-to-truth distances per injection."""
+    spec = LAYOUT["b"]
+    full = variant in ("full", "appendix")
+    compact = variant == "compact"
+    rows = angular_grid(variant)
+    margin = spec["full"]["margin"] if full else spec["margin"]
+    scale = "large" if variant in ("compact", "appendix") else "density"
+    limits, yticks = spec[scale + "_range"], spec[scale + "_ticks"]
+    x, y, w, h = plot_area(frame, "b", margin, letter=variant != "appendix")
+    dx, dy = spec["column_gap"], spec["row_gap"]
+    width = (w + dx) / len(rows[0]) - dx
+    height = (h + dy) / len(rows) - dy
+    score = spec["scores"]["w1" if variant == "w1" else "tv"]
+    inset_x, inset_y = score["inset"]
+    size = STYLE["typography"]["axes.labelsize"]
+    for row, pairs in enumerate(rows):
+        bottom = y + (len(rows) - 1 - row) * (height + dy)
+        for col, (sample, group) in enumerate(pairs):
+            left = x + col * (width + dx)
+            ax = frame.inset_axes([left, bottom, width, height], transform=frame.transData)
+            bins = data.xs((sample, group), level=("sample", "group")).sort_index()
+            edges = np.r_[bins.low, bins.high.iloc[-1]]
+            density = bins[list(BIAS["curves"])].div(np.diff(edges), axis=0)
+            assert density.max().max() < limits[1]
+            ax.stairs(density.target, edges, fill=True, facecolor=STYLE["colors"]["target"],
+                      edgecolor="black", lw=spec["truth_lw"])
+            for n, model in enumerate(RUNS):
+                ax.stairs(density[model], edges, color=STYLE["colors"][model],
+                          lw=spec["model_lw"][model], baseline=None)
+                column = OVERLAP["metric_columns"][model] + "_" + score["key"]
+                value = metrics.loc[(sample, group), column]
+                label = f"{score['label']}\u2009=\u2009{value:.{score['digits']}f}{score['unit']}"
+                color = np.array(to_rgb(STYLE["colors"][model])) * spec["text_brightness"][model]
+                ax.annotate(label, xy=(0, 1), xycoords="axes fraction",
+                            xytext=(inset_x, -inset_y - n*score["pitch"]),
+                            textcoords="offset points", va="top", color=color, fontsize=score["size"])
+            ax.set(xlim=(edges[0], edges[-1]), ylim=limits, yticks=yticks)
+            ticks(ax.xaxis, 1, 0.2)
+            ax.tick_params(labelleft=col == 0, labelbottom=row == len(rows)-1)
+            if row == 0:
+                title = BIAS["group_titles"][group] if compact else rf"$P={INJECTIONS[sample]:+g}$"
+                ax.set_title(title, fontsize=size, pad=4)
+            if col == 0:
+                ax.set_ylabel("Density")
+        if full:
+            titles = BIAS["group_titles"] if variant == "appendix" else spec["full"]["titles"]
+            frame.text(x+w+9, bottom+height/2, titles[pairs[0][1]],
+                       rotation=270, ha="center", va="center", fontsize=size)
+    label = BIAS["xlabel"]
+    if compact:
+        label += rf"  ($P={INJECTIONS[OVERLAP['compact_sample']]:+g}$)"
+    elif not full:
+        label += " for " + OVERLAP["decay_label"][OVERLAP["main_group"]]
+    frame.text(x+w/2, LAYOUT["xlabel_y"], label, ha="center", va="bottom", fontsize=size)
+
+
+def bias(frame, data):
+    spec = LAYOUT["bias"]
+    x, y, w, h = plot_area(frame, "bias", letter=False)
     left = x
     width = (w-sum(spec["gaps"])) / len(OBSERVABLES)
     groups = np.arange(len(INJECTIONS))
@@ -106,8 +205,9 @@ def correlations(frame, history):
     x, y, w, h = plot_area(frame, "c")
     n = int(np.sqrt(len(CORRELATIONS)))
     assert n*n == len(CORRELATIONS)
-    dx, dy = spec["column_gap"], spec["row_gap"]
-    width, height = (w-(n-1)*dx)/n, (h-(n-1)*dy)/n
+    dx = spec["column_gap"]
+    width = height = (w-(n-1)*dx)/n
+    dy = (h - n*height) / (n-1)
     color = STYLE["colors"]["hybrid"]
     steps = history.index.to_numpy()/1000
     assert spec["xlim"][0] <= steps.min() and steps.max() < spec["xlim"][1]
@@ -128,32 +228,72 @@ def correlations(frame, history):
         ax.text(0.047, 0.91, signed(gain[-1], 1)+"%", transform=ax.transAxes, va="top",
                 fontsize=spec["annotation_pt"])
     size = STYLE["typography"]["axes.labelsize"]
-    frame.text(x+w/2, 3, r"Policy updates [$10^3$]", ha="center", va="bottom", fontsize=size)
+    frame.text(x+w/2, LAYOUT["xlabel_y"], r"Policy updates [$10^3$]", ha="center", va="bottom", fontsize=size)
     frame.text(x-26, y+h/2, "Uncertainty reduction [%]", rotation=90, ha="center", va="center", fontsize=size)
 
 
-def render(out, points, fits, history):
-    fig = plt.figure(figsize=figsize(LAYOUT["width_mm"], sum(LAYOUT["row_mm"])))
+def render(out, points, shapes, metrics, history, variant="main"):
+    n = int(np.sqrt(len(CORRELATIONS)))
+    total = LAYOUT["width_mm"]
+    if variant in LAYOUT["left_fraction"]:
+        left = total * LAYOUT["left_fraction"][variant]
+    else:
+        # Split the text width so that the bottom row of (c) lines up with (b).
+        cols = len(INJECTIONS)
+        b_pad = horizontal_space(LAYOUT["b"], cols)
+        c_pad = horizontal_space(LAYOUT["c"], n)
+        left = b_pad + cols * (total - b_pad - c_pad) / (cols + n)
+    right = total - left
+    b_height = angular_height(left, variant)
+    c_height = square_grid_height(right, LAYOUT["c"], n, n)
+    a_height = max(LAYOUT["a"]["min_height_mm"], c_height - b_height)
+    rows = (LAYOUT["legend_mm"], a_height, b_height)
+    fig = plt.figure(figsize=figsize(LAYOUT["width_mm"], sum(rows)))
     gs = GridSpec(3, 2, figure=fig, left=0, right=1, top=1, bottom=0, hspace=0,
-                  height_ratios=LAYOUT["row_mm"], width_ratios=LAYOUT["top_widths"],
-                  wspace=LAYOUT["top_gap"])
+                  height_ratios=rows, width_ratios=(left, right), wspace=0)
     frames = {k: fig.add_subplot(s) for k, s in
-              (("legend", gs[0, :]), ("a", gs[1, 0]), ("b", gs[1, 1]), ("c", gs[2, :]))}
+              (("legend", gs[0, :]), ("a", gs[1, 0]), ("b", gs[2, 0]), ("c", gs[1:, 1]))}
     for frame in frames.values():
         frame.set_axis_off()
     legend(frames["legend"])
     precision(frames["a"], points)
-    bias(frames["b"], fits)
+    angular(frames["b"], shapes, metrics, variant)
     correlations(frames["c"], history)
-    for ext in ("pdf", "png"):
-        fig.savefig(out / f"{STEM}.{ext}")
+    suffix = "" if variant == "main" else f"_{variant}"
+    formats = ("pdf", "png") if variant == "main" else ("pdf",)
+    for ext in formats:
+        fig.savefig(out / f"{STEM}{suffix}.{ext}")
     for key, frame in frames.items():
+        if suffix and key != "b":
+            continue
         for other in frames.values():
             other.set_visible(other is frame)
         bounds = frame.get_position().transformed(fig.transFigure).transformed(fig.dpi_scale_trans.inverted())
-        for ext in ("pdf", "png"):
-            fig.savefig(out / f"{STEM}_{key}.{ext}", bbox_inches=bounds)
+        for ext in formats:
+            fig.savefig(out / f"{STEM}_{key}{suffix}.{ext}", bbox_inches=bounds)
     plt.close(fig)
+
+
+def supplements(out, shapes, metrics, fits):
+    """Give each standalone supplement its own legend and omit the main figure's panel letters."""
+    appendix_rows = (LAYOUT["legend_mm"], angular_height(LAYOUT["width_mm"], "appendix"))
+    for name, width, rows in (
+        ("polarization_appendix", LAYOUT["width_mm"], appendix_rows),
+        ("fit_bias_supplement", LAYOUT["bias"]["width_mm"], LAYOUT["bias"]["row_mm"]),
+    ):
+        fig, (key, body) = plt.subplots(2, 1, figsize=figsize(width, sum(rows)),
+                                       gridspec_kw=dict(height_ratios=rows, left=0, right=1,
+                                                        bottom=0, top=1, hspace=0))
+        key.set_axis_off()
+        body.set_axis_off()
+        if name == "polarization_appendix":
+            legend(key)
+            angular(body, shapes, metrics, "appendix")
+        else:
+            legend(key, truth=False)
+            bias(body, fits)
+        fig.savefig(out / f"Figure4_{name}.pdf")
+        plt.close(fig)
 
 
 def main():
@@ -162,6 +302,10 @@ def main():
     out = parser.parse_args().output
     out.mkdir(exist_ok=True, parents=True)
     points, fits, history = load()
+    shapes, metrics, validation = polarization()
+    shapes.to_csv(out / "polarization-bins.csv")
+    metrics.to_csv(out / "polarization-metrics.csv")
+    (out / "polarization-summary.json").write_text(json.dumps(validation, indent=2) + "\n")
     points.to_csv(out / "concurrence.csv")
     fits.to_csv(out / "injections.csv", index=False)
     history.to_csv(out / "spin-reductions.csv")
@@ -169,7 +313,9 @@ def main():
         if source.parent != out.resolve():
             copyfile(source, out / source.name)
     with BASE_STYLE.context(), plt.rc_context(STYLE["typography"]):
-        render(out, points, fits, history)
+        for variant in ("main", "compact", "full", "w1"):
+            render(out, points, shapes, metrics, history, variant)
+        supplements(out, shapes, metrics, fits)
 
 
 if __name__ == "__main__":
