@@ -1,5 +1,9 @@
 # Figure 2 | Two-solution experiment
 
+**For the assembled figure**, use the [print directory](print/). It includes the [complete PDF](print/Figure2_with_legend.pdf), [outlined legend variant](print/Figure2_outlined.pdf), [panels without the key](print/Figure2.pdf), matched individual panels and an editable REVTeX example. To rebuild them, run `python3 Figure2.py --output output/figure2 --assemble` from paper_plots.
+
+## Original standalone exports
+
 From the paper_plots directory, run `python3 Figure2.py --output output/figure2` with the packages in requirements.txt.
 Edit figure2_config.py for display names, colours, markers, binning and print sizes. The renderer uses Matplotlib.
 Each PDF has a PNG counterpart. Labels (a), (b) and (c) are left for typesetting.

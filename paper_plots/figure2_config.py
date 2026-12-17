@@ -27,6 +27,7 @@ FIGURE2 = {
     "legend_style": {"handlelength": 1.38, "handleheight": 0.82,
                      "columnspacing": 1.5, "handletextpad": 0.45,
                      "borderpad": 0, "borderaxespad": 0},
+    "swatch_outline": {"brightness": 0.55, "width_pt": 0.65},
     "scatter": {
         "bounds": (0.141, 0.159, 0.841, 0.819),
         "xlim": (0, 45), "ylim": (26.5, 42),
@@ -48,4 +49,26 @@ FIGURE2 = {
     },
     "whisker_gray": "#686868",  # Keep the thin grey error bars visible on the grey band.
     "appendix_bounds": (0.218, 0.159, 0.769, 0.738),
+}
+
+
+# REVTeX reprint measures 510 TeX points across, with two 246-point columns.
+TEX_PT_MM = 25.4 / 72.27
+PRINT = {
+    "column_mm": 246 * TEX_PT_MM,
+    "text_mm": 510 * TEX_PT_MM,
+    "top_mm": 61.5,
+    "bottom_mm": 45,
+    # Physical margins are shared so all three outer spines line up.
+    "left_mm": 12.2, "right_mm": 1.6, "bottom_margin_mm": 10.6,
+    "top_margin_mm": 2.6, "pull_header_mm": 9.0,
+    "line_lw": 1.0,
+    "solution_divider": {"color": "#D0D0D0", "linewidth": 0.55},
+    "pull_style": {
+        "target_outline": "#555555",
+        "coverage_prefix": "Cov.\n",
+    },
+    "letter_pt": 9.0,
+    "legend_pt": 8.3,
+    "scatter_ylim": (26.5, 42.5),
 }
