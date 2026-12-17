@@ -1,0 +1,6 @@
+arm,width,w1_milli,sigma_xi,delta_sigma_pct
+target,1.00,,0.0326,-16.6
+pretrained,1.09,19.1,0.0392,0.0
+classifier,1.00,8.0,0.0393,0.3
+truth,0.69,40.8,0.0286,-26.9
+hybrid,0.98,14.2,0.0308,-21.4
