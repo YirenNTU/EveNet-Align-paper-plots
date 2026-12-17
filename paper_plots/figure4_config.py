@@ -17,8 +17,11 @@ INJECTIONS = {"minus": -1.0, "half": 0.5, "plus": 1.0}
 # The original shape table already includes the analyzing-power sign.
 OVERLAP = {
     "events": {"sm": 434824, "minus": 196834, "half": 177143, "plus": 160912},
-    "bins": 10, "main_group": "hadronic", "compact_sample": "plus",
-    "decay_label": {"hadronic": r"$\tau\to\pi\nu,\ \tau\to\rho\nu$", "leptonic": r"$\tau\to\ell\nu\nu$"},
+    "bins": 10, "compact_sample": "plus",
+    "decay_label": {
+        "hadronic": r"$\tau\to\pi\nu,\ \tau\to\rho\nu$",
+        "leptonic": r"$\tau\to e\nu\bar{\nu},\ \tau\to\mu\nu\bar{\nu}$",
+    },
     "metric_columns": {"pretrained": "pretrain", "hybrid": "phypo"},
 }
 OBSERVABLES = ("B_Ak", "B_Bk", "C_kk")
@@ -27,7 +30,8 @@ CORRELATIONS = tuple(TAU_C)
 MARKERS = {"pretrained": STYLE["markers"]["pretrained"], "hybrid": ("o", 5.1)}
 
 LAYOUT = {
-    "width_mm": PRINT["text_mm"], "legend_mm": 7, "left_fraction": {"full": 0.485, "compact": 0.48}, "xlabel_y": 6,
+    "width_mm": PRINT["text_mm"], "legend_mm": 7, "xlabel_y": 6,
+    "left_fraction": {"main": 0.48, "full": 0.485, "compact": 0.48},
     "guide": {"color": "0.61", "lw": 0.6, "ls": (0, (4, 3)), "zorder": 0},
     # Left, bottom, right, top margins in physical points.
     "a": {
@@ -42,7 +46,7 @@ LAYOUT = {
         },
     },
     "b": {
-        "margin": (40, 32, 6, 18), "column_gap": 12, "row_gap": 6,
+        "margin": (40, 32, 6, 18), "column_gap": 12, "row_gap": 32,
         "density_range": (0, 1.35), "density_ticks": (0, 0.3, 0.6, 0.9, 1.2),
         "scores": {
             "tv": {"key": "tv_pp", "label": "TV", "digits": 2, "unit": "%",
@@ -52,7 +56,7 @@ LAYOUT = {
         },
         "text_brightness": {"pretrained": 0.80, "hybrid": 0.92},
         "truth_lw": 0.7, "model_lw": {"pretrained": 1.05, "hybrid": 0.92},
-        "full": {"margin": (40, 32, 17, 18),
+        "full": {"margin": (40, 32, 17, 18), "row_gap": 6,
                  "titles": {"hadronic": r"Hadronic $\tau$", "leptonic": r"Leptonic $\tau$"}},
         "large_range": (0, 1.10), "large_ticks": (0, 0.2, 0.4, 0.6, 0.8, 1.0),
     },

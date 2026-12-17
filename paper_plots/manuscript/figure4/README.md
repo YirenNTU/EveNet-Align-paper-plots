@@ -12,16 +12,16 @@ python3 Figure4_ztautau.py --output output/figure4
 
 The script reads the existing evaluation files and writes vector PDFs, 600 dpi PNGs and the tables underlying the panels. `figure4_config.py` controls the print layout, axes, checkpoints and sample choices. `figures/ztautau_figure4_data.py` validates the input tables. The visual settings come from Figures 2 and 3.
 
-Run pdfLaTeX on `Figure4_ztautau_revtex.tex` in the output directory to proof the figure at 510 TeX points. Set `\parts` to 1 to assemble the [legend](Figure4_ztautau_legend.pdf) and panels [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf) and [(c)](Figure4_ztautau_c.pdf) separately. The model legend spans the top. The left column stacks (a) and (b). The nine histories in (c) span the right column. The twelve small frames in (b) and (c) have equal side lengths in the main layout.
+Run pdfLaTeX on `Figure4_ztautau_revtex.tex` in the output directory to proof the figure at 510 TeX points. Set `\parts` to 1 to assemble the [legend](Figure4_ztautau_legend.pdf) and panels [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf) and [(c)](Figure4_ztautau_c.pdf) separately. The model legend spans the top. The left column stacks (a) and (b). The nine histories in (c) span the right column. All six histograms in (b) and all nine histories in (c) have square frames.
 
 | REVTeX `\layoutchoice` | Figure 4 | Panel (b) | Scope |
 | --- | --- | --- | --- |
-| 0 (main text) | [TV](Figure4_ztautau.pdf) | [Hadronic](Figure4_ztautau_b.pdf) | Combined π and ρ channel, all three polarizations |
-| 1 (A) | [Full](Figure4_ztautau_full.pdf) | [Two rows](Figure4_ztautau_b_full.pdf) | Both decay groups, all three polarizations |
+| 0 (main text) | [TV](Figure4_ztautau.pdf) | [Both channels](Figure4_ztautau_b.pdf) | Hadronic (π, ρ) above leptonic (e, μ), with the decays below each row |
+| 1 (A) | [Full](Figure4_ztautau_full.pdf) | [Side labels](Figure4_ztautau_b_full.pdf) | Same six distributions, with a shared horizontal axis label |
 | 2 (B) | [Compact](Figure4_ztautau_compact.pdf) | [Two columns](Figure4_ztautau_b_compact.pdf) | Both decay groups, fixed P = +1 |
-| 3 | [Binned W₁](Figure4_ztautau_w1.pdf) | [Hadronic](Figure4_ztautau_b_w1.pdf) | Same histograms as the main text, with bin-center distances |
+| 3 | [Binned W₁](Figure4_ztautau_w1.pdf) | [Both channels](Figure4_ztautau_b_w1.pdf) | Same histograms as the main text, with bin-center distances |
 
-At REVTeX size the main layout keeps all three injections visible and aligns the hadronic histograms with the bottom row of (c). The [standalone appendix](Figure4_polarization_appendix.pdf) gives both decay groups more space than the six small panels in A. Use its [caption](Figure4_polarization_appendix_caption.tex) with the full-width PDF. The P = +1 alternative follows the predefined sample choice.
+Each column in the main layout uses one polarization (−1, +0.5 or +1). The two rows share the same bin edges and density scale. The [standalone appendix](Figure4_polarization_appendix.pdf) shows the six distributions at full text width. Use its [caption](Figure4_polarization_appendix_caption.tex) with the full-width PDF. The P = +1 alternative follows the predefined sample choice.
 
 ## Measurement checks
 
@@ -47,11 +47,14 @@ The original shape loader reads the `overlap` rows of `polarization-bias/shapes.
 
 [Distances](polarization-metrics.csv) use the source prefixes `pretrain` and `phypo` for EveNet f.t. and hybrid DGPO. TV is half the sum of absolute probability differences. The displayed percentages give the fraction of probability mass that must move to match MC. For the shift test, subtract the SM probability from the corresponding polarized bin for each curve. The signed model shift minus the truth shift is stored in percentage points. Half the sum of its absolute values gives the shift discrepancy D. The histograms share events and the archive lacks paired bin-level uncertainties, so the plots omit error bars.
 
-| Hadronic P | TV, EveNet f.t. | TV, DGPO | Binned W₁, EveNet f.t. | Binned W₁, DGPO |
-| --- | ---: | ---: | ---: | ---: |
-| −1 | 5.49% | 2.17% | 0.043 | 0.017 |
-| +0.5 | 6.82% | 3.48% | 0.042 | 0.045 |
-| +1 | 7.64% | 4.38% | 0.047 | 0.055 |
+| Decay group | P | TV, EveNet f.t. | TV, DGPO | Binned W₁, EveNet f.t. | Binned W₁, DGPO |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hadronic | −1 | 5.49% | 2.17% | 0.043 | 0.017 |
+| Hadronic | +0.5 | 6.82% | 3.48% | 0.042 | 0.045 |
+| Hadronic | +1 | 7.64% | 4.38% | 0.047 | 0.055 |
+| Leptonic | −1 | 4.74% | 3.60% | 0.031 | 0.040 |
+| Leptonic | +0.5 | 3.13% | 3.09% | 0.015 | 0.034 |
+| Leptonic | +1 | 3.24% | 3.57% | 0.013 | 0.029 |
 
 The dimensionless binned W₁ places each bin's mass at its center and sums the absolute CDF gap times the distance between adjacent centers. The archive provides no event-level signed angles for an unbinned distance. TV counts displaced mass, while W₁ also weights the distance it moves. At +0.5 and +1 hadronic TV decreases and binned W₁ increases. The paired confidence intervals below apply only to the archived TV and D comparisons.
 

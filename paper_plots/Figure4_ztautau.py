@@ -87,8 +87,6 @@ def angular_grid(variant):
     groups = BIAS["groups"]
     if variant == "compact":
         return [[(OVERLAP["compact_sample"], group) for group in groups]]
-    if variant not in ("full", "appendix"):
-        groups = [OVERLAP["main_group"]]
     return [[(sample, group) for sample in INJECTIONS] for group in groups]
 
 
@@ -105,24 +103,27 @@ def square_grid_height(width, spec, nrows, ncols):
     return nrows*side + (top + bottom + (nrows-1)*spec["row_gap"]) / (MM * 72)
 
 
-def angular_height(width, variant):
-    rows = angular_grid(variant)
+def angular_layout(variant):
     spec = LAYOUT["b"]
     if variant in ("full", "appendix"):
-        spec = {**spec, **spec["full"]}
-    return square_grid_height(width, spec, len(rows), len(rows[0]))
+        return {**spec, **spec["full"]}
+    return spec
+
+
+def angular_height(width, variant):
+    rows = angular_grid(variant)
+    return square_grid_height(width, angular_layout(variant), len(rows), len(rows[0]))
 
 
 def angular(frame, data, metrics, variant):
     """Show signed densities and two model-to-truth distances per injection."""
-    spec = LAYOUT["b"]
-    full = variant in ("full", "appendix")
+    spec = angular_layout(variant)
+    side_titles = "titles" in spec
     compact = variant == "compact"
     rows = angular_grid(variant)
-    margin = spec["full"]["margin"] if full else spec["margin"]
     scale = "large" if variant in ("compact", "appendix") else "density"
     limits, yticks = spec[scale + "_range"], spec[scale + "_ticks"]
-    x, y, w, h = plot_area(frame, "b", margin, letter=variant != "appendix")
+    x, y, w, h = plot_area(frame, "b", spec["margin"], letter=variant != "appendix")
     dx, dy = spec["column_gap"], spec["row_gap"]
     width = (w + dx) / len(rows[0]) - dx
     height = (h + dy) / len(rows) - dy
@@ -131,6 +132,7 @@ def angular(frame, data, metrics, variant):
     size = STYLE["typography"]["axes.labelsize"]
     for row, pairs in enumerate(rows):
         bottom = y + (len(rows) - 1 - row) * (height + dy)
+        show_xlabel = not side_titles or row == len(rows)-1
         for col, (sample, group) in enumerate(pairs):
             left = x + col * (width + dx)
             ax = frame.inset_axes([left, bottom, width, height], transform=frame.transData)
@@ -152,22 +154,23 @@ def angular(frame, data, metrics, variant):
                             textcoords="offset points", va="top", color=color, fontsize=score["size"])
             ax.set(xlim=(edges[0], edges[-1]), ylim=limits, yticks=yticks)
             ticks(ax.xaxis, 1, 0.2)
-            ax.tick_params(labelleft=col == 0, labelbottom=row == len(rows)-1)
+            ax.tick_params(labelleft=col == 0, labelbottom=show_xlabel)
             if row == 0:
                 title = BIAS["group_titles"][group] if compact else rf"$P={INJECTIONS[sample]:+g}$"
                 ax.set_title(title, fontsize=size, pad=4)
             if col == 0:
                 ax.set_ylabel("Density")
-        if full:
-            titles = BIAS["group_titles"] if variant == "appendix" else spec["full"]["titles"]
+        if side_titles:
+            titles = BIAS["group_titles"] if variant == "appendix" else spec["titles"]
             frame.text(x+w+9, bottom+height/2, titles[pairs[0][1]],
                        rotation=270, ha="center", va="center", fontsize=size)
-    label = BIAS["xlabel"]
-    if compact:
-        label += rf"  ($P={INJECTIONS[OVERLAP['compact_sample']]:+g}$)"
-    elif not full:
-        label += " for " + OVERLAP["decay_label"][OVERLAP["main_group"]]
-    frame.text(x+w/2, LAYOUT["xlabel_y"], label, ha="center", va="bottom", fontsize=size)
+        if show_xlabel:
+            label = BIAS["xlabel"]
+            if compact:
+                label += rf"  ($P={INJECTIONS[OVERLAP['compact_sample']]:+g}$)"
+            elif not side_titles:
+                label += " for " + OVERLAP["decay_label"][pairs[0][1]]
+            frame.text(x+w/2, bottom-y+LAYOUT["xlabel_y"], label, ha="center", va="bottom", fontsize=size)
 
 
 def bias(frame, data):
@@ -241,14 +244,8 @@ def correlations(frame, history):
 def render(out, overview, shapes, metrics, history, variant="main"):
     n = int(np.sqrt(len(CORRELATIONS)))
     total = LAYOUT["width_mm"]
-    if variant in LAYOUT["left_fraction"]:
-        left = total * LAYOUT["left_fraction"][variant]
-    else:
-        # Split the text width so that the bottom row of (c) lines up with (b).
-        cols = len(INJECTIONS)
-        b_pad = horizontal_space(LAYOUT["b"], cols)
-        c_pad = horizontal_space(LAYOUT["c"], n)
-        left = b_pad + cols * (total - b_pad - c_pad) / (cols + n)
+    fractions = LAYOUT["left_fraction"]
+    left = total * fractions.get(variant, fractions["main"])
     right = total - left
     b_height = angular_height(left, variant)
     c_height = square_grid_height(right, LAYOUT["c"], n, n)
