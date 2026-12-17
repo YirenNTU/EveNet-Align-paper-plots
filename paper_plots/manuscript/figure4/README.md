@@ -23,7 +23,7 @@ Run pdfLaTeX on `Figure4_ztautau_revtex.tex` in the output directory to proof th
 | EveNet f.t. | Epoch 287, update 0 | 1.327493 | 0.13830 |
 | DGPO (hybrid reward) | Update 17,000 | 0.329466 | 0.13055 |
 
-[Endpoint values](concurrence.csv) combine the unbinned distance to MC from `offsets/w1-metrics.json` with the nominal fit at each matching update. The loader converts radians to milliradians, checks `offsets/source-table.csv` and counts the entries including the tails in `offsets/histograms.npz`. It checks σ_C against the mean of the two fitted errors. The archived histograms do not contain the event-level offsets needed to repeat the unbinned calculation. No matched W₁ series was available between the two endpoints. The arrow shows the net change. The fit uncertainty describes expected precision only.
+[Endpoint values](concurrence.csv) combine the unbinned distance to MC from `offsets/w1-metrics.json` with the nominal fit at each matching update. The loader converts radians to milliradians, checks `offsets/source-table.csv` and counts the entries including the tails in `offsets/histograms.npz`. It checks σ_C against the mean of the two fitted errors. The archived histograms do not contain the event-level offsets needed to repeat the unbinned calculation. No matched W₁ series was available between the two endpoints. The fit uncertainty describes expected precision only.
 
 ### (b) Independent polarization injections
 

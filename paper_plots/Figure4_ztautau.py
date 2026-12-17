@@ -54,22 +54,15 @@ def precision(frame, points):
            ylabel=r"Concurrence uncertainty $\sigma_C$")
     ticks(ax.xaxis, *spec["xticks"])
     ticks(ax.yaxis, *spec["yticks"])
-    base, final = points.loc["pretrained"], points.loc["hybrid"]
+    base = points.loc["pretrained"]
     ax.axvline(base.w1_mrad, **LAYOUT["guide"])
     ax.axhline(base.sigma_C, **LAYOUT["guide"])
-    ax.annotate("", xy=(final.w1_mrad, final.sigma_C), xytext=(base.w1_mrad, base.sigma_C),
-                arrowprops=dict(arrowstyle="-|>", lw=spec["arrow_lw"], color=spec["arrow_color"],
-                                shrinkA=5, shrinkB=5, mutation_scale=9))
     for model, row in points.iterrows():
         assert spec["xlim"][0] < row.w1_mrad < spec["xlim"][1]
         assert spec["ylim"][0] < row.sigma_C < spec["ylim"][1]
         marker, size = MARKERS[model]
         ax.plot(row.w1_mrad, row.sigma_C, marker=marker, ms=size+1.2, ls="none", zorder=3,
                 color=STYLE["colors"][model], mec="white", mew=0.5)
-    ax.annotate(signed(-final.w1_reduction_pct, 1)+"%", ((base.w1_mrad+final.w1_mrad)/2, base.sigma_C),
-                xytext=(0, 4), textcoords="offset points", ha="center", fontsize=spec["annotation_pt"])
-    ax.annotate(signed(-final.sigma_C_reduction_pct, 1)+"%", (base.w1_mrad, (base.sigma_C+final.sigma_C)/2),
-                xytext=(3, 0), textcoords="offset points", va="center", fontsize=spec["annotation_pt"])
 
 
 def bias(frame, data):

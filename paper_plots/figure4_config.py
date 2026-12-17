@@ -27,7 +27,6 @@ LAYOUT = {
         "margin": (40, 32, 6, 18),
         "xlim": (0, 1.72), "xticks": (0.4, 0.1),
         "ylim": (0.1288, 0.1408), "yticks": (0.002, 0.0005),
-        "arrow_color": "0.38", "arrow_lw": 0.9, "annotation_pt": 7.5,
     },
     "b": {
         "margin": (40, 32, 5, 18), "gaps": (6, 28),
