@@ -31,11 +31,11 @@ MARKERS = {"pretrained": STYLE["markers"]["pretrained"], "hybrid": ("o", 5.1)}
 
 LAYOUT = {
     "width_mm": PRINT["text_mm"], "legend_mm": 7, "xlabel_y": 6,
-    "left_fraction": {"main": 0.48, "full": 0.485, "compact": 0.48},
+    "left_fraction": {"main": 0.45, "full": 0.485, "compact": 0.48},
     "guide": {"color": "0.61", "lw": 0.6, "ls": (0, (4, 3)), "zorder": 0},
     # Left, bottom, right, top margins in physical points.
     "a": {
-        "margin": (40, 32, 6, 18), "min_height_mm": 57,
+        "margin": (40, 26, 6, 18), "min_height_mm": 51,
         "xlim": (0, 18), "xticks": (4, 1), "ylim": (-3, 12.5), "yticks": (3, 1),
         "end_ms": 3.8, "annotation_pt": 7.6, "band_alpha": 0.17, "label_y": 0.947,
         # Observable colors are independent of the model and MC swatches.
@@ -46,13 +46,13 @@ LAYOUT = {
         },
     },
     "b": {
-        "margin": (40, 32, 6, 18), "column_gap": 12, "row_gap": 32,
-        "density_range": (0, 1.35), "density_ticks": (0, 0.3, 0.6, 0.9, 1.2),
+        "margin": (40, 32, 6, 18), "column_gap": 12, "row_gap": 30,
+        "density_range": (0, 1.45), "density_ticks": (0, 0.3, 0.6, 0.9, 1.2),
         "scores": {
             "tv": {"key": "tv_pp", "label": "TV", "digits": 2, "unit": "%",
                    "size": 7.5, "inset": (5.2, 4.0), "pitch": 8.8},
             "w1": {"key": "w1_binned", "label": r"$W_1^{\rm bin}$", "digits": 3, "unit": "",
-                   "size": 7.2, "inset": (5.2, 3.3), "pitch": 10.4},
+                   "size": 7.0, "inset": (4.1, 3.0), "pitch": 9.5},
         },
         "text_brightness": {"pretrained": 0.80, "hybrid": 0.92},
         "truth_lw": 0.7, "model_lw": {"pretrained": 1.05, "hybrid": 0.92},
@@ -66,7 +66,7 @@ LAYOUT = {
         "axes": {"B": ((-0.06, 0.21), 0.05, 0.01), "C": ((-0.52, 0.52), 0.2, 0.05)},
     },
     "c": {
-        "margin": (36, 32, 5, 18), "column_gap": 7, "row_gap": 18,
+        "margin": (33, 32, 4, 18), "column_gap": 6, "row_gap": 18,
         "xlim": (0, 18), "xticks": (4, 1), "ylim": (-3, 10.5), "yticks": (3, 1),
         "end_ms": 3.6, "annotation_pt": 7.6,
     },
