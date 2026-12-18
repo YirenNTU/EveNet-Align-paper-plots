@@ -1,0 +1,40 @@
+{
+ "runs": {
+  "hybrid": {
+   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+   "reported_step": 7300,
+   "paper_reduction_pct": 45.7,
+   "remote_validation": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ttbar/paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01/validation"
+  },
+  "classifier": {
+   "run": "paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01",
+   "reported_step": 3000,
+   "paper_reduction_pct": 86.2,
+   "remote_validation": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ttbar/paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01/validation"
+  },
+  "truth": {
+   "run": "paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02",
+   "reported_step": 3750,
+   "paper_reduction_pct": -610.5,
+   "remote_validation": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ttbar/paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02/validation"
+  }
+ },
+ "bundle": "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz",
+ "bundle_sha256": "190a6458b5e33ed1c0fde6160d50e16d19493e4198d5e992492d0d8048cfe102",
+ "definition": "squared Gaussian Frechet distance, 6 Cartesian neutrino components, MC mean/std (ddof=1) standardization, full sample, paired, no extrapolation (prepare/compute_fpd.py::fpd)",
+ "sampling": "K1, DDIM 20, one candidate per event; 56,343 valid MG5 validation events before TT2L cuts",
+ "pretrained_fpd": 0.00960652323771548,
+ "bootstrap": null,
+ "mc_half_split_floor": {
+  "events_per_half": 28171,
+  "splits": 50,
+  "mean": 0.002073225583354965,
+  "p2.5": 0.0010613521459878522,
+  "p97.5": 0.0033339177680214802
+ },
+ "checks": [
+  "every cache has the bundle's event ids and MC truth",
+  "step 0 of every run equals the bundle's pretrained (epoch 115) draw",
+  "each reported checkpoint reproduces the paper table's FPD reduction to 0.05 points"
+ ]
+}
