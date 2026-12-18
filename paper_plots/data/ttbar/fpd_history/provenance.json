@@ -1,0 +1,26 @@
+{
+ "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+ "remote_validation": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ttbar/paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01/validation",
+ "bundle": "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz",
+ "bundle_sha256": "190a6458b5e33ed1c0fde6160d50e16d19493e4198d5e992492d0d8048cfe102",
+ "definition": "squared Gaussian Frechet distance, 6 Cartesian neutrino components, MC mean/std (ddof=1) standardization, full sample, paired, no extrapolation (prepare/compute_fpd.py::fpd)",
+ "sampling": "K1, DDIM 20, one candidate per event; 56,343 valid MG5 validation events before TT2L cuts",
+ "bootstrap": {
+  "replicates": 1000,
+  "seed": 20261218,
+  "paired": true,
+  "interval": "percentile 95%"
+ },
+ "mc_half_split_floor": {
+  "events_per_half": 28171,
+  "splits": 50,
+  "mean": 0.002137947008978954,
+  "p2.5": 0.0011622490075930128,
+  "p97.5": 0.003691909228975611
+ },
+ "checks": [
+  "every cache has the bundle's event ids and MC truth",
+  "step 0 equals the bundle's pretrained (epoch 115) draw",
+  "step 7300 (bundle) reproduces the paper reduction 45.7010%"
+ ]
+}
