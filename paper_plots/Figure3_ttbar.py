@@ -157,7 +157,7 @@ def comparison(frame, table):
     blocks = spec["blocks"]
     block_width = (width - left - right - gap*(len(blocks)-1))/len(blocks)
     row_height = (height - top - bottom - pad*(len(methods)-1))/len(table)
-    cmap = LinearSegmentedColormap.from_list("lavender_ochre", spec["colors"], N=257)
+    cmap = LinearSegmentedColormap.from_list("reduction", spec["colors"], N=257)
     assert [metric for _, columns, _ in blocks for metric in columns] == list(table.columns)
     assert table.index.is_unique and len(methods)*len(guidance) == len(table)
     row_edges = {method: top + i*(row_height*len(guidance) + pad) + np.arange(len(guidance)+1)*row_height

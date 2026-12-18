@@ -42,7 +42,7 @@ LAYOUT = {
         "value_pt": 7.7, "label_pt": 7.6, "scale_pt": 7.0,
         "scale_size": (94, 4.5), "scale_bottom": 20,
         "ink": "#162328", "rule": "#899696", "grid": "#FFFFFF",
-        "colors": ("#9D90B8", "#CFC9DF", "#FAF9F6", "#F3D4A9", "#D4A162"),
+        "colors": ("#D4A162", "#F3D4A9", "#FAF9F6", "#CFC9DF", "#9D90B8"),
         # The limits apply only to color. Cell labels keep the entire signed reduction.
         "blocks": [
             ("Reduction in FPD and $W_1$ (%)", ["fpd", *DIST], 90),
