@@ -4,7 +4,6 @@ FPD uses the six Cartesian momentum components of the two neutrinos, standardize
 Solid lines connect measured checkpoints in training order. All three runs are shown every 500 updates through 3,500, with the population result marked at 3,000 (square).
 The final segments connect 3,500 updates directly to the last oracle evaluation at 3,750 (triangle) and the selected hybrid checkpoint at 7,300 (cross), where the mean of the four monitored median reductions peaked on the plateau.
 (b) Unfolded uncertainties relative to those obtained with MC neutrino momenta (top) and binwise percentage reductions relative to EveNet f.t.\ (bottom). Vertical lines separate the four $m_{t\bar t}$ regions.
-(c) Each pair compares DGPO and PIDM with the same information. From left to right, the pairs use population, oracle and hybrid information. Positive values indicate improvements relative to each run's pretrained model.
-The vertical scales are linear within $\pm10\%$ (left) and $\pm0.1\%$ (right) and logarithmic beyond those ranges.
-Colored zeros mark values that round to $0.0\%$ in Table~V.
+(c) Percentage reductions relative to each run's pretrained model. For both DGPO and PIDM, population guidance uses the classifier, oracle guidance uses the matched top-quark four-momentum, and hybrid guidance combines both.
+Positive values indicate improvement. The left color scale saturates below $-90\%$, with the numerical reductions shown in full. The right block gives the median reduction across the 16 joint bins for each observable.
 The response and measured spectrum use the same 38,385 selected events. Uncertainties exclude response MC statistics.}

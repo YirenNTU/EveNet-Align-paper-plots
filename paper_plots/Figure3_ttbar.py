@@ -8,7 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import to_rgb
+from matplotlib.colors import LinearSegmentedColormap, Normalize, to_rgb
 from matplotlib.gridspec import GridSpec
 from matplotlib.patches import Patch
 from matplotlib.ticker import LogLocator, MultipleLocator, NullFormatter
@@ -126,59 +126,75 @@ def differential(frame, bins):
             bottom.stairs(gain, **kw)
 
 
-def bar_style(training, color):
-    if training == "DGPO":
-        return dict(facecolor=color, edgecolor="none")
-    spec = LAYOUT["bars"]
-    return dict(facecolor="white", edgecolor=color, hatch=spec["hatch"], linewidth=spec["outline_pt"])
+def color_key(frame, mesh, center, values, spec):
+    """Place a vector color scale below its metric block in physical points."""
+    width, height = spec["scale_size"]
+    y = frame.get_ylim()[0] - spec["scale_bottom"]
+    x = center - width/2
+    bar = frame.inset_axes([x, y-height/2, width, height], transform=frame.transData)
+    cb = frame.figure.colorbar(mesh, cax=bar, orientation="horizontal")
+    cb.solids.set_rasterized(False)
+    cb.solids.set_edgecolor("face")
+    cb.solids.set_linewidth(0.4)
+    cb.outline.set_linewidth(0.35)
+    cb.outline.set_edgecolor(spec["rule"])
+    lo, hi = mesh.get_clim()
+    labels = [("≤" if values.min() < lo else "") + f"−{abs(lo):g}", "0",
+              ("≥" if values.max() > hi else "") + f"{hi:g}"]
+    cb.set_ticks([lo, 0, hi], labels=labels)
+    bar.tick_params(which="both", length=0, pad=2.4, labelsize=spec["scale_pt"])
+    for pos, label, align in [(x-4, "Worse", "right"), (x+width+4, "Better", "left")]:
+        frame.text(pos, y, label, ha=align, va="center", fontsize=spec["scale_pt"])
 
 
 def comparison(frame, table):
-    spec = LAYOUT["bars"]
-    methods = ("DGPO", "PIDM")
-    keys = [Patch(**bar_style(method, spec["key_gray"])) for method in methods]
-    frame.legend(keys, methods, loc="upper center", bbox_to_anchor=(0.5, 0.96), ncols=2,
-                 fontsize=LAYOUT["key_pt"], **STYLE["legend_style"])
-    x0, y0, w, h = plot_bounds(frame, "c")
-    gap = spec["gap_pt"] / (frame.get_position().width * frame.figure.get_figwidth() * 72)
-    width = (w-gap)/2
-    bw = spec["width"]
-    spacing = bw + spec["within_pair"]
-    stride = bw + spacing + spec["pair_gap"]
-    drawn = set()
-    for j, (title, metrics, limits, linthresh) in enumerate(spec["charts"]):
-        ax = frame.inset_axes([x0 + j*(width+gap), y0, width, h])
-        centers = np.arange(len(metrics))
-        ax.set_yscale("symlog", linthresh=linthresh, linscale=spec["linscale"], subs=range(2, 10))
-        ax.set(ylim=limits, xlim=(-spec["side_margin"], centers[-1]+spec["side_margin"]))
-        ax.set_title(title, fontsize=STYLE["typography"]["axes.labelsize"], pad=4)
-        ax.set_xticks(centers, [spec["labels"][metric] for metric in metrics])
-        ax.tick_params(axis="x", which="both", length=0)
-        ax.yaxis.set_major_formatter(lambda v, _: f"{v:g}".replace("-", "−"))
-        ax.yaxis.set_minor_formatter(NullFormatter())
-        ax.axhline(0, lw=0.65, color="0.35", zorder=0)
-        for i, (group, (_, model, _, _)) in enumerate(RUNS.items()):
-            offset = (i - (len(RUNS)-1)/2) * stride
-            for k, method in enumerate(methods):
-                positions = centers + offset + (k-0.5)*spacing
-                values = table.loc[(group, method), metrics].to_numpy()
-                bars = ax.bar(positions, values, width=bw, **bar_style(method, STYLE["colors"][model]))
-                for metric, bar in zip(metrics, bars):
-                    key = (group, method, metric)
-                    value = bar.get_height()
-                    assert value == table.loc[(group, method), metric] and limits[0] < value < limits[1]
-                    drawn.add(key)
-                    if value == 0:
-                        # Table V rounds to one decimal. Keep zero at the baseline.
-                        bar.set_visible(False)
-                        ax.text(bar.get_x()+bw/2, 0, "0", ha="center", va="center",
-                                fontsize=spec["zero_pt"], color=STYLE["colors"][model],
-                                bbox={"facecolor": "white", "edgecolor": "none", "pad": 0})
-                    elif value < spec["label_below"]:
-                        ax.annotate(signed(value, 1)+"%", (bar.get_x()+bw, value),
-                                    xytext=(2, -1), textcoords="offset points", ha="left",
-                                    va="bottom", fontsize=spec["label_pt"], color="0.18")
-    assert len(drawn) == table.size
+    spec = LAYOUT["heatmap"]
+    width, height = frame.get_position().size * frame.figure.get_size_inches() * 72
+    frame.set(xlim=(0, width), ylim=(height, 0))
+    left, bottom, right, top = LAYOUT["plot_margin_pt"]["c"]
+    methods, guidance = spec["methods"], list(RUNS)
+    gap, pad = spec["group_gap"], spec["method_gap"]
+    blocks = spec["blocks"]
+    block_width = (width - left - right - gap*(len(blocks)-1))/len(blocks)
+    row_height = (height - top - bottom - pad*(len(methods)-1))/len(table)
+    cmap = LinearSegmentedColormap.from_list("lavender_ochre", spec["colors"], N=257)
+    assert [metric for _, columns, _ in blocks for metric in columns] == list(table.columns)
+    assert table.index.is_unique and len(methods)*len(guidance) == len(table)
+    row_edges = {method: top + i*(row_height*len(guidance) + pad) + np.arange(len(guidance)+1)*row_height
+                 for i, method in enumerate(methods)}
+
+    tx, gx = spec["training_x"], spec["guidance_x"]
+    for x, label in [(tx, "Training"), (gx, "Guidance")]:
+        frame.text(x, spec["column_y"], label, va="center", fontsize=spec["label_pt"])
+    for method, rows in row_edges.items():
+        if method != methods[0]:
+            frame.hlines(rows[0]-pad/2, tx, left-5, color=spec["rule"], lw=0.4)
+        frame.text(tx, rows.mean(), method, va="center",
+                   fontsize=LAYOUT["key_pt"], weight="bold")
+        for k, name in enumerate(guidance):
+            frame.text(gx, rows[k]+row_height/2, name, va="center", fontsize=spec["label_pt"])
+
+    for j, (title, columns, limit) in enumerate(blocks):
+        x = left + j*(block_width+gap)
+        center = x + block_width/2
+        edges = np.linspace(x, x+block_width, len(columns)+1)
+        centers = (edges[1:] + edges[:-1])/2
+        frame.text(center, spec["heading_y"], title, ha="center", va="center",
+                   fontsize=STYLE["typography"]["axes.labelsize"])
+        frame.hlines(spec["rule_y"], x, x+block_width, color=spec["rule"], lw=0.45)
+        for cx, column in zip(centers, columns):
+            frame.text(cx, spec["column_y"], spec["labels"][column], ha="center", va="center",
+                       fontsize=spec["label_pt"])
+        norm = Normalize(-limit, limit, clip=True)
+        for method, rows in row_edges.items():
+            values = table.xs(method, level="training").loc[guidance, columns].to_numpy()
+            mesh = frame.pcolormesh(edges, rows, values, cmap=cmap, norm=norm,
+                                    edgecolors=spec["grid"], linewidth=0.65)
+            for k, row in enumerate(values):
+                for cx, value in zip(centers, row):
+                    frame.text(cx, rows[k]+row_height/2, signed(value, 1).lstrip("+"),
+                               ha="center", va="center", fontsize=spec["value_pt"], color=spec["ink"])
+        color_key(frame, mesh, center, table[columns].to_numpy(), spec)
 
 
 def render(out, table, points, bins):
@@ -220,8 +236,7 @@ def main():
     for source in repo_path("manuscript/figure3").glob("*.tex"):
         if source.parent != out.resolve():
             copyfile(source, out / source.name)
-    typography = {**STYLE["typography"], "hatch.linewidth": LAYOUT["bars"]["hatch_width_pt"]}
-    with BASE_STYLE.context(), plt.rc_context(typography):
+    with BASE_STYLE.context(), plt.rc_context(STYLE["typography"]):
         render(out, table, points, bins)
 
 

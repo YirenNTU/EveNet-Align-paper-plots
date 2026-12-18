@@ -23,11 +23,11 @@ X_METRIC = {
     "limits": FPD_HISTORY["ylim"], "ticks": FPD_HISTORY["yticks"],
 }
 LAYOUT = {
-    "width_mm": PRINT["text_mm"], "row_mm": (7, 77.5, 59),
+    "width_mm": PRINT["text_mm"], "row_mm": (7, 77.5, 55),
     "top_widths": (40, 60), "top_gap": 0.065,
     "letter_pt": PRINT["letter_pt"], "key_pt": PRINT["legend_pt"],
     # Left, bottom, right and top margins inside each export.
-    "plot_margin_pt": {"a": (32, 47, 5, 9), "b": (34, 47, 6, 9), "c": (32, 20, 6, 33)},
+    "plot_margin_pt": {"a": (32, 47, 5, 9), "b": (34, 47, 6, 9), "c": (91, 30, 6, 32)},
     "trajectory_ylim": (-0.68, 6.9),
     "guide": {"color": "0.73", "lw": 0.55, "zorder": 0},
     "steps": {
@@ -35,14 +35,18 @@ LAYOUT = {
         "ratio_ylim": (1.29, 2.36), "gain_ylim": (-1.5, 9),
         "linewidth": PRINT["line_lw"], "label_offset_pt": 25.5,
     },
-    "bars": {
-        "gap_pt": 28, "side_margin": 0.55, "width": 0.11, "pair_gap": 0.052, "within_pair": 0.014,
-        "key_gray": "0.45", "hatch": "/////", "hatch_width_pt": 0.55, "outline_pt": 0.62,
-        "linscale": 0.50, "zero_pt": 6.8, "label_below": -100, "label_pt": 7.1,
-        # Title, metrics, signed limits (%), linear half-width (%).
-        "charts": [
-            ("Reduction in FPD and $W_1$ (%)", ["fpd", *DIST], (-1000, 1000), 10),
-            ("Reduction in unfolded uncertainty (%)", UNFOLD, (-10, 10), 0.1),
+    "heatmap": {
+        "methods": ("DGPO", "PIDM"),
+        "training_x": 3.5, "guidance_x": 40, "group_gap": 10, "method_gap": 4,
+        "heading_y": 6.5, "rule_y": 14, "column_y": 22.8,
+        "value_pt": 7.7, "label_pt": 7.6, "scale_pt": 7.0,
+        "scale_size": (94, 4.5), "scale_bottom": 20,
+        "ink": "#162328", "rule": "#899696", "grid": "#FFFFFF",
+        "colors": ("#9D90B8", "#CFC9DF", "#FAF9F6", "#F3D4A9", "#D4A162"),
+        # The limits apply only to color. Cell labels keep the entire signed reduction.
+        "blocks": [
+            ("Reduction in FPD and $W_1$ (%)", ["fpd", *DIST], 90),
+            ("Median unfolded uncertainty reduction (%)", UNFOLD, 7),
         ],
         "labels": {
             "fpd": "FPD", "nu_pt": r"$W_1(p_T^\nu)$", "nu_eta": r"$W_1(\eta^\nu)$",
