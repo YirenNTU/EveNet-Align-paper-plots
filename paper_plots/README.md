@@ -49,6 +49,7 @@ the caption still says it.
 | `tau_offsets` | `Ztautau/distribution/angular_offsets_pretrained_vs_dgpo` | Δθ, Δφ offsets for both τ, pretrained vs DGPO step 17000 vs MC, with ratio panels |
 | `tau_history` | `Ztautau/Spin_Correlation/training_history_every500` | uncertainty reduction of B (6), C_ij (9) and legacy concurrence every 500 steps to 17000; grids + one PNG per coefficient in `single/` |
 | `toy_normalized_conditional` | `toy/normalized_conditional` | **paper Fig. `fig:toy_conditional`**: toy v9, generated solutions around both solutions on one axis (solutions at ±4 w), target vs pretrained vs distribution-level / event-level / combined preference, policy step 15,000 |
+| `toy_preferences` | `toy/preferences` | [Proposed Figure 2](manuscript/toy/preferences/toy-preferences.pdf) with conditional shapes, expected and empirical precision, bias, pull and coverage |
 | `toy_conditional_width` | `toy/conditional_width` | same toy v9 histograms as two panels (less / more probable solution), offset from the nearest solution in units of the peak width w |
 | `toy_unfolded_per_bin` | `toy/unfolded_uncertainty_per_bin` | toy v9 relative unfolded uncertainty per cos ω bin (top) and reduction vs pretrained (bottom), mean of 5 replicas |
 | `toy_coverage` | `toy/coverage` | toy v9 coverage of the true ξ by the 68.27% intervals (Poisson + response statistics), 500 fresh pseudo-experiments per model and true ξ, grey band = predeclared acceptance |
@@ -73,6 +74,39 @@ The toy conditional figures read per-event offsets (`data/toy/v9/conditional-eve
 their config entry can be anything (keep `gap` >= the range end for `toy_normalized_conditional`); the paper uses
 (-4, 4) and 0.2 w. The Z->tautau shapes and the toy per-bin uncertainty are saved binned (10 and 4 bins), so only their
 style can change. `ztautau_polarization_shapes` takes `"selection"`: `overlap` (paper), `no-cuts` or `individual-cuts`.
+
+### Figure 2 · Statistical validation
+
+Run from `paper_plots/` with the existing requirements.
+
+```bash
+python plot.py --only toy_preferences --formats pdf png
+```
+
+The new figure goes to `output/toy/preferences/`. The [manuscript version](manuscript/toy/preferences/toy-preferences.png)
+uses layout C. Each row pairs a normalized conditional histogram with the precision of the same model.
+The four diagnostics below follow the same order. [Layout A](manuscript/toy/preferences/toy-preferences-layout-a.png)
+uses a two-by-two grid to give the peaks more height. [Layout B](manuscript/toy/preferences/toy-preferences-layout-b.png)
+overlays all five distributions above two full-width panels. The existing figure is unchanged.
+See the [LaTeX caption](figures/toy_preferences.tex) and [diagnostics CSV](manuscript/toy/preferences/source-table.csv).
+
+* Panel (a) uses the original event offsets and shared normalization over all 200,000 events. At the paper binning
+  the script reconciles the counts against the saved histograms. The two displayed origins are separated for clarity.
+* Panel (b) uses the five-replica mean of `sigma_asimov` in `poi-toys-summary.json` at injected ξ = 0.5.
+  The separate single-panel `sigma_xi` in `eval-step15000.json` comes from a different evaluation.
+  The empirical value is the sample SD across 500 fresh pseudo-experiments at fixed response.
+  As a check, weights fitted to the four bin counts at the first injection reproduce the saved estimates
+  and propagated counting errors at all three injections. These weights never enter the plotted results.
+* Panel (c) uses the injected ξ for every residual. Pulls and coverage include the quadrature sum of the
+  per-experiment counting and response errors. The grey band uses the nominal binomial error from `toy_coverage`.
+  A point inside it can still have nonzero bias. Errors on means are sample SD divided by √500.
+  Errors on the empirical SD and pull width come from resampling complete pseudo-experiments within each cell.
+  All SDs use `ddof=1`. The 5,000 bootstrap draws and seed are configurable in `config.py`.
+
+The CSV uses unscaled units and coverage fractions. Asimov values are left blank away from ξ = 0.5.
+The plotted DGPO variants use the population density ratio alone, the simulation-truth oracle alone or
+both with oracle weight 0.3. Each is a single run at 15,000 updates. The error bars describe finite
+pseudo-experiment samples and do not measure variation across training runs.
 
 ## Data
 

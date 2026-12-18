@@ -1,0 +1,61 @@
+information,training,arm,step,metric,table_pct,recomputed_pct,validation_source
+Population,DGPO,classifier,3000,fpd,86.2,86.16460444123533,fpd_history
+Population,DGPO,classifier,3000,nu_pt,62.3,62.3304712051586,reward_history_every500
+Population,DGPO,classifier,3000,nu_eta,85.1,85.06556990444182,reward_history_every500
+Population,DGPO,classifier,3000,nu_phi,84.4,84.42781993205939,reward_history_every500
+Population,DGPO,classifier,3000,top_mass,42.1,42.085960262578915,reward_history_every500
+Population,DGPO,classifier,3000,pt_t1,1.4,1.4054489634633682,reward_history_every500
+Population,DGPO,classifier,3000,pt_t2,0.7,0.6576315855250703,reward_history_every500
+Population,DGPO,classifier,3000,pt_tt,-0.7,-0.708370318488738,reward_history_every500
+Population,DGPO,classifier,3000,y_tt,0.1,0.1164615186007078,reward_history_every500
+Population,DGPO,classifier,3000,dphi_ll,0.2,0.1671945920399487,reward_history_every500
+Population,PIDM,velocity60,60,fpd,83.4,83.42368102341233,fpd-full-validation
+Population,PIDM,velocity60,60,nu_pt,62.2,62.240462660804496,classifier-pidm-step60
+Population,PIDM,velocity60,60,nu_eta,55.7,55.7474063811189,classifier-pidm-step60
+Population,PIDM,velocity60,60,nu_phi,53.2,53.18566553464179,classifier-pidm-step60
+Population,PIDM,velocity60,60,top_mass,22.2,22.17663514913546,classifier-pidm-step60
+Population,PIDM,velocity60,60,pt_t1,-0.9,-0.8597218751695834,classifier-pidm-step60
+Population,PIDM,velocity60,60,pt_t2,-0.2,-0.17588700371101718,classifier-pidm-step60
+Population,PIDM,velocity60,60,pt_tt,-0.4,-0.4311047190001416,classifier-pidm-step60
+Population,PIDM,velocity60,60,y_tt,-0.9,-0.8977231168912359,classifier-pidm-step60
+Population,PIDM,velocity60,60,dphi_ll,-0.2,-0.1578076380917559,classifier-pidm-step60
+Oracle,DGPO,truth,3750,fpd,-610.5,-610.5277599870848,fpd_history
+Oracle,DGPO,truth,3750,nu_pt,-263.2,-263.2214814816918,native comparison
+Oracle,DGPO,truth,3750,nu_eta,-38.1,-38.11380978051695,native comparison
+Oracle,DGPO,truth,3750,nu_phi,29.7,29.66066151148612,native comparison
+Oracle,DGPO,truth,3750,top_mass,18.4,18.39205505657938,native comparison
+Oracle,DGPO,truth,3750,pt_t1,6.2,6.200435230441642,native comparison
+Oracle,DGPO,truth,3750,pt_t2,6.5,6.45054448475646,native comparison
+Oracle,DGPO,truth,3750,pt_tt,4.3,4.315368630356958,native comparison
+Oracle,DGPO,truth,3750,y_tt,4.4,4.380739792233579,native comparison
+Oracle,DGPO,truth,3750,dphi_ll,2.5,2.543299313968339,native comparison
+Oracle,PIDM,b1,3182,fpd,65.3,65.32813687848244,fpd-full-validation
+Oracle,PIDM,b1,3182,nu_pt,-7.6,-7.556633625171116,native comparison
+Oracle,PIDM,b1,3182,nu_eta,67.8,67.76855141209339,native comparison
+Oracle,PIDM,b1,3182,nu_phi,-4.3,-4.3195039396679125,native comparison
+Oracle,PIDM,b1,3182,top_mass,1.2,1.2237451722262649,native comparison
+Oracle,PIDM,b1,3182,pt_t1,0.0,0.03159645793679999,native comparison
+Oracle,PIDM,b1,3182,pt_t2,0.1,0.10257116408169398,native comparison
+Oracle,PIDM,b1,3182,pt_tt,-0.2,-0.15774877234991935,native comparison
+Oracle,PIDM,b1,3182,y_tt,-0.7,-0.7205336423096953,native comparison
+Oracle,PIDM,b1,3182,dphi_ll,-0.1,-0.13337505750233847,native comparison
+Hybrid,DGPO,nominal,7300,fpd,45.7,45.70097381110486,fpd_history
+Hybrid,DGPO,nominal,7300,nu_pt,5.4,5.441146334234437,native comparison
+Hybrid,DGPO,nominal,7300,nu_eta,78.3,78.34603916263497,native comparison
+Hybrid,DGPO,nominal,7300,nu_phi,78.3,78.25307660212745,native comparison
+Hybrid,DGPO,nominal,7300,top_mass,47.8,47.76285935865189,native comparison
+Hybrid,DGPO,nominal,7300,pt_t1,4.5,4.5479954492235795,native comparison
+Hybrid,DGPO,nominal,7300,pt_t2,3.9,3.877082091964418,native comparison
+Hybrid,DGPO,nominal,7300,pt_tt,2.6,2.562395916819588,native comparison
+Hybrid,DGPO,nominal,7300,y_tt,2.9,2.925595788757762,native comparison
+Hybrid,DGPO,nominal,7300,dphi_ll,1.4,1.4382342366071887,native comparison
+Hybrid,PIDM,c2,60,fpd,85.5,85.5340559563738,fpd-full-validation
+Hybrid,PIDM,c2,60,nu_pt,62.3,62.32580847704967,native comparison
+Hybrid,PIDM,c2,60,nu_eta,63.7,63.713159383959585,native comparison
+Hybrid,PIDM,c2,60,nu_phi,52.8,52.75457155654701,native comparison
+Hybrid,PIDM,c2,60,top_mass,22.0,22.002169267893144,native comparison
+Hybrid,PIDM,c2,60,pt_t1,-0.3,-0.34086856346098315,native comparison
+Hybrid,PIDM,c2,60,pt_t2,0.1,0.1316925044135553,native comparison
+Hybrid,PIDM,c2,60,pt_tt,-0.6,-0.5899673398512384,native comparison
+Hybrid,PIDM,c2,60,y_tt,-0.9,-0.8892573455963504,native comparison
+Hybrid,PIDM,c2,60,dphi_ll,0.0,0.025761576009181164,native comparison
