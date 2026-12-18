@@ -1,5 +1,5 @@
 information,training,arm,step,metric,table_pct,recomputed_pct,validation_source
-Population,DGPO,classifier,3000,fpd,86.2,,Table V only
+Population,DGPO,classifier,3000,fpd,86.2,86.16460444123533,fpd_history
 Population,DGPO,classifier,3000,nu_pt,62.3,62.3304712051586,reward_history_every500
 Population,DGPO,classifier,3000,nu_eta,85.1,85.06556990444182,reward_history_every500
 Population,DGPO,classifier,3000,nu_phi,84.4,84.42781993205939,reward_history_every500
@@ -19,7 +19,7 @@ Population,PIDM,velocity60,60,pt_t2,-0.2,-0.17588700371101718,classifier-pidm-st
 Population,PIDM,velocity60,60,pt_tt,-0.4,-0.4311047190001416,classifier-pidm-step60
 Population,PIDM,velocity60,60,y_tt,-0.9,-0.8977231168912359,classifier-pidm-step60
 Population,PIDM,velocity60,60,dphi_ll,-0.2,-0.1578076380917559,classifier-pidm-step60
-Oracle,DGPO,truth,3750,fpd,-610.5,-610.5277599879344,fpd-full-validation
+Oracle,DGPO,truth,3750,fpd,-610.5,-610.5277599870848,fpd_history
 Oracle,DGPO,truth,3750,nu_pt,-263.2,-263.2214814816918,native comparison
 Oracle,DGPO,truth,3750,nu_eta,-38.1,-38.11380978051695,native comparison
 Oracle,DGPO,truth,3750,nu_phi,29.7,29.66066151148612,native comparison
@@ -39,7 +39,7 @@ Oracle,PIDM,b1,3182,pt_t2,0.1,0.10257116408169398,native comparison
 Oracle,PIDM,b1,3182,pt_tt,-0.2,-0.15774877234991935,native comparison
 Oracle,PIDM,b1,3182,y_tt,-0.7,-0.7205336423096953,native comparison
 Oracle,PIDM,b1,3182,dphi_ll,-0.1,-0.13337505750233847,native comparison
-Hybrid,DGPO,nominal,7300,fpd,45.7,45.700973811042836,fpd-full-validation
+Hybrid,DGPO,nominal,7300,fpd,45.7,45.70097381110486,fpd_history
 Hybrid,DGPO,nominal,7300,nu_pt,5.4,5.441146334234437,native comparison
 Hybrid,DGPO,nominal,7300,nu_eta,78.3,78.34603916263497,native comparison
 Hybrid,DGPO,nominal,7300,nu_phi,78.3,78.25307660212745,native comparison

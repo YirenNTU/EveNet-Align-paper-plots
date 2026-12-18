@@ -5,9 +5,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from figure3_config import ABLATION, BINS, DIST, HISTORY, METRICS, OBS, RUNS, TABLE, UNFOLD, X_METRIC
+from figure3_config import (ABLATION, BINS, DIST, FPD_HISTORY, HISTORY, METRICS, OBS,
+                            RUNS, TABLE, UNFOLD, X_METRIC)
 from figures.common import repo_path
 from figures.ttbar_ablation import unfolding_medians
+from figures.ttbar_fpd_history import load as load_fpd
 from figures.ttbar_reward_history import load as load_history
 
 
@@ -33,7 +35,28 @@ def native_inputs():
     comp = pd.read_csv(repo_path(ABLATION["data"])).query("protocol == 'native'").set_index("arm")
     fpd = pd.read_csv(repo_path(ABLATION["fpd_full"])).query("protocol == 'native'").set_index("arm")
     bins = pd.read_csv(repo_path(ABLATION["per_bin"])).query("protocol == 'native'")
-    return comp, fpd, bins
+    native = json.loads(repo_path(ABLATION["data"]).with_name("method-comparison-provenance.json").read_text())
+    return comp, fpd, bins, native
+
+
+def matched_fpd(prov, native):
+    """Use only the FPD measurements with the same predictions as the unfolding fits."""
+    tab, meta = load_fpd(FPD_HISTORY)
+    assert meta["bundle_sha256"] == native["nominal_bundle_sha256"]
+    assert (tab.events == prov["input_events"]).all()
+    tab = tab.set_index(["arm", "policy_step"], verify_integrity=True)
+    rows = []
+    for _, model, (arm, report), _ in RUNS.values():
+        # The hybrid run is called nominal in the unfolding archive.
+        assert meta["runs"][model]["reported_step"] == report
+        for step in sorted(set(prov["steps"]) | {report}):
+            row = tab.loc[(model, step)]
+            prediction = (prov["inputs"][f"{arm}{step}"] if step in prov["steps"]
+                          else native["arms"][f"native/{arm}"])
+            assert prediction["step"] == step and row.reported_checkpoint == (step == report)
+            assert row.candidates_sha256 == prediction["candidates_sha256"], (arm, step)
+            rows.append((arm, step, row.reduction_pct))
+    return pd.DataFrame(rows, columns=["arm", "step", "fpd"]).set_index(["arm", "step"])["fpd"]
 
 
 def history(comp):
@@ -45,7 +68,7 @@ def history(comp):
     assert values.index.equals(u.index) and values.notna().all().all()
     assert all((arm, 0) in values.index for arm in HISTORY["arms"])
     steps = sorted(set.intersection(*(set(values.loc[arm].index) for arm in HISTORY["arms"])))
-    assert steps[0] == 0 and np.all(np.diff(steps) == 500)
+    assert steps[0] == 0 and np.all(np.diff(steps) == FPD_HISTORY["stride"])
     for name in DIST:
         rows = dist[(dist.observable == name) & (dist.step > 0)]
         np.testing.assert_allclose(rows.pretrain_w1, comp.loc["dgpo0", "w1_" + name])
@@ -77,7 +100,7 @@ def pidm_population(arm, step, comp, bins):
     return values
 
 
-def check_methods(table, values, comp, fpd, bins):
+def check_methods(table, values, comp, fpd, bins, dgpo_fpd):
     checks = []
     for group, (_, _, dgpo, pidm) in RUNS.items():
         for training, (arm, step) in (("DGPO", dgpo), ("PIDM", pidm)):
@@ -97,22 +120,20 @@ def check_methods(table, values, comp, fpd, bins):
                     col = "w1_" + obs
                     reductions[obs] = 100 * (1 - r[col] / comp.loc[r.baseline, col])
                     np.testing.assert_allclose(reductions[obs], r[col + "_reduction_pct"])
-            f = fpd.loc[arm]
-            if f.policy_step == step:
-                reductions["fpd"] = 100 * (1 - f.fpd_full / f.baseline_fpd_full)
-                np.testing.assert_allclose(f.baseline_fpd_full, fpd.loc[f.baseline_arm, "fpd_full"])
+            if training == "DGPO":
+                reductions["fpd"] = dgpo_fpd.loc[(arm, step)]
+                fpd_source = "fpd_history"
             else:
-                # The native classifier FPD file reports 3050. Table V reports 3000.
-                assert (arm, step, f.policy_step) == ("classifier", 3000, 3050)
+                f = fpd.loc[arm]
+                assert f.policy_step == step
+                np.testing.assert_allclose(f.baseline_fpd_full, fpd.loc[f.baseline_arm, "fpd_full"])
+                reductions["fpd"] = 100 * (1 - f.fpd_full / f.baseline_fpd_full)
+                fpd_source = "fpd-full-validation"
             for metric in METRICS:
                 printed = table.loc[(group, training), metric]
-                raw = reductions.get(metric, np.nan)
-                src = "fpd-full-validation" if metric == "fpd" else source
-                if np.isnan(raw):
-                    assert metric == "fpd" and arm == "classifier"
-                    src = "Table V only"
-                else:
-                    assert round(raw, 1) == printed, (arm, step, metric, raw, printed)
+                raw = reductions[metric]
+                src = fpd_source if metric == "fpd" else source
+                assert round(raw, 1) == printed, (arm, step, metric, raw, printed)
                 checks.append([group, training, arm, step, metric, printed, raw, src])
     assert len(checks) == table.size
     return pd.DataFrame(checks, columns=["information", "training", "arm", "step", "metric",
@@ -136,11 +157,10 @@ def trajectories(values, steps, checks):
                                        "median_reduction_pct", "common", "reported"])
 
 
-def differential(bins, comp, prov):
+def differential(bins, comp, prov, native):
     source = repo_path(BINS["data"])
     d = pd.read_csv(source)
     d = d[d.observable == OBS].sort_values("bin").reset_index(drop=True)
-    native = json.loads(repo_path(ABLATION["data"]).with_name("method-comparison-provenance.json").read_text())
     inputs = json.loads(source.with_name("provenance.json").read_text())["inputs"]
     assert native["nominal_bundle_sha256"] in inputs.values()
     assert native["sample_full"] == prov["input_events"] == comp.fd_events.unique().item()
@@ -206,11 +226,13 @@ def load(manuscript=None):
     if manuscript:
         live = table_from_tex(manuscript)
         pd.testing.assert_frame_equal(live, table)
-    comp, fpd, bins = native_inputs()
+    comp, fpd, bins, native = native_inputs()
     values, steps, prov = history(comp)
-    checks = check_methods(table, values, comp, fpd, bins)
+    dgpo_fpd = matched_fpd(prov, native)
+    values["fpd"] = dgpo_fpd
+    checks = check_methods(table, values, comp, fpd, bins, dgpo_fpd)
     points = trajectories(values, steps, checks)
-    by_bin = differential(bins, comp, prov)
+    by_bin = differential(bins, comp, prov, native)
     for group, (_, model, (arm, step), _) in RUNS.items():
         report = points[points.reported & (points.model == model)]
         assert report.arm.item() == arm and report.step.item() == step

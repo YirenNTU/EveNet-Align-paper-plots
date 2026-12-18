@@ -3,6 +3,7 @@ from config import FIGURES
 from figure2_config import FIGURE2, PRINT
 
 HISTORY = FIGURES["ttbar_reward_history"]
+FPD_HISTORY = FIGURES["ttbar_fpd_history"]
 ABLATION = FIGURES["ttbar_ablation"]
 BINS = FIGURES["ttbar_unfolding_bins"]
 TABLE = "data/ttbar/figure3/table-v.csv"
@@ -18,8 +19,8 @@ RUNS = {
 STYLE = {**FIGURE2, "labels": {**FIGURE2["labels"], "pretrained": "EveNet f.t."}}
 OBS = "pt_t1"
 X_METRIC = {
-    "metric": "nu_pt", "column": "w1_ratio", "label": r"Relative $W_1(p_T^\nu)$",
-    "limits": (0.196, 4.42), "ticks": [0.25, 0.5, 1, 2, 4],
+    "metric": "fpd", "column": "fpd_ratio", "label": "Relative FPD",
+    "limits": FPD_HISTORY["ylim"], "ticks": FPD_HISTORY["yticks"],
 }
 LAYOUT = {
     "width_mm": PRINT["text_mm"], "row_mm": (7, 77.5, 59),

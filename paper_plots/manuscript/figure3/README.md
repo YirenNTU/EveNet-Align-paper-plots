@@ -15,17 +15,18 @@ Compile `Figure3_ttbar_revtex.tex` with pdfLaTeX to see the combined figure at t
 
 ## Shared measurements
 
-| Reward | DGPO updates | PIDM updates | Relative neutrino pT W₁ | Median reduction | Bins improved |
+| Reward | DGPO updates | PIDM updates | Relative FPD | Median reduction | Bins improved |
 |---|---:|---:|---:|---:|---:|
-| Population | 3,000 | 60 | 0.377 | 1.4% | 14/16 |
-| Oracle | 3,750 | 3,182 | 3.632 | 6.2% | 16/16 |
-| Hybrid | 7,300 | 60 | 0.946 | 4.5% | 16/16 |
+| Population | 3,000 | 60 | 0.138 | 1.4% | 14/16 |
+| Oracle | 3,750 | 3,182 | 7.105 | 6.2% | 16/16 |
+| Hybrid | 7,300 | 60 | 0.543 | 4.5% | 16/16 |
 
 The final three columns refer to DGPO. The median is taken over the 16 binwise percentage reductions of the joint leading-top transverse momentum and top-pair mass measurement.
 
-* [Trajectories](trajectories.csv) start at EveNet f.t. (1, 0). Solid lines connect the measured checkpoints in training order, every 500 updates through 3,500 for all three runs. The population report lies on its trajectory at 3,000. The oracle and hybrid lines extend directly from 3,500 to their reported checkpoints at 3,750 and 7,300, respectively. The loader recomputes all common medians from per-bin errors. To change the horizontal axis, supply the measured checkpoint reductions to `history()` and select the metric, ratio column, label, ticks and limits in `X_METRIC`. Missing evaluations are never interpolated.
+* [Trajectories](trajectories.csv) start at EveNet f.t. (1, 0). The log horizontal axis shows FPD divided by the shared step-zero FPD. The [FPD history](../../data/ttbar/fpd_history/fpd-every500.csv) uses the squared Gaussian Fréchet distance on all 56,343 validation events before selection. The six Cartesian neutrino momentum components are standardized using MC means and sample standard deviations. The vertical axis uses the 38,385 selected events.
+* Solid lines connect measured checkpoints in training order, every 500 updates through 3,500 for all three runs. The population report lies on its trajectory at 3,000. The oracle and hybrid lines extend directly from 3,500 to their reported checkpoints at 3,750 and 7,300. The loader checks prediction hashes for each FPD and unfolding pair, including the hybrid run called `nominal` in the unfolding archive. It recomputes all common medians from per-bin errors. Checkpoints with only FPD measurements are omitted.
 * [Leading-top bins](leading-top-bins.csv) use `4 * mtt_bin + observable_bin`. Solid steps use the same colours as the trajectory markers. All upper curves share the MC-neutrino denominator in `unfolding_bins/source-table.csv`. The three lower curves use the EveNet f.t. uncertainty in each bin. Population uses the classifier history at 3,000 and step zero. Oracle and hybrid use the native comparisons in `ablation/unfolded-by-bin.csv`. The population reduction is negative in the last pT bin of each of the two highest mass regions.
 * The loader checks the common baseline draw hash, the hybrid input hash, the sample sizes (56,343 input and 38,385 selected), the sampling and SVD settings, bin order, truth counts and MC errors in the history files, and all native baseline errors. The hybrid result also agrees with the original per-bin table. The CSV files support aggregate checks only. They do not include individual event identifiers.
-* [Table V checks](validation.csv) record all 60 values and the numerical source for each. Fifty-nine reproduce to one decimal place from matched evaluations. Population DGPO FPD at 3,000 updates uses the table's 86.2% directly. The available native FPD file measures 3,050 updates. Each run uses its own pretrained draw. The two broken oracle DGPO bars keep the full signed values in the plotting data. Only the visible rectangles are clipped.
+* [Table V checks](validation.csv) reproduce all 60 values to one decimal place. DGPO FPD uses each reported checkpoint from the FPD history, including population at 3,000 updates. PIDM FPD uses the native full-validation comparison with its own pretrained draw. The two broken oracle DGPO bars keep the full signed values in the plotting data. Only the visible rectangles are clipped.
 
 The three legacy files with `_flat` in their names are retained from revision `c6f4fee`. They show the earlier hybrid-only comparison and heatmap. Use the unsuffixed PDF and the linked panels above for the current figure.
