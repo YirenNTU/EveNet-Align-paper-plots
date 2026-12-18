@@ -115,6 +115,9 @@ FIGURES = {
         "data": "data/ttbar/unfolding_bins/source-table.csv",
         "evenet_renderer": str(__import__("pathlib").Path(__file__).resolve().parents[2] / "EveNet-private/downstreams/plotting/unfolding.py") if (__import__("pathlib").Path(__file__).resolve().parents[2] / "EveNet-private").exists() else "/Users/yirenwu/EveNet-private/downstreams/plotting/unfolding.py",
         "dgpo_label": "DGPO 30/70 hybrid",
+        # published nu2-Flows reference (same simulated sample; user 2026-12-18)
+        "nu2flows": {"data": "data/ttbar/nu2flows_published/table-v-relative-uncertainty.csv", "method": "nu2-flows",
+                     "label": r"$\nu^2$-Flows (published)"},
         "observables": ["pt_t1", "pt_tt", "y_tt", "dphi_ll"],
         "mtt_labels": [r"$m_{t\bar t}<400$ GeV", r"$400$–$500$ GeV", r"$500$–$800$ GeV", r"$m_{t\bar t}\geq 800$ GeV"],
         "xlabels": {"pt_t1": (r"Leading top $p_T$ [GeV]", ["<75", "75–125", "125–175", "≥175"]),
