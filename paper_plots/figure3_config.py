@@ -38,9 +38,11 @@ LAYOUT = {
     "bars": {
         "gap_pt": 28, "side_margin": 0.55, "width": 0.11, "pair_gap": 0.052, "within_pair": 0.014,
         "key_gray": "0.45", "hatch": "/////", "hatch_width_pt": 0.55, "outline_pt": 0.62,
+        "linscale": 0.50, "zero_pt": 6.8, "label_below": -100, "label_pt": 7.1,
+        # Title, metrics, signed limits (%), linear half-width (%).
         "charts": [
-            ("Reduction in FPD and $W_1$ (%)", ["fpd", *DIST], (-50, 100), 25, 5),
-            ("Reduction in unfolded uncertainty (%)", UNFOLD, (-3.5, 7), 1, 0.5),
+            ("Reduction in FPD and $W_1$ (%)", ["fpd", *DIST], (-1000, 1000), 10),
+            ("Reduction in unfolded uncertainty (%)", UNFOLD, (-10, 10), 0.1),
         ],
         "labels": {
             "fpd": "FPD", "nu_pt": r"$W_1(p_T^\nu)$", "nu_eta": r"$W_1(\eta^\nu)$",
@@ -48,7 +50,5 @@ LAYOUT = {
             "pt_t1": r"$p_T^{t_1}$", "pt_t2": r"$p_T^{t_2}$", "pt_tt": r"$p_T^{t\bar{t}}$",
             "y_tt": r"$y_{t\bar{t}}$", "dphi_ll": r"$|\Delta\phi_{\ell\ell}|/\pi$",
         },
-        "breaks": {("Oracle", "DGPO", "fpd"), ("Oracle", "DGPO", "nu_pt")},
-        "visible_end": -28, "label_y": -39.5,
     },
 }

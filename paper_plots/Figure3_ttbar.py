@@ -10,12 +10,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import to_rgb
 from matplotlib.gridspec import GridSpec
-from matplotlib.patches import Patch, Rectangle
+from matplotlib.patches import Patch
 from matplotlib.ticker import LogLocator, MultipleLocator, NullFormatter
 
 from config import BASE_STYLE
 from figure3_config import BINS, LAYOUT, OBS, RUNS, STYLE, X_METRIC
-from figures.common import figsize, repo_path
+from figures.common import figsize, repo_path, signed
 from figures.ttbar_figure3_data import load
 
 STEM = "Figure3_ttbar"
@@ -133,19 +133,6 @@ def bar_style(training, color):
     return dict(facecolor="white", edgecolor=color, hatch=spec["hatch"], linewidth=spec["outline_pt"])
 
 
-def broken_bar(ax, bar):
-    """Clip the painted portion only. Keep the underlying Table V height."""
-    spec = LAYOUT["bars"]
-    end = spec["visible_end"]
-    bar.set_clip_path(Rectangle((bar.get_x(), end), bar.get_width(), -end, transform=ax.transData))
-    x = bar.get_x() + bar.get_width()/2
-    dx = bar.get_width()*0.56
-    for mid in (0.48*end, 0.72*end):
-        ax.plot([x-dx, x+dx], [mid-2.0, mid+2.0], lw=1.55, color="white", solid_capstyle="butt")
-    ax.text(x, spec["label_y"], f"{bar.get_height():.1f}%".replace("-", "−"),
-            ha="center", va="center", fontsize=7.5)
-
-
 def comparison(frame, table):
     spec = LAYOUT["bars"]
     methods = ("DGPO", "PIDM")
@@ -158,16 +145,17 @@ def comparison(frame, table):
     bw = spec["width"]
     spacing = bw + spec["within_pair"]
     stride = bw + spacing + spec["pair_gap"]
-    drawn, truncated = set(), set()
-    for j, (title, metrics, limits, major, minor) in enumerate(spec["charts"]):
+    drawn = set()
+    for j, (title, metrics, limits, linthresh) in enumerate(spec["charts"]):
         ax = frame.inset_axes([x0 + j*(width+gap), y0, width, h])
         centers = np.arange(len(metrics))
+        ax.set_yscale("symlog", linthresh=linthresh, linscale=spec["linscale"], subs=range(2, 10))
         ax.set(ylim=limits, xlim=(-spec["side_margin"], centers[-1]+spec["side_margin"]))
         ax.set_title(title, fontsize=STYLE["typography"]["axes.labelsize"], pad=4)
         ax.set_xticks(centers, [spec["labels"][metric] for metric in metrics])
         ax.tick_params(axis="x", which="both", length=0)
-        ax.yaxis.set_major_locator(MultipleLocator(major))
-        ax.yaxis.set_minor_locator(MultipleLocator(minor))
+        ax.yaxis.set_major_formatter(lambda v, _: f"{v:g}".replace("-", "−"))
+        ax.yaxis.set_minor_formatter(NullFormatter())
         ax.axhline(0, lw=0.65, color="0.35", zorder=0)
         for i, (group, (_, model, _, _)) in enumerate(RUNS.items()):
             offset = (i - (len(RUNS)-1)/2) * stride
@@ -178,15 +166,19 @@ def comparison(frame, table):
                 for metric, bar in zip(metrics, bars):
                     key = (group, method, metric)
                     value = bar.get_height()
-                    assert value == table.loc[(group, method), metric] and value <= limits[1]
+                    assert value == table.loc[(group, method), metric] and limits[0] < value < limits[1]
                     drawn.add(key)
-                    if value < limits[0]:
-                        assert key in spec["breaks"]
-                        broken_bar(ax, bar)
-                        truncated.add(key)
-                    elif value == 0:
+                    if value == 0:
+                        # Table V rounds to one decimal. Keep zero at the baseline.
                         bar.set_visible(False)
-    assert len(drawn) == table.size and truncated == spec["breaks"]
+                        ax.text(bar.get_x()+bw/2, 0, "0", ha="center", va="center",
+                                fontsize=spec["zero_pt"], color=STYLE["colors"][model],
+                                bbox={"facecolor": "white", "edgecolor": "none", "pad": 0})
+                    elif value < spec["label_below"]:
+                        ax.annotate(signed(value, 1)+"%", (bar.get_x()+bw, value),
+                                    xytext=(2, -1), textcoords="offset points", ha="left",
+                                    va="bottom", fontsize=spec["label_pt"], color="0.18")
+    assert len(drawn) == table.size
 
 
 def render(out, table, points, bins):
