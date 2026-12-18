@@ -238,15 +238,18 @@ FIGURES["toy_unfolded_per_bin"] = {
     "edges": [-1.0, -0.5, 0.0, 0.5, 1.0],
     "fig_in": (7.5, 7.4),      # printed at 88 mm (about 0.46x)
 }
-# ttbar FPD of the combined-preference DGPO run every 500 updates (user 2026-12-18); same FPD as the paper table.
+# ttbar FPD of the three DGPO preferences every 500 updates (user 2026-12-18); same FPD as the paper table.
 FIGURES["ttbar_fpd_history"] = {
     "out": "ttbar/fpd_history",
     "stem": "ttbar-fpd-history",
     "data": "data/ttbar/fpd_history",
     "stride": 500,
-    "late_from": 6000,         # the range the paper uses to choose the checkpoint (Sec. results, App. checkpoints)
-    "paper_reduction_pct": 45.7,
-    "fig_in": (9.0, 6.0),      # printed at 88 mm
+    "arms": ["classifier", "hybrid", "truth"],
+    "method_key": {"hybrid": "dgpo_hybrid", "classifier": "dgpo_classifier", "truth": "dgpo_truth"},
+    "late_from": 6000,         # the range the paper uses to choose the hybrid checkpoint
+    "ylim": (0.1, 10.0),
+    "yticks": [0.1, 0.2, 0.5, 1, 2, 5, 10],
+    "fig_in": (9.0, 6.4),      # printed at 88 mm
 }
 # fresh-event coverage test (protocol "Toy v9 coverage test with fresh events and response uncertainty", read
 # 2026-12-10); same models and palette as the toy figures above, exact posterior drawn in the target color.
