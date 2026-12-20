@@ -8,13 +8,13 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap, Normalize, to_rgb
+from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm, to_rgb
 from matplotlib.gridspec import GridSpec
 from matplotlib.patches import Patch
 from matplotlib.ticker import LogLocator, MultipleLocator, NullFormatter
 
 from config import BASE_STYLE
-from figure3_config import BINS, LAYOUT, OBS, RUNS, STYLE, X_METRIC
+from figure3_config import BINS, LAYOUT, OBS, STEP_MODELS, STYLE, X_METRIC
 from figures.common import figsize, repo_path, signed
 from figures.ttbar_figure3_data import load
 
@@ -22,15 +22,14 @@ STEM = "Figure3_ttbar"
 
 
 def legend(ax):
-    models = ["pretrained", *(v[1] for v in RUNS.values())]
     handles = []
     stroke = STYLE["swatch_outline"]
-    for model in models:
+    for model in STEP_MODELS:
         color = STYLE["colors"][model]
         edge = np.array(to_rgb(color)) * stroke["brightness"]
         handles.append(Patch(facecolor=color, edgecolor=edge, linewidth=stroke["width_pt"]))
-    ax.legend(handles, [STYLE["labels"][m] for m in models], loc="center", ncols=len(handles),
-              fontsize=LAYOUT["key_pt"], **STYLE["legend_style"])
+    ax.legend(handles, [STYLE["labels"][m] for m in STEP_MODELS], loc="center", ncols=len(handles),
+              fontsize=LAYOUT["key_pt"], **LAYOUT["legend_style"])
 
 
 def plot_bounds(frame, code):
@@ -89,7 +88,7 @@ def differential(frame, bins):
     bottom = frame.inset_axes([x, y, w, split])
     top = frame.inset_axes([x, y+split, w, h-split], sharex=bottom)
     top.set(ylim=spec["ratio_ylim"], ylabel=r"$\sigma_{\rm unf}/\sigma_{\rm unf}^{\rm MC\,\nu}$")
-    top.yaxis.set_major_locator(MultipleLocator(0.2))
+    top.yaxis.set_major_locator(MultipleLocator(spec["ratio_tick"]))
     top.yaxis.set_minor_locator(MultipleLocator(0.05))
     top.spines["bottom"].set_visible(False)
     top.tick_params(axis="x", which="both", bottom=False, labelbottom=False)
@@ -109,13 +108,13 @@ def differential(frame, bins):
         ax.tick_params(axis="x", which="major", length=0)
         for edge in edges[len(labels):-1:len(labels)]:
             ax.axvline(edge, **LAYOUT["guide"])
-    bottom.yaxis.set_major_locator(MultipleLocator(2))
+    bottom.yaxis.set_major_locator(MultipleLocator(spec["gain_tick"]))
     bottom.yaxis.set_minor_locator(MultipleLocator(1))
     bottom.axhline(0, color="0.62", lw=0.6, zorder=0)
     for i, label in enumerate(masses):
         top.text((i+0.5)/len(masses), 0.91, label, ha="center", va="center",
                  transform=top.transAxes, fontsize=spec["label_pt"])
-    for model in ["pretrained", *(run[1] for run in RUNS.values())]:
+    for model in STEP_MODELS:
         kw = dict(edges=edges, baseline=None, color=STYLE["colors"][model], lw=spec["linewidth"])
         ratio = bins[f"ratio_{model}_to_mcnu"]
         assert ratio.between(*spec["ratio_ylim"], inclusive="neither").all()
@@ -152,29 +151,31 @@ def comparison(frame, table):
     width, height = frame.get_position().size * frame.figure.get_size_inches() * 72
     frame.set(xlim=(0, width), ylim=(height, 0))
     left, bottom, right, top = LAYOUT["plot_margin_pt"]["c"]
-    methods, guidance = spec["methods"], list(RUNS)
+    groups = {name: group.droplevel("training") for name, group in table.groupby(level="training", sort=False)}
     gap, pad = spec["group_gap"], spec["method_gap"]
     blocks = spec["blocks"]
     block_width = (width - left - right - gap*(len(blocks)-1))/len(blocks)
-    row_height = (height - top - bottom - pad*(len(methods)-1))/len(table)
+    row_height = (height - top - bottom - pad*(len(groups)-1))/len(table)
     cmap = LinearSegmentedColormap.from_list("reduction", spec["colors"], N=257)
     assert [metric for _, columns, _ in blocks for metric in columns] == list(table.columns)
-    assert table.index.is_unique and len(methods)*len(guidance) == len(table)
-    row_edges = {method: top + i*(row_height*len(guidance) + pad) + np.arange(len(guidance)+1)*row_height
-                 for i, method in enumerate(methods)}
+    row_edges = {}
 
-    tx, gx = spec["training_x"], spec["guidance_x"]
+    split, inset = spec["training_width"], spec["rule_inset"]
+    tx, gx = split/2, (split+left)/2
     for x, label in [(tx, "Training"), (gx, "Guidance")]:
-        frame.text(x, spec["column_y"], label, va="center", fontsize=spec["label_pt"])
-    for method, rows in row_edges.items():
-        if method != methods[0]:
-            frame.hlines(rows[0]-pad/2, tx, left-5, color=spec["rule"], lw=0.4)
-        frame.text(tx, rows.mean(), method, va="center",
+        frame.text(x, spec["column_y"], label, ha="center", va="center", fontsize=spec["label_pt"])
+    y = top
+    for method, group in groups.items():
+        rows = row_edges[method] = y + np.arange(len(group)+1)*row_height
+        if y > top:
+            frame.hlines(rows[0]-pad/2, inset, left-inset, color=spec["rule"], lw=0.4)
+        frame.text(tx, rows.mean(), method, ha="center", va="center",
                    fontsize=LAYOUT["key_pt"], weight="bold")
-        for k, name in enumerate(guidance):
-            frame.text(gx, rows[k]+row_height/2, name, va="center", fontsize=spec["label_pt"])
+        for k, name in enumerate(group.index):
+            frame.text(gx, rows[k]+row_height/2, name, ha="center", va="center", fontsize=spec["label_pt"])
+        y = rows[-1] + pad
 
-    for j, (title, columns, limit) in enumerate(blocks):
+    for j, (title, columns, limits) in enumerate(blocks):
         x = left + j*(block_width+gap)
         center = x + block_width/2
         edges = np.linspace(x, x+block_width, len(columns)+1)
@@ -185,9 +186,9 @@ def comparison(frame, table):
         for cx, column in zip(centers, columns):
             frame.text(cx, spec["column_y"], spec["labels"][column], ha="center", va="center",
                        fontsize=spec["label_pt"])
-        norm = Normalize(-limit, limit, clip=True)
+        norm = TwoSlopeNorm(vmin=limits[0], vcenter=0, vmax=limits[1])
         for method, rows in row_edges.items():
-            values = table.xs(method, level="training").loc[guidance, columns].to_numpy()
+            values = groups[method][columns].to_numpy()
             mesh = frame.pcolormesh(edges, rows, values, cmap=cmap, norm=norm,
                                     edgecolors=spec["grid"], linewidth=0.65)
             for k, row in enumerate(values):
@@ -233,6 +234,7 @@ def main():
     points.to_csv(out / "trajectories.csv", index=False)
     bins.to_csv(out / "leading-top-bins.csv", index=False)
     checks.to_csv(out / "validation.csv", index=False)
+    table.to_csv(out / "heatmap.csv", float_format="%.1f")
     for source in repo_path("manuscript/figure3").glob("*.tex"):
         if source.parent != out.resolve():
             copyfile(source, out / source.name)

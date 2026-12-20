@@ -1,4 +1,4 @@
-"""Read Table V and independently reconcile it with the native ttbar evaluations."""
+"""Reconcile Table V and the supervised scratch checkpoint with native ttbar evaluations."""
 import json
 from pathlib import Path
 
@@ -6,9 +6,9 @@ import numpy as np
 import pandas as pd
 
 from figure3_config import (ABLATION, BINS, DIST, FPD_HISTORY, HISTORY, METRICS, OBS,
-                            RUNS, TABLE, UNFOLD, X_METRIC)
+                            RUNS, SCRATCH, TABLE, TRAINING, UNFOLD, X_METRIC)
 from figures.common import repo_path
-from figures.ttbar_ablation import unfolding_medians
+from figures.ttbar_ablation import load_extra_arm, unfolding_medians
 from figures.ttbar_fpd_history import load as load_fpd
 from figures.ttbar_reward_history import load as load_history
 
@@ -19,14 +19,14 @@ def table_from_tex(path):
     records = {}
     for line in text.splitlines():
         fields = [v.strip().strip("$") for v in line.split("%")[0].split(r"\\")[0].split("&")]
-        if len(fields) < 2 or fields[1] not in ("DGPO", "PIDM"):
+        if len(fields) < 2 or fields[1] not in TRAINING:
             continue
         if fields[0]:
             group = groups[fields[0]]
         key = (group, fields[1])
         assert key not in records and len(fields) == len(METRICS) + 2
         records[key] = list(map(float, fields[2:]))
-    order = pd.MultiIndex.from_product([RUNS, ("DGPO", "PIDM")], names=["information", "training"])
+    order = pd.MultiIndex.from_product([RUNS, TRAINING], names=["information", "training"])
     assert set(records) == set(order)
     return pd.DataFrame([records[k] for k in order], index=order, columns=METRICS)
 
@@ -221,6 +221,36 @@ def differential(bins, comp, prov, native):
     return d.drop(columns=["sigma_dgpo", "ratio_dgpo_to_mcnu", "reduction_vs_pretrained_percent"])
 
 
+def scratch_result(comp, bins, native, by_bin):
+    """Add the supervised checkpoint's bin measurements using the matched EveNet draw."""
+    arm = SCRATCH["arm"]
+    spec = ABLATION["extra_arms"][arm]
+    folder = repo_path(spec["folder"])
+    meta = json.loads((folder / "provenance.json").read_text())
+    ref = native["arms"][meta["baseline"]]
+    assert meta["candidates_sha256"]["epoch115"] == ref["candidates_sha256"]
+    assert meta["reference_policy"] == ref["policy_sha256"]
+    assert meta["identity"]["batch_size"] == ref["chunk"]
+    assert meta["identity"]["selection"] == "min_val_loss"
+    assert meta["binning"] == native["joint_binning"] and meta["unfolding"] == native["svd"]
+    assert meta["full_fpd"] == native["fd"] and meta["w1"] == native["w1"]
+
+    # Use full-sample FPD, as for the three DGPO trajectories, regardless of scorecard options.
+    jet = pd.read_csv(repo_path(ABLATION["jetnet_fpd"])).query("protocol == 'native'").set_index("arm")
+    head, w1, med = load_extra_arm({**ABLATION, "fpd": "full"}, arm, spec, comp, bins, jet)
+    rows = pd.read_csv(folder / "joint-svd-by-bin.csv")
+    rows = rows[rows.observable == OBS].sort_values(["mass_bin", "observable_bin"])
+    np.testing.assert_array_equal(rows[["mass_bin", "observable_bin"]], by_bin[["mtt_bin", "observable_bin"]])
+    np.testing.assert_allclose(rows.epoch115_sigma, by_bin.sigma_pretrained, rtol=1e-12)
+    sigma = rows[spec["column"] + "_sigma"].to_numpy()
+    assert np.isfinite(sigma).all() and (sigma > 0).all()
+    by_bin[f"sigma_{arm}"] = sigma
+    by_bin[f"ratio_{arm}_to_mcnu"] = sigma / by_bin.sigma_mc_neutrino
+    by_bin[f"reduction_{arm}_pct"] = 100 * (1 - sigma / by_bin.sigma_pretrained)
+    np.testing.assert_allclose(by_bin[f"reduction_{arm}_pct"].median(), med[OBS], atol=1e-9)
+    return {"fpd": head["fpd_reduction_pct"], **w1, **med}
+
+
 def load(manuscript=None):
     table = pd.read_csv(repo_path(TABLE), index_col=[0, 1])
     if manuscript:
@@ -239,4 +269,11 @@ def load(manuscript=None):
         gain = by_bin[f"reduction_{model}_pct"].median()
         np.testing.assert_allclose(report.median_reduction_pct.item(), gain, atol=1e-9, rtol=0)
         assert round(gain, 1) == table.loc[(group, "DGPO"), OBS]
-    return table, points, by_bin, checks
+    # Scratch has one selected epoch and no preference updates or guidance.
+    scratch = scratch_result(comp, bins, native, by_bin)
+    index = pd.MultiIndex.from_tuples([(SCRATCH["label"], SCRATCH["guidance"])])
+    first = pd.DataFrame([scratch], index=index, columns=METRICS).round(1)
+    heatmap = pd.concat([first, table.swaplevel().loc[list(TRAINING)]])
+    heatmap.index.names = ["training", "guidance"]
+    assert heatmap.index.is_unique and heatmap.notna().all().all()
+    return heatmap, points, by_bin, checks
