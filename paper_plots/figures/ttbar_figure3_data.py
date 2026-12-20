@@ -221,8 +221,8 @@ def differential(bins, comp, prov, native):
     return d.drop(columns=["sigma_dgpo", "ratio_dgpo_to_mcnu", "reduction_vs_pretrained_percent"])
 
 
-def scratch_result(comp, bins, native, by_bin):
-    """Add the supervised checkpoint's bin measurements using the matched EveNet draw."""
+def scratch_result(comp, bins, native):
+    """Compute the supervised checkpoint's heatmap row using the matched EveNet draw."""
     arm = SCRATCH["arm"]
     spec = ABLATION["extra_arms"][arm]
     folder = repo_path(spec["folder"])
@@ -238,16 +238,6 @@ def scratch_result(comp, bins, native, by_bin):
     # Use full-sample FPD, as for the three DGPO trajectories, regardless of scorecard options.
     jet = pd.read_csv(repo_path(ABLATION["jetnet_fpd"])).query("protocol == 'native'").set_index("arm")
     head, w1, med = load_extra_arm({**ABLATION, "fpd": "full"}, arm, spec, comp, bins, jet)
-    rows = pd.read_csv(folder / "joint-svd-by-bin.csv")
-    rows = rows[rows.observable == OBS].sort_values(["mass_bin", "observable_bin"])
-    np.testing.assert_array_equal(rows[["mass_bin", "observable_bin"]], by_bin[["mtt_bin", "observable_bin"]])
-    np.testing.assert_allclose(rows.epoch115_sigma, by_bin.sigma_pretrained, rtol=1e-12)
-    sigma = rows[spec["column"] + "_sigma"].to_numpy()
-    assert np.isfinite(sigma).all() and (sigma > 0).all()
-    by_bin[f"sigma_{arm}"] = sigma
-    by_bin[f"ratio_{arm}_to_mcnu"] = sigma / by_bin.sigma_mc_neutrino
-    by_bin[f"reduction_{arm}_pct"] = 100 * (1 - sigma / by_bin.sigma_pretrained)
-    np.testing.assert_allclose(by_bin[f"reduction_{arm}_pct"].median(), med[OBS], atol=1e-9)
     return {"fpd": head["fpd_reduction_pct"], **w1, **med}
 
 
@@ -270,7 +260,7 @@ def load(manuscript=None):
         np.testing.assert_allclose(report.median_reduction_pct.item(), gain, atol=1e-9, rtol=0)
         assert round(gain, 1) == table.loc[(group, "DGPO"), OBS]
     # Scratch has one selected epoch and no preference updates or guidance.
-    scratch = scratch_result(comp, bins, native, by_bin)
+    scratch = scratch_result(comp, bins, native)
     index = pd.MultiIndex.from_tuples([(SCRATCH["label"], SCRATCH["guidance"])])
     first = pd.DataFrame([scratch], index=index, columns=METRICS).round(1)
     heatmap = pd.concat([first, table.swaplevel().loc[list(TRAINING)]])

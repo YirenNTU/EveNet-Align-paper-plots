@@ -29,7 +29,7 @@ def legend(ax):
         edge = np.array(to_rgb(color)) * stroke["brightness"]
         handles.append(Patch(facecolor=color, edgecolor=edge, linewidth=stroke["width_pt"]))
     ax.legend(handles, [STYLE["labels"][m] for m in STEP_MODELS], loc="center", ncols=len(handles),
-              fontsize=LAYOUT["key_pt"], **LAYOUT["legend_style"])
+              fontsize=LAYOUT["key_pt"], **STYLE["legend_style"])
 
 
 def plot_bounds(frame, code):
