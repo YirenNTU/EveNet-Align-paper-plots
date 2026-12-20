@@ -7,6 +7,8 @@ reduction for the five joint (m_tt, X) observables.
 """
 from __future__ import annotations
 
+import json
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -37,6 +39,13 @@ def distribution_metric(cfg, arms, extra_w1):
     want = cfg["distribution_metric"]
     mae_path = repo_path(cfg["mae"])
     mae = pd.read_csv(mae_path) if mae_path.exists() else None
+    if mae is not None:
+        for arm, spec in cfg.get("extra_arms", {}).items():
+            if arm in arms and arm not in set(mae.arm):
+                m = pd.read_csv(repo_path(spec["folder"]) / "metrics.csv")
+                m = m[m.metric.str.startswith("mae_")].copy()
+                if set(m.metric) == {"mae_" + o for o in DIST_OBS}:
+                    mae = pd.concat([mae, m.assign(arm=arm, observable=m.metric.str[4:])])
     have_mae = mae is not None and set(arms) <= set(mae.arm)
     if want == "mae" and not have_mae:
         raise SystemExit(f"distribution_metric='mae' but {cfg['mae']} lacks arms; run prepare/export_ttbar_mae.py")
@@ -53,35 +62,49 @@ def distribution_metric(cfg, arms, extra_w1):
 
 def load_extra_arm(cfg, arm, spec, comp, per_bin, jet):
     """An arm evaluated after the method comparison (own folder: metrics.csv + joint-svd-by-bin.csv).
-    Checks that its epoch-115 reference reproduces the comparison's pidm0 FPD, W1 and per-bin sigmas."""
+    Checks that its epoch-115 reference reproduces the matched reference FPD, W1 and per-bin sigmas."""
     folder = repo_path(spec["folder"])
     met = pd.read_csv(folder / "metrics.csv").set_index("metric")
     base = spec["baseline"]
-    # FPD (JetNet intercept): same reference value as the comparison's pidm0 row
+    column = spec.get("column", "step60")
+    if "epoch" in spec:
+        source = json.loads((folder / "provenance.json").read_text())
+        assert source["identity"]["checkpoint"]["epoch"] == spec["epoch"]
+        assert source["baseline"] == f"native/{base}"
+        fpd_rows = met.index.str.startswith("fpd_")
+        assert (met.loc[fpd_rows, "events"] == 56343).all() and (met.loc[~fpd_rows, "events"] == 38385).all()
     np.testing.assert_allclose(met.loc["fpd_6d", "epoch115"], jet.loc[base, "jetnet_fpd"], rtol=1e-8)
-    fpd, fpd_red = float(met.loc["fpd_6d", "step60"]), float(met.loc["fpd_6d", "reduction_pct"])
+    fpd, fpd_red = float(met.loc["fpd_6d", column]), float(met.loc["fpd_6d", "reduction_pct"])
     np.testing.assert_allclose(fpd_red, 100 * (1 - fpd / met.loc["fpd_6d", "epoch115"]), atol=1e-9)
-    # W1: same reference distances as pidm0
+    # W1: same reference distances as the assigned epoch-115 draw
     w1 = {}
     for o in DIST_OBS:
         np.testing.assert_allclose(met.loc[f"w1_{o}", "epoch115"], comp.loc[base, f"w1_{o}"], rtol=1e-12)
         w1[o] = float(met.loc[f"w1_{o}", "reduction_pct"])
-        np.testing.assert_allclose(w1[o], 100 * (1 - met.loc[f"w1_{o}", "step60"] / met.loc[f"w1_{o}", "epoch115"]), atol=1e-9)
-    # SVD: recompute per-bin reductions; reference sigmas identical to the comparison's pidm0 sigmas
+        np.testing.assert_allclose(w1[o], 100 * (1 - met.loc[f"w1_{o}", column] / met.loc[f"w1_{o}", "epoch115"]), atol=1e-9)
+    # SVD: recompute per-bin reductions; reference sigmas identical to the matched reference sigmas
     jb = pd.read_csv(folder / "joint-svd-by-bin.csv")
     ref = per_bin[(per_bin.protocol == "native") & (per_bin.arm == spec["reference_arm"])]
     key = ["observable", "mass_bin", "observable_bin"]
-    np.testing.assert_allclose(jb.set_index(key).epoch115_sigma.sort_index().values,
-                               ref.set_index(key).sigma_epoch115.reindex(jb.set_index(key).sort_index().index).values, rtol=1e-12)
+    matched = jb.set_index(key, verify_integrity=True).epoch115_sigma.sort_index()
+    baseline = ref.set_index(key, verify_integrity=True).sigma_epoch115.sort_index()
+    pd.testing.assert_index_equal(matched.index, baseline.index)
+    np.testing.assert_allclose(matched, baseline, rtol=1e-12)
     med = {}
     for o in cfg["unfold_observables"]:
         r = jb[jb.observable == o]
         assert len(r) == 16
-        red = 100 * (1 - r.step60_sigma / r.epoch115_sigma)
+        red = 100 * (1 - r[column + "_sigma"] / r.epoch115_sigma)
         np.testing.assert_allclose(red, r.reduction_pct, atol=1e-9)
         med[o] = float(np.median(red))
         np.testing.assert_allclose(med[o], met.loc[f"svd_{o}", "reduction_pct"], atol=1e-9)
-    return dict(policy_step=spec["policy_step"], baseline=base, fpd=fpd, fpd_reduction_pct=fpd_red), w1, med
+    if cfg["fpd"] == "full" and "epoch" in spec:
+        fpd = float(met.loc["fpd_full", column])
+        fpd_red = float(met.loc["fpd_full", "reduction_pct"])
+        np.testing.assert_allclose(met.loc["fpd_full", "epoch115"], comp.loc[base, "fd_full"], atol=1e-12, rtol=0)
+        np.testing.assert_allclose(fpd_red, 100 * (1 - fpd / comp.loc[base, "fd_full"]), atol=1e-8)
+    clock = {"epoch": spec["epoch"], "policy_step": pd.NA} if "epoch" in spec else {"policy_step": spec["policy_step"]}
+    return dict(**clock, baseline=base, fpd=fpd, fpd_reduction_pct=fpd_red), w1, med
 
 
 def make(cfg, style, out_root, formats):
@@ -103,6 +126,13 @@ def make(cfg, style, out_root, formats):
                 full = full.rename(columns={"fpd_full": "fpd"})
                 np.testing.assert_allclose(full.reduction_pct, 100 * (1 - full.fpd / full.baseline_fpd_full), atol=1e-9)
             full = full.set_index("arm")
+        # Standalone supervised results carry their own full-sample FPD.
+        if full is not None and "reduction_ci_low" not in full:
+            for a in loaded:
+                if a not in full.index and "epoch" in extra[a]:
+                    head = loaded[a][0]
+                    full.loc[a, ["fpd", "reduction_pct", "baseline_arm"]] = (
+                        head["fpd"], head["fpd_reduction_pct"], head["baseline"])
         missing = sorted(set(arms) - set(full.index)) if full is not None else arms
         if missing:
             raise SystemExit(f"fpd: 'full' needs {cfg['fpd_full']} for {missing}; run prepare/compute_fpd.py "
@@ -110,6 +140,8 @@ def make(cfg, style, out_root, formats):
         for a in loaded:
             if "baseline_arm" in full:
                 assert full.loc[a, "baseline_arm"] == loaded[a][0]["baseline"], a
+            if "epoch" in extra[a]:
+                np.testing.assert_allclose(full.loc[a, "fpd"], loaded[a][0]["fpd"], rtol=0, atol=1e-12)
             loaded[a][0].update(fpd=float(full.loc[a, "fpd"]), fpd_reduction_pct=float(full.loc[a, "reduction_pct"]))
     metric, dist = distribution_metric(cfg, arms, {a: v[1] for a, v in loaded.items()})
     uobs = cfg["unfold_observables"]
@@ -138,6 +170,9 @@ def make(cfg, style, out_root, formats):
                          **{f"{metric}_{o}_reduction_pct": dist[arm][o] for o in DIST_OBS},
                          **{f"unfold_{o}_median_reduction_pct": med[o] for o in uobs}))
     tab = pd.DataFrame(rows)
+    if "epoch" in tab:
+        tab = tab.astype({"epoch": "Int64", "policy_step": "Int64"})
+        tab.insert(3, "policy_step", tab.pop("policy_step"))
 
     cols = (["fpd_reduction_pct"] + [f"{metric}_{o}_reduction_pct" for o in DIST_OBS]
             + [f"unfold_{o}_median_reduction_pct" for o in uobs])
@@ -186,11 +221,15 @@ def make(cfg, style, out_root, formats):
         written = savefig(fig, out_root / cfg["out"], cfg.get("stem", "ttbar-method-comparison-scorecard"), formats)
         plt.close(fig)
 
-    steps = ", ".join(f"{r.method} {r.policy_step:,}" for r in tab.itertuples())
-    dist_text = ("event-wise mean absolute error to the MC neutrino (top mass: the same reconstructed b jet and "
-                 "lepton with the MC neutrino; φ difference wrapped to [−π, π))" if metric == "mae" else
-                 "unbinned one-dimensional Wasserstein-1 distance to the MC neutrino distribution (φ on the circle; "
-                 "top mass: the same reconstructed b jet and lepton with the MC neutrino)")
+    steps = ", ".join(f"{r.method} {r.policy_step:,}" for r in tab.itertuples() if pd.notna(r.policy_step))
+    scratch = ""
+    if "scratch" in arms:
+        epoch = extra["scratch"]["epoch"]
+        scratch = (f"Supervised diffusion from scratch uses epoch {epoch}, selected by minimum validation loss "
+                   "on the same MG5 sample. It shares the DGPO epoch-115 reference. ")
+
+    dist_text = ("event-wise mean absolute error with φ differences wrapped to [−π, π)" if metric == "mae" else
+                 "unbinned Wasserstein-1 distance with circular distance for φ")
     if cfg["fpd"] == "jetnet":
         fpd_text = ("Fréchet physics distance (JetNet 0.2.5 extrapolation to infinite sample size: 20 resamples at "
                     "ten sizes from 20,000 to 50,000, fixed MC standardization)")
@@ -205,28 +244,33 @@ def make(cfg, style, out_root, formats):
                          f"{int(fl.events):,} events, so FPD differences of order 10⁻³ are not resolved")
         if notes:
             fpd_text += " (" + "; ".join(notes) + ")"
+    pidm = ""
+    if "pidm0" in tab.baseline.values:
+        pidm = ("PIDM uses 2,048-event reference chunks. PIDM p4 only uses λ = 0.01. "
+                "PIDM classifier only combines Min-SNR velocity loss and classifier BCE (0.01). "
+                "PIDM hybrid adds the p4 term (0.01). ")
     caption = f"""
 **Question.** Which training method improves distribution agreement and unfolded uncertainty?
 
-**Caption.** Percentage reduction of each metric relative to the matched pretrained (epoch-115) draw; positive
-means closer to MC or a smaller uncertainty. FPD: {fpd_text} of the six MC-standardized neutrino Cartesian
-momentum components on 56,343 events. Distribution columns: {dist_text}, on the 38,385 events
-after the original TT2L selection, both legs pooled. Unfolded uncertainty: median over the 16 joint ($m_{{t\\bar t}}$, X)
-bins of 100 [1 − σ(method)/σ(pretrained)], native nu2flow RooUnfoldSvd, kreg = 7, Hunfold(2), |Δφ_ℓℓ|/π absolute
-wrapped. DGPO arms are relative to the DGPO epoch-115 draw (4,096-event chunks), PIDM arms to the PIDM epoch-115
-draw (2,048-event chunks). PIDM p4 only uses top-p4 loss weight λ = 0.01; PIDM classifier only is Min-SNR velocity +
-classifier BCE (0.01) with no p4 term; PIDM hybrid adds the p4 term (0.01); the two PIDM classifier arms are
-compared at the same step. Each arm is shown at its evaluated endpoint ({steps}), so the
-comparison is between endpoints, not equal training budgets. One raw K = 1 / DDIM 20 draw per arm; the same-sample
-SVD errors exclude response-MC statistics; no intervals are shown and no difference is a significance claim. Color
-saturates at ±{cfg['color_cap']['distribution']:.0f}% (distribution) and ±{cfg['color_cap']['unfolding']:.0f}% (unfolding).
+**Caption.** Each cell gives the percentage reduction relative to the matched epoch-115 prediction.
+Positive values indicate closer agreement with MC or lower unfolded uncertainty.
+FPD uses the {fpd_text} of the six MC-standardized neutrino Cartesian momentum components on 56,343 events.
+The distribution columns report {dist_text} on the 38,385 events passing the original TT2L selection,
+pooling both legs. The reference uses MC neutrinos and, for top mass, the same reconstructed b jets and leptons.
+Unfolded uncertainty is the median of 100 [1 − σ(method)/σ(pretrained)] across the
+16 joint ($m_{{t\\bar t}}$, X) bins for each observable. We use native nu2flow RooUnfoldSvd with kreg = 7,
+Hunfold(2) and absolute wrapped |Δφ_ℓℓ|/π.
+{scratch}DGPO uses 4,096-event reference chunks. {pidm}Post-training endpoints in policy steps are {steps}.
+Training budgets differ. Each method uses one K = 1, DDIM20 draw per event. The same-sample SVD errors
+exclude response-MC statistics. Differences are descriptive. Color saturates at
+±{cfg['color_cap']['distribution']:.0f}% for distributions and ±{cfg['color_cap']['unfolding']:.0f}% for unfolding.
 """
     inputs = {cfg["data"]: sha256(repo_path(cfg["data"])), cfg["per_bin"]: sha256(repo_path(cfg["per_bin"])),
               cfg["jetnet_fpd"]: sha256(repo_path(cfg["jetnet_fpd"]))}
     if full is not None:
         inputs[cfg["fpd_full"]] = sha256(repo_path(cfg["fpd_full"]))
     for a in loaded:
-        for f in ("metrics.csv", "joint-svd-by-bin.csv"):
+        for f in ("metrics.csv", "joint-svd-by-bin.csv", "provenance.json"):
             path = f"{extra[a]['folder']}/{f}"
             inputs[path] = sha256(repo_path(path))
     if metric == "mae":

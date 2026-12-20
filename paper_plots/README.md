@@ -40,7 +40,7 @@ the caption still says it.
 |---|---|---|
 | `ttbar_history` | `ttbar/Unfolded_Uncertainty/training_history_every500` | median per-bin unfolded-uncertainty reduction vs policy step, DGPO 30/70 hybrid, every 500 steps + latest (8150); one PNG per observable |
 | `ttbar_distributions` | `ttbar/distribution/pretrained_vs_dgpo_step7300` | neutrino pT, η, φ and top mass, pretrained vs DGPO 30/70 hybrid step 7300, native nu2flow bins |
-| `ttbar_ablation` | `ttbar/Unfolded_Uncertainty/method_comparison_scorecard` | six methods × (full-sample FPD, per-observable W1, five unfolded uncertainties), % vs matched pretrained; both PIDM classifier arms at step 60 |
+| `ttbar_ablation` | `ttbar/Unfolded_Uncertainty/method_comparison_scorecard` | seven methods including supervised diffusion from scratch, with FPD, W1 and five unfolded uncertainties relative to each matched epoch-115 draw |
 | `ttbar_reward_history` | `ttbar/Unfolded_Uncertainty/reward_ablation_history` | DGPO hybrid vs classifier-only vs truth-only, every 500 policy updates to 3500: median unfolded-uncertainty reduction (top) and marginal W1 improvement to MC (bottom) |
 | `ttbar_group_size` | `ttbar/Unfolded_Uncertainty/group_size_k3_vs_k6` | median unfolded-uncertainty reduction vs policy updates, DGPO hybrid with group size K = 3 vs K = 6, every 500 updates to 6000, shared step-0 draw |
 | `ttbar_fpd_history` | `ttbar/fpd_history` | FPD / FPD(pretrained), log axis, every 500 updates for DGPO classifier only, 30/70 hybrid and truth only; reported checkpoints starred; data from `prepare/export_ttbar_fpd_history.py` |
@@ -113,6 +113,26 @@ pseudo-experiment samples and do not measure variation across training runs.
 `data/SOURCES.md` lists where every file came from and its sha256. To add results (a later checkpoint, a new arm),
 copy the new table into `data/`, update `SOURCES.md`, rerun `plot.py`.
 
+### TTbar diffusion from scratch
+
+Run `python plot.py --only ttbar_ablation --formats png pdf` to redraw the seven-row comparison.
+The scratch row uses the checkpoint with minimum validation loss (epoch 271) and the epoch-115
+DGPO reference with the same 4,096-event chunks. The same MG5 validation sample was used to select
+the checkpoint and evaluate it. The three-row reward comparison remains separate.
+
+The frozen tables in `data/ttbar/ablation/scratch-epoch271/` include the 80 joint-bin uncertainties,
+full-sample and JetNet FPD, W1, optional MAE and checkpoint provenance. To rebuild these tables on
+the analysis workstation with the original JetNet 0.2.5 wheel and the downloaded validation cache, run
+
+```bash
+/opt/miniconda3/envs/MyEve/bin/python prepare/export_ttbar_scratch.py \
+    --cache ~/EveNet-private/artifacts/ttbar-scratch-validation-run-01 \
+    --jetnet-wheel /path/to/jetnet-0.2.5-py3-none-any.whl
+```
+
+The exporter uses the original `build_fpd.py` in `EveNet-Align/Paper_Figures/ttbar/Unfolded_Uncertainty/ttbar-jetnet-fpd-step7300`.
+It checks the validation IDs, targets, visible inputs, selection and all epoch-115 reference values before export.
+
 ### ttbar scorecard: full-sample FPD with intervals
 
 The FPD column uses the full-sample FPD in `data/ttbar/ablation/fpd-full-validation.csv` (`"fpd": "full"`);
@@ -122,6 +142,7 @@ MC half-split floor, download the arm caches once and run:
 ```
 bash prepare/fetch_ttbar_caches.sh ~/ttbar-caches
 python prepare/compute_fpd.py --bundle /Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz \
+    --scratch ~/EveNet-private/artifacts/ttbar-scratch-validation-run-01 \
     --download ~/ttbar-caches          # NumPy + SciPy only; writes data/ttbar/ablation/fpd-full-bootstrap.csv
 ```
 

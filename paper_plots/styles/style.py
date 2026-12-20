@@ -37,6 +37,7 @@ METHOD_COLORS = {
 }
 
 METHOD_PRETTY = {
+    "diffusion_scratch": "Diffusion from scratch",
     "pretrained": "Pretrained",
     "dgpo_hybrid": "DGPO 30/70 hybrid",
     "dgpo_truth": "DGPO truth only",
