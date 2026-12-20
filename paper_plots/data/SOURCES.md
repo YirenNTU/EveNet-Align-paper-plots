@@ -1,53 +1,11 @@
 # Data sources
 
-Copied 2026-11-25. Paths are on yirenwu's Mac. sha256 of the copy in this repo.
-
 | file | sha256 (first 16) | source |
 |---|---|---|
-| `data/ttbar/history/ttbar-per-bin-history.csv` | `b9b5202761897af5` | ml_pipeline/artifacts/ttbar_p4_refit500_aligned/unfolding-latest-run-21/history/ttbar-per-bin-history.csv — per-bin SVD sigmas, DGPO 30/70 hybrid (K6, refit500, epoch115), 76 steps 0–8150, matched epoch115 step-0 draw |
-| `data/ttbar/history/ttbar-history.csv` | `d9100e50da39faff` | same folder, ttbar-history.csv — saved medians (used only to reconcile) |
-| `data/ttbar/distributions/ttbar-distribution-events.npz` | `67638c085ef056c3` | prepare/export_ttbar_distributions.py on unfolding-step650-run-01 pretrain cache + ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz (step7300); 38,385 selected events x 2 legs; float64 |
-| `data/ttbar/distributions/provenance.json` | `36f753a9abf71796` | written by the export (input hashes) |
-| `data/ttbar/ablation/methods-comparison.csv` | `001c7f6a31b44548` | EveNet-Align/Paper_Figures/ttbar/Unfolded_Uncertainty/ttbar-dgpo-pidm-method-comparison-step7300/methods-comparison.csv |
-| `data/ttbar/ablation/unfolded-by-bin.csv` | `649376947f375dd4` | same folder, unfolded-by-bin.csv |
-| `data/ttbar/ablation/w1-marginals.csv` | `be02ebae1d380fa4` | same folder, w1-marginals.csv |
-| `data/ttbar/ablation/distribution-histograms.csv` | `e8cc229bfa64fd18` | same folder, distribution-histograms.csv (native-bin counts; reconciles the distribution figure) |
-| `data/ttbar/ablation/method-comparison-provenance.json` | `e6bb1054d9063a42` | same folder, provenance.json (per-arm cache sources and candidates_sha256) |
 | `data/ztautau/history/training-history-all.csv` | `31f4df7332cc9ef3` | Preferenced Optimization for Underconstrained Physics/Paper/Unfolding training history/ztautau-full-validation-history-through-step17000-run-01/training-history-all.csv — 595,012-event full-validation forward fits, 35 steps 0–17000 |
 | `data/ztautau/offsets/histograms.npz` | `93c5caef40b29876` | EveNet-Align/Paper_Figures/Ztautau/distribution/angular_offsets/histograms.npz — epoch287 vs step17000 vs MC, 80 bins ±0.2 rad |
 | `data/ztautau/offsets/source-table.csv` | `5666bbf9436614b2` | same folder, source-table.csv (unbinned W1) |
 | `data/ztautau/offsets/w1-metrics.json` | `4295166627232120` | same folder, w1-metrics.json |
-| `data/ttbar/ablation/jetnet-fpd.csv` | `b93a3703d906875e` | EveNet-Align/Paper_Figures/ttbar/Unfolded_Uncertainty/ttbar-jetnet-fpd-step7300/ttbar-fpd.csv — JetNet-extrapolated FPD for every comparison arm (scorecard FPD column) |
-| `data/ttbar/fpd_history/fpd-every500.csv` | `4da517540cb18d2d` | `prepare/export_ttbar_fpd_history.py` (2026-12-18): FPD (paper definition, prepare/compute_fpd.py) of the three DGPO runs every 500 updates (hybrid 0-8,000, classifier only 0-3,500, truth only 0-4,500) plus each reported checkpoint (7,300 / 3,000 / 3,750). Validation caches (ids, truth, candidates) from /pscratch/.../paper/ttbar/<run>/validation; all runs share the step-0 draw of matched-mg5-k1.npz; the reported checkpoints reproduce the paper table (45.7 / 86.2 / -610.5%). No bootstrap (optional --bootstrap N) |
-| `data/ttbar/fpd_history/provenance.json` | `9f1b688ad78ca11b` | same script: run folders, definition, pretrained FPD, MC half-split floor |
-| `data/ttbar/nu2flows_published/table-v-relative-uncertainty.csv` | `3286551fe8baf0cb` | `prepare/export_nu2flows_published.py` (2026-12-18): published nu2-Flows Table V (arXiv:2307.02405v3, App. A), unfolded uncertainty per bin relative to nu-Truth for nu-Weighting, Ellipse, nu2-Flows and nu2-Flows (Pythia8); 4 observables x 16 (m_tt, X) bins, SVD kreg 7, bin edges from Table IV. Parsed from the PDF; EveNet-private/downstreams/nu2flow/distributions.py::PAPER_RESULTS has two Delta-phi rows shifted by one bin and is not used |
-| `data/ttbar/nu2flows_published/provenance.json` | `d8ecdb21afd8adfb` | same script: source, PDF hash, bin edges, method names, the two rows where the EveNet-private copy differs |
-| `data/ttbar/ablation/jetnet-fpd-provenance.json` | `d40d389c937d9059` | same folder, provenance.json |
-| `data/ttbar/ablation/scratch-epoch271/metrics.csv` | `29d7529c0c543afb` | `prepare/export_ttbar_scratch.py` on supervised scratch run 01, best validation epoch 271. Full and JetNet FPD use all 56,343 MG5 events. W1, MAE and median SVD reductions use 38,385 selected events. |
-| `data/ttbar/ablation/scratch-epoch271/joint-svd-by-bin.csv` | `961ce513024cd4b4` | Same export, 5 observables × 16 matched bins using the native dgpo0 reference. |
-| `data/ttbar/ablation/scratch-epoch271/provenance.json` | `c2b8d521e7c2c8f2` | Scratch checkpoint, cache source, prediction hashes, K1 DDIM20, 4,096-event chunks and estimator settings. |
-| `data/ttbar/ablation/classifier-pidm-step60/metrics.csv` | `fa230aa2037c20be` | EveNet-Align/Paper_Figures/ttbar/Unfolded_Uncertainty/ttbar-classifier-pidm-step60/metrics.csv — velocity + classifier PIDM (no p4) at step 60: JetNet FPD, W1, SVD medians |
-| `data/ttbar/ablation/classifier-pidm-step60/joint-svd-by-bin.csv` | `9cc8757edb287460` | same folder, joint-svd-by-bin.csv (epoch115 sigmas identical to pidm0) |
-| `data/ttbar/ablation/classifier-pidm-step60/distribution-histograms.csv` | `db861c4b286142b4` | same folder, distribution-histograms.csv |
-| `data/ttbar/ablation/classifier-pidm-step60/provenance.json` | `4f139a031c9a9d4c` | same folder, provenance.json |
-| `data/ttbar/ablation/classifier-pidm-step60/README.md` | `d8688444437a115d` | same folder, README.md |
-| `data/ttbar/ablation/fpd-full-validation.csv` | `4f861d7585ddb61a` | added by Yi-Ren 2026-11-25: full-sample FPD (fd_full definition) for every native arm incl. velocity60 (step 60); scorecard FPD column |
-
-| `data/ttbar/unfolding_stress/per-bin.csv` | `521ed98d19b9278e` | Preferenced Optimization for Underconstrained Physics/Paper/ttbar/step7300-unfolding-mtt-stress-sampling-run-01/per-bin.csv — ml_pipeline/scripts/stress_ttbar_unfolding_bias.py, m_tt sampling-frequency stress, 1,000 replicas, epoch115 vs step7300 vs MC neutrino |
-| `data/ttbar/unfolding_stress/summary.csv` | `951792934581183d` | same folder, summary.csv (medians; used to reconcile) |
-| `data/ttbar/unfolding_stress/provenance.json` | `ab862919708b92da` | same folder, provenance.json |
-
-| `data/ttbar/unfolding_tilts/per-bin.csv` | `bacd3622e86f5f94` | Preferenced Optimization for Underconstrained Physics/Paper/ttbar/step7300-unfolding-mtt-tilt-stress-run-02/per-bin.csv — ml_pipeline/scripts/stress_ttbar_unfolding_bias.py, five m_tt tilts + unstressed, Asimov + 200 replicas, epoch115 vs step7300 vs MC neutrino |
-| `data/ttbar/unfolding_tilts/summary.csv` | `6ea1dba50834dc81` | same folder, summary.csv (reconciled by the figure) |
-| `data/ttbar/unfolding_tilts/provenance.json` | `b1b0c533e95a9336` | same folder, provenance.json |
-
-`data/ttbar/ablation/event-mae.csv` (not yet present) is written by `prepare/export_ttbar_mae.py`.
-| `data/ttbar/reward_history_every500/distributions-w1.csv` | `e168daf5bba5c80c` | prepare/export_ttbar_reward_w1.py (2026-11-28) on the three runs' own NERSC validation caches (ids, truth, physics_keep, candidates), steps 0–3500 every 500; unbinned W1 (circular for φ), 38,385 TT2L events, legs pooled |
-| `data/ttbar/reward_history_every500/uncertainty.csv` | `adb2bd5e682d3e51` | same export — median of 16 per-bin SVD reductions vs own step 0; per-step spectra in `<arm>-<step>-unfolding.csv` |
-| `data/ttbar/reward_history_every500/provenance.json` | `6a1f9ee953023ba9` | same export — policy and candidate hashes; steps 500/1500/2500 reproduce `reward_history/` TV and unfolding (45 checks) |
-| `data/ttbar/group_size/per-bin.csv` | `2d5a50c23d30d740` | prepare/export_ttbar_group_size.py (2026-11-28) on the K3 run (paper-ttbar-group-size-k3-batch2048-p6-...-run-01) and K6 nominal run validation caches, steps 0–6000 every 500; per-bin SVD sigmas vs shared step 0 |
-| `data/ttbar/group_size/provenance.json` | `537ee5e4167f5e0c` | same export — policy/candidate hashes, policy-update timing (EveNet-private/artifacts/ttbar_k3_p6_unfolding/step-006000), reproduces that study's matched-trend.csv medians and archived spectra |
-| `data/ttbar/group_size/bootstrap-k3-vs-k6-step6000.csv` | `39df31eb10dfea28` | EveNet-private/artifacts/ttbar_k3_p6_unfolding/step-006000/summary.csv, K3-vs-K6 rows — paired event bootstrap (1,000 replicates) of the per-bin K3/K6 sigma ratio at step 6000 |
 
 ## Z → ττ polarization bias test
 
@@ -91,3 +49,121 @@ Frozen on 2026-12-10 (user: replaces the ttbar m_tt stress test in the paper).
 | `data/toy/v9/eval-pidm-100-dgpo.json` | `99fe3d0b1895cfd5` | `Preferenced Optimization for Underconstrained Physics/Paper/toy/mirror-v9-run-05-pidm-100/v5_eval_pidm_dgpo.json` (2026-12-10): toy v9 run 05, 400k panel, pretrained, PIDM and DGPO combined (oracle30) after 25/50/75/100 updates. Paper: Table (tab:toy), 100-update rows. |
 | `data/toy/v9/eval-pidm-100-clf.json` | `45ab14329e655664` | same run, `v5_eval_pidm_clf.json`: PIDM + classifier after 25/50/75/100 updates. |
 | `data/toy/v9/eval-pidm-100-clf-only.json` | `571842548173bc74` | same run (run 05b, 2026-12-10), `v5_eval_pidm_clf_only.json`: PIDM classifier only (data loss + classifier BCE, no physics term; the ttbar velocity + classifier control) after 25/50/75/100 updates. Not yet in the paper table. |
+
+## TTbar DGPO retrospective 30/70 selection
+
+The exporter `prepare/export_ttbar_reward_split.py` uses the same K1/DDIM20 prediction hashes as the FPD history. The locked JSON records the split digest, policy identities, grids and checkpoints. Each subset has its own SVD response.
+
+The 168 positive DGPO checkpoints span hybrid steps 100–8,400, oracle-only steps 100–4,600 and
+classifier-only steps 100–3,800 in increments of 100. Each method minimizes the mean of its
+ascending FPD rank before cuts and descending four-observable uncertainty reduction rank after
+cuts. Selection uses 16,903 events before cuts and 11,596 after cuts. Equal component values
+receive their average rank and ties in the mean go to the earliest checkpoint. Step zero is the
+reference. The three selected steps are 4,800, 2,900 and 1,300, respectively. W₁ is diagnostic.
+This retrospective rule was developed after earlier analyses of this sample.
+
+| File | SHA256 prefix |
+| --- | --- |
+| `data/ttbar/ablation/reward-split-30-70/evaluation-bins.csv` | `b41e2ed271cc6274` |
+| `data/ttbar/ablation/reward-split-30-70/evaluation-distances.csv` | `a5a1223b16287027` |
+| `data/ttbar/ablation/reward-split-30-70/locked-selection.json` | `e07c527da9a376b4` |
+| `data/ttbar/ablation/reward-split-30-70/selection-bins.csv` | `e4b24e662ce0e84a` |
+| `data/ttbar/ablation/reward-split-30-70/selection.csv` | `3569711de1df4bc6` |
+
+## TTbar PIDM retrospective 30/70 selection
+
+The 50 K1/DDIM20 candidate draws come from `prepare/fetch_ttbar_split.py` with `--arms b1 velocity c2`.
+Each method was processed independently with `prepare/export_ttbar_method_split.py` and combined by
+`prepare/merge_ttbar_split.py`. The lock records prediction hashes, policy identities, clocks and the
+same split digest as the DGPO comparison. All PIDM arms share one epoch-115 draw with 2,048-event chunks.
+The column `dgpo_sigma` gives the candidate uncertainty for each PIDM arm. The field `step` counts
+completed epochs for b1 and policy updates for velocity and c2. The response is rebuilt on each subset.
+The same within-method ranking uses the 37 saved epochs for b1 and the saved 10-update grid
+for velocity and c2. The 70% evaluation includes epoch 21 for b1, step 50 for velocity and step 20
+for c2. The c2 candidates at steps 20, 30, 60 and 70 tie for first place.
+
+| Frozen input | SHA256 prefix |
+| --- | --- |
+| `data/ttbar/ablation/pidm-split-30-70/evaluation-bins.csv` | `1c238b7642445001` |
+| `data/ttbar/ablation/pidm-split-30-70/evaluation-distances.csv` | `2e087f8dbaa1ee06` |
+| `data/ttbar/ablation/pidm-split-30-70/locked-selection.json` | `c407e38410c20a01` |
+| `data/ttbar/ablation/pidm-split-30-70/selection-bins.csv` | `83b983ccc342794b` |
+| `data/ttbar/ablation/pidm-split-30-70/selection.csv` | `b0484818ad1538d7` |
+
+## TTbar scratch selection by diffusion loss on 30% of MG5
+
+`scripts/select_ttbar_scratch_val30.py` in EveNet-private scored the five retained checkpoints
+using the same 16,903 selection IDs as DGPO and PIDM. The original retention procedure used
+full-validation loss. The new decision used the minimum of `val_loss_30` with matched noise
+and no TT2L cuts. The lock identifies epoch 296, step 63,855 and its K1/DDIM20 prediction.
+`prepare/export_ttbar_scratch_loss.py` rebuilt the response on the evaluation subset and
+checked the epoch-115 reference against the frozen DGPO evaluation. In these tables
+`step` is the scratch epoch and `dgpo_sigma` is its unfolding uncertainty.
+
+| Frozen input | SHA256 prefix |
+| --- | --- |
+| `data/ttbar/ablation/scratch-val30-loss/evaluation-bins.csv` | `4c6360711c1a3e2d` |
+| `data/ttbar/ablation/scratch-val30-loss/evaluation-distances.csv` | `52c135f8b97a764a` |
+| `data/ttbar/ablation/scratch-val30-loss/locked-selection.json` | `4d0d7f9a036f972e` |
+| `data/ttbar/ablation/scratch-val30-loss/selection-loss.csv` | `981ef9a7aad725df` |
+
+
+## TTbar derived figures and tables
+
+All active TTbar results use the same retrospective split. The shared epoch-115 baseline
+was originally selected on full validation loss. The new selection and evaluation IDs are
+disjoint. The selection subset contains the original classifier early-stopping partition.
+The source locks above identify the runs, checkpoints, reference draws and split hash.
+Training budgets and validation endpoints are documented in the [training notes](../README.md#training-endpoints-and-checkpoint-selection).
+The DGPO run contracts and compute logs distinguish validation endpoints from training limits.
+PIDM p4 inherits the full-validation loss monitor in `reasoning_module/train_TT2L_top_mass_pidm.yaml`
+through `train_TT2L_cartesian_p4_b1_single_gpu.yaml`. PIDM hybrid and classifier-only use
+`train_TT2L_cartesian_p4_c2_dgpo_classifier_refit1.yaml` and `train_TT2L_velocity_classifier_only_refit1.yaml`.
+The available validation caches determine the retrospective candidate sets.
+
+* `prepare/export_ttbar_comparison.py` rebuilds the seven evaluation arms and both epoch-115
+  draws. FPD uses 39,440 events. The other metrics use 26,789 after TT2L cuts.
+* `prepare/export_ttbar_panels.py` rebuilds the selector histories on 16,903 events or
+  11,596 after cuts. It builds distributions and joint-bin plots with hybrid step 4,800
+  on the 70% evaluation subset. It checks all 80 epoch-115 and hybrid uncertainty pairs.
+* `prepare/stress_split_ttbar.py` uses shared response and pseudo-data events, seed
+  20261127 and the original 1,000 or 200 replicas. `prepare/bootstrap_ttbar_group.py`
+  rebuilds both responses in each paired resample of the K3 and K6 selection data.
+* `reference-identities.json` retains input hashes for cache validation. The archived
+  scratch, b1 and c2 identities validate historical draws independently of the current choices. The current scratch selection is epoch 296.
+* The published ν²-Flows Table V values are a separate external reference. Their PDF source
+  and extraction details are in `data/ttbar/nu2flows_published/provenance.json`.
+
+| Frozen input | SHA256 prefix |
+| --- | --- |
+| `data/ttbar/ablation/distribution-histograms.csv` | `3140d6bd724b6063` |
+| `data/ttbar/ablation/fpd-full-validation.csv` | `202efdec70718c2b` |
+| `data/ttbar/ablation/method-comparison-provenance.json` | `c8157e865098b736` |
+| `data/ttbar/ablation/methods-comparison.csv` | `3c7ccdacf782ddb5` |
+| `data/ttbar/ablation/reference-identities.json` | `85067322f09e8ae7` |
+| `data/ttbar/ablation/unfolded-by-bin.csv` | `f90706ba64bce75d` |
+| `data/ttbar/ablation/w1-marginals.csv` | `9dc577dc421a666d` |
+| `data/ttbar/distributions/distribution-histograms.csv` | `6d4c2e90da6a936b` |
+| `data/ttbar/distributions/provenance.json` | `ea625dc13196129b` |
+| `data/ttbar/distributions/ttbar-distribution-events.npz` | `b3b791a7161a3300` |
+| `data/ttbar/fpd_history/fpd-every100.csv` | `c98a1e0f1a208845` |
+| `data/ttbar/fpd_history/provenance.json` | `a022926c0628ab3d` |
+| `data/ttbar/group_size/bootstrap-k3-vs-k6-step6000.csv` | `4c95f08a72c2aac3` |
+| `data/ttbar/group_size/per-bin.csv` | `1643cd81d63493be` |
+| `data/ttbar/group_size/provenance.json` | `280f2090d4ffbb7e` |
+| `data/ttbar/history/provenance.json` | `8cadf0832a53db07` |
+| `data/ttbar/history/ttbar-history.csv` | `3a6ac793710d6703` |
+| `data/ttbar/history/ttbar-per-bin-history.csv` | `82a1f1b7852bdf0e` |
+| `data/ttbar/nu2flows_published/table-v-relative-uncertainty.csv` | `3286551fe8baf0cb` |
+| `data/ttbar/reward_history_every100/distributions-w1.csv` | `495e3857ffb19fc2` |
+| `data/ttbar/reward_history_every100/per-bin.csv` | `7f8318eda3902a7c` |
+| `data/ttbar/reward_history_every100/provenance.json` | `1ced52483d014f16` |
+| `data/ttbar/unfolding_bins/provenance.json` | `f25e4bb56b161a89` |
+| `data/ttbar/unfolding_bins/source-table.csv` | `d7022ba9600a4a1f` |
+| `data/ttbar/unfolding_stress/per-bin.csv` | `f49aa86d00db157f` |
+| `data/ttbar/unfolding_stress/provenance.json` | `0d47526334d900d6` |
+| `data/ttbar/unfolding_stress/summary.csv` | `6f6d65018f93bca3` |
+| `data/ttbar/unfolding_tilts/per-bin.csv` | `40fbfa78cfa58038` |
+| `data/ttbar/unfolding_tilts/provenance.json` | `5f5adc33f1b5255c` |
+| `data/ttbar/unfolding_tilts/summary.csv` | `98638b2dc36d6547` |
+| `data/ttbar/nu2flows_published/provenance.json` | `d8ecdb21afd8adfb` |

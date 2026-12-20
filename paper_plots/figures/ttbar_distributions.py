@@ -101,7 +101,7 @@ def make(cfg, style, out_root, formats):
 **Caption.** Normalized distributions of neutrino and antineutrino $p_T$, η and φ (both legs merged) and of the
 reconstructed top and antitop mass, for the pretrained model and {METHOD_PRETTY['dgpo_hybrid']} at policy step
 {cfg['dgpo_step']:,}. Dashed black: MC neutrinos; for the mass, the same reconstructed b jet and lepton combined
-with the MC neutrino (not the parton-level top mass). {events:,} events after the original TT2L selection, raw
+with the MC neutrino (not the parton-level top mass). {events:,} events from the 70% evaluation subset after the original TT2L selection, raw
 K = 1 / DDIM 20, one draw per event; pretrained is the matched epoch-115 step-0 draw. Each histogram is normalized
 over the displayed range; drawn bins: {pb}. TV and counts are reconciled on the original nu2flow bins (pT 5 GeV, η 0.4, φ π/8, mass 2.8 GeV). No uncertainty
 bands are drawn. Event-wise mean absolute error to the MC reference (pretrained → DGPO): $p_T$
@@ -112,7 +112,7 @@ bands are drawn. Event-wise mean absolute error to the MC reference (pretrained 
 `metrics.csv`.
 """
     write_outputs(out, tables={"source-table.csv": pd.DataFrame(rows), "metrics.csv": summ}, caption=caption,
-                  provenance={"inputs": {cfg["data"]: sha256(repo_path(cfg["data"])),
+                  provenance={"style_source":"scripts/evaluate_ttbar_four_arm_cache.py::plot_distributions", "subset":"evaluation", "inputs": {cfg["data"]: sha256(repo_path(cfg["data"])),
                                          cfg["check_counts"]: sha256(repo_path(cfg["check_counts"]))},
                               "events": int(events), "dgpo_step": cfg["dgpo_step"],
                               "edge_events_vs_method_comparison_histograms": edge_moves})

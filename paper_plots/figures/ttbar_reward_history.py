@@ -2,12 +2,11 @@
 
 Top row: median over the 16 joint (m_tt, X) bins of 100 [1 - sigma(step)/sigma(pretrained)] (unfolded uncertainty).
 Bottom row: 100 [1 - W1(step)/W1(pretrained)] of the neutrino / top-mass marginals (unbinned Wasserstein-1 to MC).
-All three arms start from the same pretrained draw; only steps evaluated for every arm are drawn.
+All three arms start from the same pretrained draw; each curve uses the full available selection grid.
 """
 from __future__ import annotations
 
 import json
-import statistics
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -22,30 +21,21 @@ ARM_METHOD = {"nominal": "dgpo_hybrid", "truth": "dgpo_truth", "classifier": "dg
 
 def load(cfg):
     root = repo_path(cfg["data"])
-    unc = pd.read_csv(root / "uncertainty.csv")
+    bins = pd.read_csv(root / "per-bin.csv")
     w1 = pd.read_csv(root / "distributions-w1.csv")
     prov = json.loads((root / "provenance.json").read_text())
-    arms = cfg["arms"]
-    # every arm must share the exact pretrained draw
-    assert len({prov["inputs"][f"{a}0"]["candidates_sha256"] for a in arms}) == 1, "arms do not share the pretrained draw"
-    unc, w1 = unc[unc.arm.isin(arms)], w1[w1.arm.isin(arms)]
-    steps = sorted(set.intersection(*[set(unc[unc.arm == a].step) for a in arms]))
-    # recompute every median from the saved per-bin unfolded errors
-    for r in unc.itertuples():
-        b = pd.read_csv(root / f"{r.arm}-0-unfolding.csv")
-        m = pd.read_csv(root / f"{r.arm}-{r.step}-unfolding.csv")
-        col = f"{r.observable}_prednu_unfold_error"
-        red = 100 * (1 - m[col].to_numpy() / b[col].to_numpy())
-        assert len(red) == 16 and abs(statistics.median(red) - r.median) < 1e-9, (r.arm, r.step, r.observable)
-    np.testing.assert_allclose(100 * (1 - w1.model_w1 / w1.pretrain_w1), w1.improvement_pct, atol=1e-9)
-    zero_u = pd.DataFrame([(a, 0, o, 0.0) for a in arms for o in cfg["unfold_observables"]],
-                          columns=["arm", "step", "observable", "median"])
-    zero_d = pd.DataFrame([(a, 0, o, 0.0) for a in arms for o in cfg["dist_observables"]],
-                          columns=["arm", "step", "observable", "improvement_pct"])
-    unc = pd.concat([zero_u, unc[unc.step.isin(steps)][["arm", "step", "observable", "median", "improved"]]])
-    w1 = pd.concat([zero_d, w1[w1.step.isin(steps)][["arm", "step", "observable", "unit", "pretrain_w1", "model_w1",
-                                                       "improvement_pct"]]])
-    return unc.sort_values(["arm", "observable", "step"]), w1.sort_values(["arm", "observable", "step"]), prov
+    assert prov["subset"]=="selection" and prov["selected_events"]==11596
+    assert len({prov["inputs"][f"{a}0"]["candidates_sha256"] for a in cfg["arms"]})==1
+    keys = ["arm","observable","step"]
+    assert not bins.duplicated(keys+["bin"]).any() and (bins.groupby(keys).size()==16).all()
+    red = 100*(1-bins.sigma/bins.baseline_sigma)
+    np.testing.assert_allclose(red,bins.reduction_pct,atol=1e-9)
+    unc = bins.groupby(keys).agg(median=("reduction_pct","median"),
+                                 improved=("reduction_pct",lambda x:int((x>0).sum()))).reset_index()
+    np.testing.assert_allclose(100*(1-w1.model_w1/w1.pretrain_w1),w1.improvement_pct,atol=1e-9)
+    for arm in cfg["arms"]:
+        assert set(unc[unc.arm==arm].step)==set(w1[w1.arm==arm].step)
+    return unc,w1.sort_values(keys),prov
 
 
 def make(cfg, style, out_root, formats):
@@ -99,14 +89,14 @@ def make(cfg, style, out_root, formats):
 
     steps = sorted(unc.step.unique())
     caption = f"""
-**Question.** Does the ordering of the three DGPO preferences hold during training, and has each arm stopped changing?
-
-**Caption.** Top: median over the 16 joint ($m_{{t\\bar t}}$, X) bins of 100 [1 − σ(step)/σ(pretrained)], native
-nu2flow RooUnfoldSvd (kreg = 7, Hunfold(2), |Δφ_ℓℓ|/π absolute wrapped). Bottom: 100 [1 − W1(step)/W1(pretrained)]
-for the unbinned Wasserstein-1 distance to the MC reference (φ on the circle; neutrino legs pooled; top mass: the same reconstructed b jet and lepton with the MC neutrino). Hybrid = 0.7 classifier + 0.3 p4 winner; classifier only;
-truth only = uniform + 0.3 p4 winner (MC-supervised, no classifier). All arms K = 6, batch 2,048, same epoch-115
-pretrained draw (dashed zero line), raw K = 1 / DDIM 20 (seed 42), 56,343 input / 38,385 selected events. Steps drawn: {steps}
-(every step evaluated for all three arms). Same-sample response, response-MC statistics excluded, no intervals.
+**DGPO reward histories on the 30% selection set.** Each curve follows the available checkpoints
+every {prov['stride']} updates, ending at {unc.loc[unc.arm=='nominal','step'].max():,} for hybrid,
+{unc.loc[unc.arm=='truth','step'].max():,} for oracle only and {unc.loc[unc.arm=='classifier','step'].max():,} for classifier only.
+The upper row shows median uncertainty reduction over 16 joint bins. The lower row shows
+unbinned W₁ reduction, pooling both legs and using circular distance for φ. Top mass uses
+reconstructed visible particles and MC neutrinos as the reference. Each curve uses its matched
+epoch-115 draw, K1/DDIM20 and 11,596 events after cuts. The response and measured histogram
+share events. Error propagation excludes response MC statistics.
 """
     inputs = {p.name: sha256(p) for p in sorted(repo_path(cfg["data"]).iterdir())}
     write_outputs(out, tables={"source-table-unfolding.csv": unc, "source-table-w1.csv": w1}, caption=caption,

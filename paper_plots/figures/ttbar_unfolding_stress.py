@@ -127,34 +127,20 @@ def make(cfg, style, out_root, formats):
     st = bias[bias.scenario.isin(stress)]
     worst = st.loc[st.pretrained_rel_bias_pct.abs().idxmax()]
     caption = f"""
-# ttbar unfolding bias under an m_tt stress
-
-Question: does DGPO change the unfolding bias when the true m_tt spectrum differs from the response sample?
-
-Caption: DGPO leaves the per-bin unfolding bias unchanged and keeps its uncertainty reduction when the parton-level
-m_tt spectrum of the pseudo-data is distorted. Left: bias of each of the 16 joint (m_tt, X) bins for the five
-observables, DGPO against the pretrained model, both divided by the pretrained unfolded uncertainty; the dashed
-line marks equal bias. Right: median over the 16 bins of 100 [1 - sigma(DGPO)/sigma(pretrained)].
-Pseudo-data: {prov['replicas']:,} replicas of {prov['events']:,} events drawn with replacement from the selected MG5
-ttbar validation sample, each event drawn with a frequency set by its parton-level m_tt (unstressed: uniform; tilt:
-linear from 0.85 at 300 GeV to 1.15 at 1000 GeV, flat outside; bump: +50% Gaussian at 600 GeV, width 50 GeV). Each
-replica is unfolded with the unstressed response of the full sample (native nu2flow RooUnfoldSvd, kreg = 7,
-Hunfold(2), absolute wrapped dilepton Delta phi / pi) and compared with its own parton-level truth. Bias is the
-mean over replicas of unfolded minus true counts; error bars are +/-1 standard error over replicas (mostly smaller
-than the markers). sigma is the Hunfold(2) covariance-propagated statistical uncertainty of the measured counts,
-averaged over replicas; response-MC statistics are not included and the reductions carry no interval.
-DGPO is policy step 7,300; pretrained is the matched epoch-115 draw (raw K = 1, DDIM 20). Under the two stresses
-the median change in |bias| is between {signed(c.min(), 3)} and {signed(c.max(), 3)} pretrained sigma per
-observable, and the median uncertainty reduction stays at {rs.min():.1f}-{rs.max():.1f}%.
-The bias itself comes from the SVD regularization toward the response truth and is shared by both models and by the
-MC-neutrino reference; it is largest in the m_tt > 800 GeV row ({worst.pretrained_rel_bias_pct:+.1f}% of the true
-count for the pretrained model in the worst bin). Response and pseudo-data share events, so this tests
-regularization bias, not independent-sample closure.
+**Unfolding bias under mass-spectrum shifts.** The left panel compares the bias of step {prov['best_step']:,} with
+epoch 115 in units of the epoch-115 uncertainty. The diagonal marks equal bias. The right panel shows
+median uncertainty reduction over 16 bins per observable. Each scenario uses {prov['replicas']:,}
+paired replicas of the same {prov['events']:,} evaluation events after cuts. Sampling frequencies are
+uniform, tilted linearly by ±15% over 300–1,000 GeV, or enhanced by a Gaussian centered at 600 GeV
+with width 50 GeV and amplitude 50%. The fixed response shares events with the pseudo-data.
+The median change in absolute bias ranges from {signed(c.min(),3)} to {signed(c.max(),3)}
+pretrained standard deviations. The median reduction spans {rs.min():.2f}% to {rs.max():.2f}%.
+Error bars show one standard error over replicas. Response MC statistics are excluded.
 """
     tab = bias.merge(red, on=["scenario", "observable"])
     write_outputs(out, tables={"source-table.csv": tab}, caption=caption, provenance={
         "inputs": {cfg[k]: sha256(repo_path(cfg[k])) for k in ("per_bin", "summary", "provenance")},
-        "producer": "ml_pipeline/scripts/stress_ttbar_unfolding_bias.py",
+        "producer": "prepare/stress_split_ttbar.py",
         "producer_run": prov,
         "command": "python plot.py --only ttbar_unfolding_stress --output ../Paper_Figures",
     })
