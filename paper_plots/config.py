@@ -52,13 +52,16 @@ FIGURES = {
         # bootstrap intervals (needs fpd_full for every arm: prepare/fetch_ttbar_caches.sh + prepare/compute_fpd.py)
         "fpd": "full",
         "fpd_full": "data/ttbar/ablation/fpd-full-validation.csv",   # or fpd-full-bootstrap.csv from prepare/compute_fpd.py
-        # arms evaluated after the method comparison, each in its own folder (same pidm0 reference)
+        # arms evaluated after the method comparison, each with its matched epoch-115 reference
         "extra_arms": {
+            "scratch": {"folder": "data/ttbar/ablation/scratch-epoch271", "epoch": 271,
+                        "baseline": "dgpo0", "reference_arm": "dgpo0", "column": "scratch"},
             "velocity60": {"folder": "data/ttbar/ablation/classifier-pidm-step60", "policy_step": 60,
                            "baseline": "pidm0", "reference_arm": "velocity"},
         },
         # row order; arm id in methods-comparison.csv -> method key in styles/style.py
         "rows": [
+            ("scratch", "diffusion_scratch"),
             ("nominal", "dgpo_hybrid"),
             ("truth", "dgpo_truth"),
             ("classifier", "dgpo_classifier"),
@@ -70,7 +73,7 @@ FIGURES = {
         "distribution_metric": "w1",
         "unfold_observables": ["pt_t1", "pt_t2", "pt_tt", "y_tt", "dphi_ll"],
         "color_cap": {"distribution": 100.0, "unfolding": 6.0},   # |value| that saturates the color
-        "width_mm": 180, "height_mm": 72,
+        "width_mm": 180, "height_mm": 83,
     },
     # Reward-only ablation: the three DGPO preferences, same scorecard layout without the PIDM rows.
     "ttbar_reward_ablation": {

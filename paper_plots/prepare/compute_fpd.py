@@ -77,6 +77,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--bundle", type=Path, required=True)
     p.add_argument("--download", type=Path, default=None)
+    p.add_argument("--scratch", type=Path, help="Optional epoch-271 scratch validation cache")
     p.add_argument("--bootstrap", type=int, default=2000)
     p.add_argument("--floor-splits", type=int, default=50)
     p.add_argument("--seed", type=int, default=20261125)
@@ -107,6 +108,16 @@ def main():
             v = read_validation(d)
             assert np.array_equal(v["ids"], ids) and np.array_equal(v["truth"], mc_native), f"{arm}: events differ"
             preds[arm] = v["candidates"][:, 0]
+    arms = dict(ARMS)
+    if args.scratch:
+        scratch = read_validation(args.scratch)
+        np.testing.assert_array_equal(scratch["ids"], ids)
+        np.testing.assert_array_equal(scratch["truth"], mc_native)
+        preds["scratch"] = scratch["candidates"][:, 0]
+        meta = json.loads((ABL / "scratch-epoch271/provenance.json").read_text())
+        assert hashlib.sha256(preds["scratch"].tobytes()).hexdigest() == meta["candidates_sha256"]["scratch"]
+        arms["scratch"] = ("dgpo0", None)
+        saved.loc["scratch"] = pd.read_csv(ABL / "scratch-epoch271/metrics.csv").set_index("metric").loc["fpd_full", "scratch"]
     for arm, pred in preds.items():
         if f"native/{arm}" in prov:
             sha = hashlib.sha256(np.ascontiguousarray(pred).tobytes()).hexdigest()
@@ -121,8 +132,8 @@ def main():
     boots = {a: np.array([fpd(mc, x, i) for i in boot_idx]) for a, x in X.items()}
 
     rows = []
-    for a in [a for a in ARMS if a in X]:
-        base, step = ARMS[a]
+    for a in [a for a in arms if a in X]:
+        base, step = arms[a]
         if a in saved.index:
             assert abs(full[a] - saved[a]) < 1e-12, f"{a}: {full[a]} != saved fd_full {saved[a]}"
         r = dict(arm=a, baseline=base, policy_step=step, events=n, fpd=full[a],
