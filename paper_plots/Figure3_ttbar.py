@@ -1,4 +1,4 @@
-"""Compose the ttbar measurements from the native evaluation files and Table V."""
+"""Show DGPO selection trajectories and locked ttbar evaluation measurements."""
 import argparse
 from pathlib import Path
 from shutil import copyfile
@@ -42,6 +42,8 @@ def letter(frame, code):
     frame.annotate(f"({code})", (0, 1), xycoords="axes fraction", xytext=(1.5, -2.7),
                    textcoords="offset points", ha="left", va="top", weight="bold",
                    fontsize=LAYOUT["letter_pt"])
+    frame.annotate(LAYOUT["subsets"][code], (0, 1), xycoords="axes fraction", xytext=(20, -3.3),
+                   textcoords="offset points", ha="left", va="top", fontsize=LAYOUT["heatmap"]["label_pt"])
 
 
 def trajectory(frame, points):
@@ -60,13 +62,15 @@ def trajectory(frame, points):
     assert points[col].between(*X_METRIC["limits"], inclusive="neither").all()
     assert points.median_reduction_pct.between(*LAYOUT["trajectory_ylim"], inclusive="neither").all()
     for model, group in points.groupby("model", sort=False):
-        p = group.sort_values("step")
+        p = group[group.displayed].sort_values("step")
         color = STYLE["colors"][model]
         marker, size = STYLE["markers"][model]
         x, y = p[col].to_numpy(), p.median_reduction_pct.to_numpy()
-        intermediate = np.flatnonzero((p.step > 0) & ~p.reported)
-        ax.plot(x, y, color=color, ls="-", lw=0.95, marker="o", ms=2.75, mfc="white", mew=0.8,
-                markevery=intermediate)
+        pick = np.flatnonzero(p.reported).item()
+        for portion, alpha in [(slice(pick, None), LAYOUT["after_selection_alpha"]),
+                               (slice(0, pick+1), 1)]:
+            ax.plot(x[portion], y[portion], color=color, ls="-", lw=0.9, marker="o",
+                    ms=2.6, mfc="white", mew=0.75, markevery=slice(1, None), alpha=alpha)
         # Place an arrow on the first measured segment in log-space display coordinates.
         frac = np.array([0.38, 0.62])
         xx, yy = x[0]*(x[1]/x[0])**frac, y[0]+(y[1]-y[0])*frac
@@ -226,13 +230,19 @@ def render(out, table, points, bins):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=repo_path("output/figure3"))
-    parser.add_argument("--manuscript", type=Path, help="Validate the archived Table V against main.tex")
+    parser.add_argument("--manuscript", type=Path, help="Compare the manuscript table with the evaluation results")
     args = parser.parse_args()
     out = args.output
     out.mkdir(exist_ok=True, parents=True)
     table, points, bins, checks = load(args.manuscript)
     points.to_csv(out / "trajectories.csv", index=False)
     bins.to_csv(out / "leading-top-bins.csv", index=False)
+    if args.manuscript:
+        changed = checks.manuscript_pct.notna() & checks.manuscript_pct.ne(checks.display_pct)
+        print(f"{changed.sum()} of {checks.manuscript_pct.count()} manuscript entries differ from the evaluation.")
+        checks.loc[checks.manuscript_pct.notna()].assign(changed=changed).to_csv(
+            out / "manuscript-comparison.csv", index=False)
+        checks = checks.drop(columns="manuscript_pct")
     checks.to_csv(out / "validation.csv", index=False)
     table.to_csv(out / "heatmap.csv", float_format="%.1f")
     for source in repo_path("manuscript/figure3").glob("*.tex"):

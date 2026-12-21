@@ -4,38 +4,39 @@ from figure2_config import FIGURE2, PRINT
 
 HISTORY = FIGURES["ttbar_reward_history"]
 FPD_HISTORY = FIGURES["ttbar_fpd_history"]
-ABLATION = FIGURES["ttbar_ablation"]
+SPLIT = FIGURES["ttbar_method_split"]
 BINS = FIGURES["ttbar_unfolding_bins"]
-TABLE = "data/ttbar/figure3/table-v.csv"
 DIST = HISTORY["dist_observables"]
-UNFOLD = ABLATION["unfold_observables"]
+UNFOLD = HISTORY["unfold_observables"]
 METRICS = ["fpd", *DIST, *UNFOLD]
 TRAINING = ("DGPO", "PIDM")
 SCRATCH = {"arm": "scratch", "label": "Scratch", "guidance": "—"}
-# Manuscript information source, Figure 2 model key, native DGPO and PIDM runs.
+# Manuscript information source, color key, DGPO arm and PIDM arm. Read steps from the locks.
 RUNS = {
-    "Population": ("Classifier", "classifier", ("classifier", 3000), ("velocity60", 60)),
-    "Oracle": ("p4 (MC truth)", "truth", ("truth", 3750), ("b1", 3182)),
-    "Hybrid": ("Classifier + p4", "hybrid", ("nominal", 7300), ("c2", 60)),
+    "Population": ("Classifier", "classifier", "classifier", "velocity"),
+    "Oracle": ("p4 (MC truth)", "truth", "truth", "b1"),
+    "Hybrid": ("Classifier + p4", "hybrid", "nominal", "c2"),
 }
 STEP_MODELS = ["pretrained", *(v[1] for v in RUNS.values())]
 STYLE = {**FIGURE2, "labels": {**FIGURE2["labels"], "pretrained": "EveNet f.t."}}
 OBS = "pt_t1"
 X_METRIC = {
     "metric": "fpd", "column": "fpd_ratio", "label": "Relative FPD",
-    "limits": FPD_HISTORY["ylim"], "ticks": FPD_HISTORY["yticks"],
+    "limits": (0.2, 11), "ticks": [0.2, 0.5, 1, 2, 5, 10],
 }
 LAYOUT = {
-    "width_mm": PRINT["text_mm"], "row_mm": (7, 77.5, 61.5),
+    "width_mm": PRINT["text_mm"], "row_mm": (7, 80, 61.5),
     "top_widths": (40, 60), "top_gap": 0.065,
     "letter_pt": PRINT["letter_pt"], "key_pt": PRINT["legend_pt"],
     # Left, bottom, right and top margins inside each export.
-    "plot_margin_pt": {"a": (32, 47, 5, 9), "b": (34, 47, 6, 9), "c": (91, 30, 6, 32)},
-    "trajectory_ylim": (-0.68, 6.9),
+    "plot_margin_pt": {"a": (32, 47, 5, 16), "b": (34, 47, 6, 16), "c": (91, 30, 6, 32)},
+    "subsets": {"a": "Selection (30%)", "b": "Evaluation (70%)", "c": "Evaluation (70%)"},
+    "after_selection_alpha": 0.48,
+    "trajectory_ylim": (-1.5, 6.9), "display_stride": 500,
     "guide": {"color": "0.73", "lw": 0.55, "zorder": 0},
     "steps": {
         "heights": (1.64, 1), "angle": 52, "label_pt": 7.0,
-        "ratio_ylim": (1.29, 2.36), "gain_ylim": (-1.5, 9),
+        "ratio_ylim": (1.32, 2.36), "gain_ylim": (-1.1, 7),
         "ratio_tick": 0.2, "gain_tick": 2,
         "linewidth": PRINT["line_lw"], "label_offset_pt": 25.5,
     },
