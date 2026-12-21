@@ -140,6 +140,12 @@ FIGURES = {
         "log_y": False,
         "width_mm": 180, "height_mm": 100,
     },
+    "tau_final": {
+        "out": "Ztautau/Spin_Correlation/final_improvement",
+        "data": "data/ztautau/final_improvement",
+        "lock": "data/ztautau/selection/locked-selection.json",
+        "width_mm": 180, "height_mm": 80,
+    },
     "tau_history": {
         "out": "Ztautau/Spin_Correlation/training_history_every500",
         "data": "data/ztautau/history/training-history-all.csv",

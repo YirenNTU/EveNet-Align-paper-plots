@@ -51,6 +51,7 @@ the caption still says it.
 | `ttbar_group_size` | `ttbar/Unfolded_Uncertainty/group_size_k3_vs_k6` | K3 and K6 training histories on 30% and a paired event bootstrap at 6,000 |
 | `ttbar_fpd_history` | `ttbar/fpd_history` | FPD on 30% before TT2L cuts, marking the three selected DGPO checkpoints |
 | `tau_offsets` | `Ztautau/distribution/angular_offsets_pretrained_vs_dgpo` | Δθ, Δφ offsets for both τ, pretrained vs DGPO step 17000 vs MC, with ratio panels |
+| `tau_final` | `Ztautau/Spin_Correlation/final_improvement` | [Epoch 287 vs selected step 7,500](data/ztautau/final_improvement/README.md) on 625,055 held-out events. Cij, polarization and legacy concurrence diagnostics. |
 | `tau_history` | `Ztautau/Spin_Correlation/training_history_every500` | uncertainty reduction of B (6), C_ij (9) and legacy concurrence every 500 steps to 17000; grids + one PNG per coefficient in `single/` |
 | `toy_normalized_conditional` | `toy/normalized_conditional` | **paper Fig. `fig:toy_conditional`**: toy v9, generated solutions around both solutions on one axis (solutions at ±4 w), target vs pretrained vs distribution-level / event-level / combined preference, policy step 15,000 |
 | `toy_conditional_width` | `toy/conditional_width` | same toy v9 histograms as two panels (less / more probable solution), offset from the nearest solution in units of the peak width w |

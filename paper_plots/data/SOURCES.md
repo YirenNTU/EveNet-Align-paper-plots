@@ -3,6 +3,13 @@
 | file | sha256 (first 16) | source |
 |---|---|---|
 | `data/ztautau/history/training-history-all.csv` | `31f4df7332cc9ef3` | Preferenced Optimization for Underconstrained Physics/Paper/Unfolding training history/ztautau-full-validation-history-through-step17000-run-01/training-history-all.csv — 595,012-event full-validation forward fits, 35 steps 0–17000 |
+| `data/ztautau/selection/selection.csv` | `8dee6e9981e492b9` | Four-dimensional angular FPD and median Cij uncertainty reduction, 34 positive validation checkpoints. [Selection protocol](ztautau/selection/README.md) |
+| `data/ztautau/selection/locked-selection.json` | `67f0bec94eaa3a2c` | Minimum rank sum selects step 7,500 relative to pretrained epoch 287. [Selection protocol](ztautau/selection/README.md) |
+| `data/ztautau/selection/moments.jsonl` | `621bd66206715154` | Matched validation moments and 15 marginal fit errors at 35 steps, including epoch 287. [Selection protocol](ztautau/selection/README.md) |
+| `data/ztautau/final_improvement/endpoints.csv` | `2835a9873a630436` | Matched epoch 287 and step 7,500 on 625,055 held-out events. [Final evaluation](ztautau/final_improvement/README.md) |
+| `data/ztautau/final_improvement/fit-details.csv` | `8cd196b600412dfc` | Thirty successful marginal Asimov fits. [Final evaluation](ztautau/final_improvement/README.md) |
+| `data/ztautau/final_improvement/source-table.csv` | `699d3322f60ec35c` | Relative reductions and legacy sensitivity gain. [Final evaluation](ztautau/final_improvement/README.md) |
+| `data/ztautau/final_improvement/provenance.json` | `eec3c63f9204c2c0` | Holdout checks, fit settings and file digests. [Final evaluation](ztautau/final_improvement/README.md) |
 | `data/ztautau/offsets/histograms.npz` | `93c5caef40b29876` | EveNet-Align/Paper_Figures/Ztautau/distribution/angular_offsets/histograms.npz — epoch287 vs step17000 vs MC, 80 bins ±0.2 rad |
 | `data/ztautau/offsets/source-table.csv` | `5666bbf9436614b2` | same folder, source-table.csv (unbinned W1) |
 | `data/ztautau/offsets/w1-metrics.json` | `4295166627232120` | same folder, w1-metrics.json |
