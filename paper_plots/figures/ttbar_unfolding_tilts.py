@@ -139,55 +139,19 @@ def make(cfg, style, out_root, formats):
     chg = sb.abs_bias_change_over_pretrained_sigma
     unstressed = med[med.scenario == "none"].set_index("observable").median_reduction_pct
     shift = (st.median_reduction_pct - st.observable.map(unstressed)).abs().max()
-    sm = summ[summ.scenario.isin(stresses)]
-    pre, dg, mc = (sm[sm.branch == b] for b in ("pretrain", "step7300", "mc_nu"))
-    rep_red = (dg.set_index(["scenario", "observable"]).median_sigma_reduction_vs_pretrain_pct
-               - dg.set_index(["scenario", "observable"]).median_asimov_sigma_reduction_vs_pretrain_pct).abs().max()
-    cov = summ[summ.branch.isin(["pretrain", "step7300"])]
-    cov_s, cov_u = cov[cov.scenario != "none"].mean_coverage_1sigma, cov[cov.scenario == "none"].mean_coverage_1sigma
     caption = f"""
-# ttbar unfolded-uncertainty reduction under m_tt stresses
-
-Question: does DGPO's reduction of the unfolded uncertainty survive when the true m_tt spectrum differs from the
-response sample, and does it come with a larger unfolding bias?
-
-## Paper caption (stands alone; one takeaway)
-
-DGPO's reduction of the unfolded uncertainty survives distortions of the true $m_{{t\\bar t}}$ spectrum, without a
-larger unfolding bias. Each marker is the median over the 16 joint ($m_{{t\\bar t}}$, X) bins of the per-bin reduction
-$1-\\sigma_{{\\rm DGPO}}/\\sigma_{{\\rm pretrained}}$ for the observable X on the left, where $\\sigma$ is the statistical
-uncertainty of the unfolded counts. Pseudo-data are the validation events resampled with a weight on the true
-$m_{{t\\bar t}}$ (key, 250-1250 GeV: unstressed; linear tilts toward higher mass by 15% and 30% and toward lower mass by
-15%; an exponential softening; a quadratic tilt that raises both tails) and are unfolded with the unstressed
-response. The median reduction moves by at most {shift:.2f} percentage points from its unstressed value. In the same
-pseudo-data DGPO changes the absolute bias of any bin by at most {chg.abs().max():.2f} $\\sigma_{{\\rm pretrained}}$ (medians
-{signed(st.median_abs_bias_change.min(), 3)} to {signed(st.median_abs_bias_change.max(), 3)}). The bias itself is present for both models and, at a similar or larger size, for
-MC-truth neutrinos: {pre.median_abs_asimov_bias_over_sigma.min():.1f}-{pre.median_abs_asimov_bias_over_sigma.max():.1f} $\\sigma$ at the median and up to {sb.pretrained_rel_bias_pct.abs().max():.0f}% of the true count, mostly in the
-$m_{{t\\bar t}}>800$ GeV row. The response is held fixed and shares events with the pseudo-data, so this tests the
-bias toward the response spectrum, not independent-sample closure; the reductions carry no interval.
-
-## Details for the methods / appendix (not for the caption)
-
-- Sample: {prov['events']:,} selected MG5 ttbar validation events. DGPO = policy step 7,300; pretrained = matched
-  epoch-115 draw (raw K = 1, DDIM 20). X = leading/subleading top pT, ttbar pT, ttbar rapidity, |Delta phi_ll|/pi.
-- Unfolding: native nu2flow RooUnfoldSvd, original 4x4 (m_tt, X) bins, kreg = 7, Hunfold(2) covariance-propagated
-  statistical uncertainty of the measured counts; response-MC statistics not included.
-- Stress weights, u = clip((m_tt - 650 GeV)/350 GeV, -1, 1): {"; ".join(f"{cfg['key_labels'][k]}: {prov.get('scenario_definitions', {}).get(k, k)}" for k in stresses)}.
-- Plotted values use the expected (Asimov) stressed counts. {prov['replicas']:,} resampled replicas per stress (events
-  drawn with replacement, frequency proportional to the weight) give the same median reductions to within
-  {rep_red:.3f} percentage points; their median |bias| changes span {signed(dg.median_abs_bias_change_over_pretrain_sigma.min(), 3)} to {signed(dg.median_abs_bias_change_over_pretrain_sigma.max(), 3)} sigma_pretrained,
-  consistent with the expected-count values within replica noise.
-- Bias size: largest single bin {sb.pretrained_abs_bias_over_sigma.max():.1f} sigma_pretrained (pretrained). MC-truth-neutrino median |bias| is
-  {mc.median_abs_asimov_bias_over_sigma.min():.2f}-{mc.median_abs_asimov_bias_over_sigma.max():.2f} of its own sigma. kreg was not varied, so attributing the bias to regularization is
-  an inference, consistent with the SVD prior being the response truth.
-- Mean 1-sigma coverage of the replicas: {cov_u.min():.2f}-{cov_u.max():.2f} unstressed and {cov_s.min():.2f}-{cov_s.max():.2f} under stress, against 0.68;
-  pretrained and DGPO agree.
-- With the response fixed, sigma changes only through the stressed counts, so a stable sigma ratio is largely expected;
-  the bias comparison is the stronger part of this test.
+**Unfolded uncertainty under five mass-spectrum shifts.** The points show the median of
+100 [1 − σ(step {prov['best_step']:,})/σ(epoch 115)] over the 16 joint bins for each observable. Expected
+pseudo-data counts use the weight functions shown in the key. Relative to the unweighted
+case the median changes by at most {shift:.3f} percentage points. The largest per-bin
+change in absolute bias is {chg.abs().max():.3f} epoch-115 standard deviations.
+The 70% evaluation subset provides {prov['events']:,} events after cuts and shares events
+between the fixed response and pseudo-data. The saved checks use {prov['replicas']} replicas
+per scenario. RooUnfoldSvd uses kreg 7 and Hunfold(2), excluding response MC statistics.
 """
     write_outputs(out, tables={"source-table.csv": med, "per-bin.csv": per_bin}, caption=caption, provenance={
         "inputs": {cfg[k]: sha256(repo_path(cfg[k])) for k in ("per_bin", "summary", "provenance")},
-        "producer": "ml_pipeline/scripts/stress_ttbar_unfolding_bias.py",
+        "producer": "prepare/stress_split_ttbar.py",
         "producer_run": prov,
         "command": "python plot.py --only ttbar_unfolding_tilts --output ../Paper_Figures",
     })

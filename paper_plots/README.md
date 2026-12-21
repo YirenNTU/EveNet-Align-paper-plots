@@ -19,7 +19,7 @@ Requirements: `numpy pandas matplotlib` (see `requirements.txt`).
 |---|---|
 | a method's color, display name, line style | `styles/style.py` |
 | font sizes, line width, dpi | `BASE_STYLE` in `config.py` (`styles/theme.py` holds the class) |
-| figure size, steps shown, observables, arms, y limits, which C2 step | that figure's entry in `config.py` |
+| figure size, steps shown, observables, arms, y limits | that figure's entry in `config.py` |
 | drawing code | `figures/<figure>.py` |
 
 Every figure folder in `output/` also gets `source-table.csv` (the plotted numbers), `CAPTION.md` (question +
@@ -38,15 +38,20 @@ the caption still says it.
 
 | key | output folder | shows |
 |---|---|---|
-| `ttbar_history` | `ttbar/Unfolded_Uncertainty/training_history_every500` | median per-bin unfolded-uncertainty reduction vs policy step, DGPO 30/70 hybrid, every 500 steps + latest (8150); one PNG per observable |
-| `ttbar_distributions` | `ttbar/distribution/pretrained_vs_dgpo_step7300` | neutrino pT, η, φ and top mass, pretrained vs DGPO 30/70 hybrid step 7300, native nu2flow bins |
-| `ttbar_ablation` | `ttbar/Unfolded_Uncertainty/method_comparison_scorecard` | seven methods including supervised diffusion from scratch, with FPD, W1 and five unfolded uncertainties relative to each matched epoch-115 draw |
-| `ttbar_reward_history` | `ttbar/Unfolded_Uncertainty/reward_ablation_history` | DGPO hybrid vs classifier-only vs truth-only, every 500 policy updates to 3500: median unfolded-uncertainty reduction (top) and marginal W1 improvement to MC (bottom) |
-| `ttbar_group_size` | `ttbar/Unfolded_Uncertainty/group_size_k3_vs_k6` | median unfolded-uncertainty reduction vs policy updates, DGPO hybrid with group size K = 3 vs K = 6, every 500 updates to 6000, shared step-0 draw |
-| `ttbar_fpd_history` | `ttbar/fpd_history` | FPD / FPD(pretrained), log axis, every 500 updates for DGPO classifier only, 30/70 hybrid and truth only; reported checkpoints starred; data from `prepare/export_ttbar_fpd_history.py` |
-| `ttbar_unfolding_stress` | `ttbar/Unfolded_Uncertainty/mtt_stress_bias_step7300` | per-bin unfolding bias, DGPO step 7300 vs pretrained, and median uncertainty reduction, under unstressed and m_tt-stressed sampling pseudo-data |
-| `ttbar_unfolding_tilts` | `ttbar/Unfolded_Uncertainty/mtt_tilt_stress_step7300` | median unfolded-uncertainty reduction, DGPO step 7300 vs pretrained, for unstressed and five m_tt-tilted pseudo-data |
+| `ttbar_ablation` | `ttbar/Unfolded_Uncertainty/method_comparison_scorecard` | Seven selected methods evaluated on 70%, including scratch epoch 296 |
+| `ttbar_method_split` | `ttbar/Unfolded_Uncertainty/methods_split_30_70` | Same seven rows and PIDM selection curves under the split filenames |
+| `ttbar_reward_ablation` | `ttbar/Unfolded_Uncertainty/reward_ablation_split_30_70` | Three DGPO rewards on 70% and the corresponding selection curves on 30% |
+| `ttbar_reward_ablation_full` | `ttbar/Unfolded_Uncertainty/reward_ablation_scorecard` | Original filename for the same three-row 70% scorecard |
+| `ttbar_distributions` | `ttbar/distribution/pretrained_vs_dgpo_step4800` | Epoch 115 and hybrid step 4,800 on the evaluation subset with native TT2L bins |
+| `ttbar_unfolding_bins` | `ttbar/Unfolded_Uncertainty/unfolding_bins_step4800` | Hybrid step 4,800 on 70% with a published external reference |
+| `ttbar_unfolding_stress` | `ttbar/Unfolded_Uncertainty/mtt_stress_bias_step4800` | Hybrid step 4,800 on 70% with 1,000 replicas per mass-spectrum scenario |
+| `ttbar_unfolding_tilts` | `ttbar/Unfolded_Uncertainty/mtt_tilt_stress_step4800` | Hybrid step 4,800 on 70% with five shape shifts and 200 replicas each |
+| `ttbar_history` | `ttbar/Unfolded_Uncertainty/training_history_every100` | Hybrid unfolding on 30%, every 100 steps through 8,400. Stars mark 4,800 |
+| `ttbar_reward_history` | `ttbar/Unfolded_Uncertainty/reward_ablation_history` | Selection-set W₁ and unfolded uncertainties for each DGPO reward |
+| `ttbar_group_size` | `ttbar/Unfolded_Uncertainty/group_size_k3_vs_k6` | K3 and K6 training histories on 30% and a paired event bootstrap at 6,000 |
+| `ttbar_fpd_history` | `ttbar/fpd_history` | FPD on 30% before TT2L cuts, marking the three selected DGPO checkpoints |
 | `tau_offsets` | `Ztautau/distribution/angular_offsets_pretrained_vs_dgpo` | Δθ, Δφ offsets for both τ, pretrained vs DGPO step 17000 vs MC, with ratio panels |
+| `tau_final` | `Ztautau/Spin_Correlation/final_improvement` | [Epoch 287 vs selected step 7,500](data/ztautau/final_improvement/README.md) on 625,055 held-out events. Cij, polarization and legacy concurrence diagnostics. |
 | `tau_history` | `Ztautau/Spin_Correlation/training_history_every500` | uncertainty reduction of B (6), C_ij (9) and legacy concurrence every 500 steps to 17000; grids + one PNG per coefficient in `single/` |
 | `toy_normalized_conditional` | `toy/normalized_conditional` | **paper Fig. `fig:toy_conditional`**: toy v9, generated solutions around both solutions on one axis (solutions at ±4 w), target vs pretrained vs distribution-level / event-level / combined preference, policy step 15,000 |
 | `toy_preferences` | `toy/preferences` | [Proposed Figure 2](manuscript/toy/preferences/toy-preferences.pdf) with conditional shapes, expected and empirical precision, bias, pull and coverage |
@@ -113,58 +118,141 @@ pseudo-experiment samples and do not measure variation across training runs.
 `data/SOURCES.md` lists where every file came from and its sha256. To add results (a later checkpoint, a new arm),
 copy the new table into `data/`, update `SOURCES.md`, rerun `plot.py`.
 
-### TTbar diffusion from scratch
+## TTbar DGPO checkpoint selection on 30% of validation
 
-Run `python plot.py --only ttbar_ablation --formats png pdf` to redraw the seven-row comparison.
-The scratch row uses the checkpoint with minimum validation loss (epoch 271) and the epoch-115
-DGPO reference with the same 4,096-event chunks. The same MG5 validation sample was used to select
-the checkpoint and evaluate it. The three-row reward comparison remains separate.
+Run `python plot.py --only ttbar_reward_ablation --formats png pdf` for the retrospective split.
+The selection curves and evaluation scorecard share one locked list of checkpoints.
+The default and original scorecard filenames use the same locked results. The supervised epoch-115
+reference was selected by diffusion loss on the full validation sample. Histories show the 30%
+selection subset. Only the selected policies enter the evaluation tables and stress figures.
 
-The frozen tables in `data/ttbar/ablation/scratch-epoch271/` include the 80 joint-bin uncertainties,
-full-sample and JetNet FPD, W1, optional MAE and checkpoint provenance. To rebuild these tables on
-the analysis workstation with the original JetNet 0.2.5 wheel and the downloaded validation cache, run
+All 11,236 events from the classifier early-stopping partition enter selection. Sorting the other event IDs
+by SHA256 of `ttbar-holdout-v1:42:<id>` fills the selection set to 16,903 events. This leaves 39,440
+for evaluation. TT2L cuts retain 11,596 and 26,789, respectively. This split is retrospective because
+earlier analyses used the full validation sample.
+
+For each DGPO and PIDM run, rank positive checkpoints separately on two criteria.
+Lower empirical FPD ranks first on the 16,903 selection events. Higher uncertainty reduction
+ranks first on the 11,596 events after cuts. We average the two ranks with equal weight and
+choose the lowest mean rank. Equal component values receive their average rank. The earliest
+checkpoint breaks a tie in the mean. Step zero serves as the matched reference.
+
+The uncertainty score averages the medians of the 16 per-bin reductions for leading-top pT,
+pair pT, pair rapidity and absolute dilepton Δφ/π. We report second-top pT and W₁ separately.
+In the selection tables, `score_pct` is this uncertainty score and `mean_rank` determines the choice.
+The method was developed retrospectively after examining earlier results. We evaluated the six
+locked choices on the remaining 70% without further selection.
+
+| DGPO method | Policy updates, stride 100 | Choice | 30% mean rank | 30% uncertainty reduction | 70% uncertainty reduction |
+| --- | --- | --- | ---: | ---: | ---: |
+| Hybrid | 100–8,400 | 4,800 | 8.0 | +2.428% | +2.660% |
+| Oracle only | 100–4,600 | 2,900 | 21.5 | +3.496% | +3.415% |
+| Classifier only | 100–3,800 | 1,300 | 5.5 | +0.363% | +0.641% |
+
+### Training endpoints and checkpoint selection
+
+During training, we monitored distribution fidelity and unfolded statistical uncertainties.
+We considered stopping a run when uncertainty reductions plateaued or distribution fidelity
+deteriorated persistently. These were qualitative judgments without a fixed policy patience
+for the joint metrics. The run-specific training limits and loss-based stopping settings
+are listed below.
+
+We applied the mean-rank rule retrospectively to the saved validation draws. The tables report
+the last eligible validations and selected checkpoints. The runs had different training budgets
+and different numbers of selection opportunities.
+
+* DGPO validation ran every 50 policy updates. The retrospective search used every second
+  validation. The hybrid run had a cap of 15,000 updates or 200 epochs, whichever came first.
+  Its last cached validation was at 8,400. The oracle-only and classifier-only policies had
+  open-ended schedules. Their last cached validations were at 4,600 and 3,800. The patience
+  of 25 validation checks controlled classifier fitting within a refit. It did not stop the policy.
+* The PIDM p4 configuration monitored `val/pidm_data_loss` on the original MG5 validation
+  sample every epoch, with patience 20, minimum improvement 0 and a 500-epoch cap.
+  It produced 37 completed validation draws. The earlier full-sample monitoring influenced
+  the candidate set available to the retrospective analysis.
+* The PIDM hybrid and classifier-only launch configurations disabled policy early stopping.
+  Their last completed validation draws were at 70 and 60 updates, respectively.
+  These counts describe available predictions. They do not establish convergence.
+
+To regenerate the frozen tables in a fresh directory with MyEve and validation cache shards for every listed step including zero,
+run `python prepare/export_ttbar_reward_split.py --output /tmp/ttbar-reward-split-reproduction`.
+The exporter verifies the prediction hashes against the FPD history and checks the original hybrid split hash.
+It writes the three choices before unfolding the evaluation set. The figure checks both ranks and reconstructs uncertainty scores from the 16-bin tables.
+
+### TTbar scratch selection using 30% validation loss
+
+The original supervised run used mg5_train for training and mg5_test for validation.
+Full-sample validation loss determined which checkpoints survived. The new selection
+uses only the same 16,903 MG5 event IDs as DGPO and PIDM, before TT2L cuts.
+It minimizes the native neutrino diffusion velocity loss for epochs 222, 247, 271, 286
+and 296, breaking ties at the earlier epoch. Each checkpoint sees the same source-row
+order, batches of 1,024 and random draws seeded by 42 plus the zero-based batch index.
+The final partial batch contributes in proportion to its event count.
+
+From EveNet-private inside Podman with one GPU, run
+`python scripts/select_ttbar_scratch_val30.py`. The five epochs run sequentially on the first
+visible GPU. The script locks the minimum before generating
+or reusing the selected DDIM20 cache. To prepare the tables locally with MyEve, use a
+fresh output directory and the existing matched epoch-115 reference.
 
 ```bash
-/opt/miniconda3/envs/MyEve/bin/python prepare/export_ttbar_scratch.py \
-    --cache ~/EveNet-private/artifacts/ttbar-scratch-validation-run-01 \
-    --jetnet-wheel /path/to/jetnet-0.2.5-py3-none-any.whl
+python prepare/fetch_ttbar_split.py --arms scratch_loss --dest ~/ttbar-caches/split-inputs
+python prepare/export_ttbar_scratch_loss.py --inputs ~/ttbar-caches/split-inputs --output output/ttbar/scratch-val30-reproduction-01
 ```
 
-The exporter uses the original `build_fpd.py` in `EveNet-Align/Paper_Figures/ttbar/Unfolded_Uncertainty/ttbar-jetnet-fpd-step7300`.
-It checks the validation IDs, targets, visible inputs, selection and all epoch-115 reference values before export.
+The frozen tables live in `data/ttbar/ablation/scratch-val30-loss`. The plot checks the minimum against the locked
+losses and records it under `selection_val_loss`. The 30% unfolding score is blank for scratch.
+Only the 39,440 evaluation events enter FPD and the 26,789 passing TT2L cuts enter W₁ and SVD.
 
-### ttbar scorecard: full-sample FPD with intervals
+For PIDM, pass `--arms b1 velocity c2` to both `prepare/fetch_ttbar_split.py` and
+`prepare/export_ttbar_method_split.py` using the same input directory.
+The standalone `render_ttbar_method_split.py` renders the same seven locked rows.
 
-The FPD column uses the full-sample FPD in `data/ttbar/ablation/fpd-full-validation.csv` (`"fpd": "full"`);
-`"fpd": "jetnet"` switches to the JetNet-extrapolated values. To add 95% paired event-bootstrap intervals and the
-MC half-split floor, download the arm caches once and run:
+### Frozen TTbar comparison on the 70% subset
 
+Run `python plot.py --only ttbar_method_split --formats png pdf` from this directory.
+The plot includes scratch, three DGPO methods and three PIDM methods. The previous full-validation
+scorecard remains separate. Scratch selected epoch 296 with a 30% loss of 0.63752371, narrowly
+below 0.63754931 at epoch 286. The 70% evaluation score was −11.658%, which indicates higher
+unfolded uncertainty than the matched epoch-115 prediction. The scratch decision used only the loss.
+
+| PIDM method | Selection grid | Choice | 30% mean rank | 30% uncertainty reduction | 70% uncertainty reduction |
+| --- | --- | --- | ---: | ---: | ---: |
+| p4 | Epochs 1–37 | Epoch 21 (1,806 updates) | 8.0 | +0.072% | −0.062% |
+| Classifier | Steps 10–60 every 10 | Step 50 | 1.5 | −0.312% | −0.596% |
+| Hybrid | Steps 10–70 every 10 | Step 20 | 2.5 | −0.345% | −0.978% |
+
+The available PIDM draws use their original clocks. None falls on a positive multiple of 100 policy
+updates. Hybrid steps 20, 30, 60 and 70 tie for first place. The earliest is 20.
+Positive scores indicate lower unfolded uncertainty relative to the matched epoch-115 draw.
+The score uses the same four observables as DGPO. Observations on the full sample during prior
+development prevent a blind-test interpretation. The number of candidate checkpoints varies by method.
+
+For independent exports using one method per folder, run
+`python prepare/merge_ttbar_split.py b1-run-01 velocity-run-01 c2-run-01 --output pidm-split-30-70`
+in a fresh workspace with the path to the script adjusted as needed. The merger verifies the common
+reference, split and selection hashes and checks that the evaluation tables contain only the locked choices.
+
+### Reproducing the TTbar panels
+
+Run `python plot.py --only ttbar_ablation ttbar_reward_ablation --formats png pdf` for both
+scorecards. All plots use the frozen data in this repository. The published ν²-Flows curve
+is an external reference from a different evaluation sample.
+
+To regenerate the tables, use MyEve with ROOT, both analysis checkouts and the matched
+prediction caches. Supply the directory containing the PIDM manifests and scratch_loss.json.
+Choose a new output directory for each reproduction.
+
+```bash
+python prepare/export_ttbar_comparison.py --inputs ~/ttbar-caches/split-inputs --output output/rebuild/ablation
+python prepare/export_ttbar_panels.py --phase history --output output/rebuild
+python prepare/export_ttbar_panels.py --phase group --output output/rebuild
+python prepare/export_ttbar_panels.py --phase evaluation --output output/rebuild
+python -m pytest -q prepare/test_ttbar_method_split.py prepare/test_ttbar_scratch_loss.py
 ```
-bash prepare/fetch_ttbar_caches.sh ~/ttbar-caches
-python prepare/compute_fpd.py --bundle /Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz \
-    --scratch ~/EveNet-private/artifacts/ttbar-scratch-validation-run-01 \
-    --download ~/ttbar-caches          # NumPy + SciPy only; writes data/ttbar/ablation/fpd-full-bootstrap.csv
-```
 
-then point `fpd_full` in `config.py` to `data/ttbar/ablation/fpd-full-bootstrap.csv`. The script checks every arm against the recorded prediction hashes and
-that each full-sample value reproduces the saved one.
-
-### ttbar scorecard: optional MAE columns
-
-The paper scorecard uses unbinned W1 (`distribution_metric: "w1"`), which compares marginal shapes to MC.
-Event-wise MAE is kept as an option: it measures per-event accuracy and has an irreducible floor from the
-underconstrained neutrinos. To compute it, download the other arms' caches once (≈20 MB each, read-only):
-
-```
-bash prepare/fetch_ttbar_caches.sh ~/ttbar-mae-caches
-/opt/miniconda3/envs/MyEve/bin/python prepare/export_ttbar_mae.py \
-    --ml-pipeline /Users/yirenwu/Ztautau/ml_pipeline --evenet /Users/yirenwu/EveNet-private \
-    --download ~/ttbar-mae-caches
-python plot.py --only ttbar_ablation
-```
-
-Then set `distribution_metric: "mae"` (and a smaller `color_cap`, about 15). The export checks every arm's
-predictions against the `candidates_sha256` recorded in the method comparison.
-
-`prepare/export_ttbar_distributions.py` is the one-time export that produced
-`data/ttbar/distributions/ttbar-distribution-events.npz` from the K1/DDIM20 caches (needs torch/vector/awkward).
+The comparison exporter checks all nine draws against the frozen sources. In the original
+`fpd-full-validation.csv` filename, “full” denotes all 39,440 evaluation events before cuts.
+The two references are epoch 115 with 4,096-event chunks for DGPO and scratch, and 2,048
+for PIDM. W₁ and unfolding use 26,789 evaluation events. The group-size comparison uses
+the 11,596 selection events passing cuts, with 1,000 paired resamples at the common endpoint.

@@ -70,43 +70,24 @@ def make(cfg, style, out_root, formats):
         plt.close(fig)
 
     steps = sorted(med.step.unique())
-    last = med[med.step == steps[-1]].pivot(index="observable", columns="arm", values="median_reduction_pct")
-    gap = med.pivot_table(index="step", columns=["arm", "observable"], values="median_reduction_pct")
-    gap = gap["k3"] - gap["k6"]
-    lead = [s for s in steps if s > 0 and (gap.loc[s:] > 0).all().all()][0]
-    peak = gap.loc[steps[1]:steps[-2]].max().max()
-    sec = prov["policy_update_seconds"]
-    # paired event-bootstrap intervals for K3 vs K6 at the last step (per-bin 100 [1 - sigma_K3/sigma_K6], median)
     boot = pd.read_csv(repo_path(cfg["data"]) / cfg["bootstrap"]).set_index("observable")
     pb = pd.read_csv(repo_path(cfg["data"]) / "per-bin.csv")
     s_last = pb[pb.step == steps[-1]].pivot_table(index=["observable", "bin"], columns="arm", values="sigma")
     paired = (100 * (1 - s_last.k3 / s_last.k6)).groupby("observable").median()
     np.testing.assert_allclose(paired.loc[boot.index], boot.median_gain_pct, atol=1e-9)
-    excl = [o for o in obs if boot.loc[o, "paired_percentile_lo"] > 0]
-    within = [o for o in obs if o not in excl]
-    late = med[med.step >= lead].sort_values(["arm", "observable", "step"])
-    wobble = late.groupby(["arm", "observable"]).median_reduction_pct.diff().abs().dropna()
-    name = lambda o: TTBAR_UNFOLD_LABELS[o].replace("Leading", "leading").replace("Subleading", "subleading")
     caption = f"""
-**Question.** Does halving the DGPO group size cost unfolded precision?
+**Group size on the 30% selection set.** Matched K = 3 and K = 6 hybrid training runs use the same
+epoch-115 starting point and 2,048 events per update. The curves show the median percentage reduction
+in unfolded uncertainty over 16 joint bins, relative to their common step-zero prediction.
+Each step uses 11,596 events after TT2L cuts, K1/DDIM20, and RooUnfoldSvd with kreg 7 and Hunfold(2).
 
-**Caption.** Halving the group size from K = 6 to K = 3 costs no unfolded precision in this single-run comparison.
-The K = 3 median reduction lies above K = 6 on all five observables at every evaluated step from {lead:,} updates on,
-by up to {peak:.1f} points; at {steps[-1]:,} updates the gap is {gap.loc[steps[-1]].min():.1f}–{gap.loc[steps[-1]].max():.1f} points
-({'; '.join(f"{TTBAR_UNFOLD_LABELS[o]} {last.loc[o, 'k3']:.1f}% vs {last.loc[o, 'k6']:.1f}%" for o in obs)}).
-There, a paired event bootstrap (1,000 replicates) excludes zero only for {' and '.join(name(o) for o in excl)}; the
-{', '.join(name(o) for o in within)} gaps are within it. From {lead:,} updates on, each curve changes by a median
-{wobble.median():.2f} points between neighbouring evaluations (90% below {wobble.quantile(.9):.1f}).
-Median over the 16 joint ($m_{{t\\bar t}}$, X) bins of 100 [1 − σ(step)/σ(pretrained)], native nu2flow RooUnfoldSvd
-(kreg = 7, Hunfold(2), |Δφ_ℓℓ|/π). Both runs use the DGPO 30/70 hybrid reward, 2,048 events per update, a classifier
-refit every 500 updates, the same epoch-115 start and the same pretrained draw (dashed zero line). They differ in
-K, i.e. 6,144 vs 12,288 rollout candidates per update, and in an execution-layout detail that gives the same
-gradient (six vs three training timesteps per pass). One K = 3 update takes {sec['k3']:.1f} s vs {sec['k6']:.1f} s for K = 6
-on one A100 (mean over updates 5,900–5,999, excluding validation and classifier refits). Validation: one candidate
-per event (DDIM 20, seed 42), 38,385 selected events, one point every {cfg['step_stride']} updates; the response
-matrix is built from the same sample and its MC statistics are not included. No seed repeats.
+At the common endpoint of {steps[-1]:,} updates, a paired event bootstrap rebuilds the response
+and measured spectrum for each of 1,000 resamples. For K3 versus K6 the direct median gain is
+{paired['pt_t1']:.2f}% for leading-top pT, {paired['pt_t2']:.2f}% for subleading-top pT and
+{paired['pt_tt']:.2f}% for pair pT. The pointwise 95% intervals exclude zero only for the two
+single-top pT observables. The intervals condition on the fitted models and their cached predictions.
 """
-    write_outputs(out, tables={"source-table.csv": med}, caption=caption,
+    write_outputs(out, tables={"source-table.csv": med,"paired-bootstrap.csv":boot.reset_index()}, caption=caption,
                   provenance={"inputs": {p.name: sha256(p) for p in sorted(repo_path(cfg["data"]).iterdir())},
                               "steps": [int(s) for s in steps], "svd": prov["svd"]})
     return written

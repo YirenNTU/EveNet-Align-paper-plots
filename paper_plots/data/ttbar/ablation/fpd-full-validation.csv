@@ -1,12 +1,10 @@
-protocol,arm,method,policy_step,events,fpd_full,baseline_arm,baseline_fpd_full,reduction_pct,cache_path
-native,dgpo0,Epoch 115 (DGPO draw),0,56343,0.009606523237702823,dgpo0,0.009606523237702823,0.0,/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz
-native,pidm0,Epoch 115 (PIDM draw),0,56343,0.009816833771451062,pidm0,0.009816833771451062,0.0,/tmp/ttbar-arms-1122/ttbar-cartesian-c2-bce0p01-nu8-top-outer-refit1-run-01/step-000000
-native,nominal,Nominal DGPO,7300,56343,0.005216248568688537,dgpo0,0.009606523237702823,45.70097381104258,/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz
-native,classifier,Classifier-only DGPO,3050,56343,0.0014566649255869336,dgpo0,0.009606523237702823,84.83671053987622,/tmp/ttbar-late-3050.1xtcAo/paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01/step-003050
-native,truth,Truth-guided DGPO,3750,56343,0.06825701437357012,dgpo0,0.009606523237702823,-610.527759987933,/tmp/ttbar-late-3050.1xtcAo/paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02/step-003750
-native,b1,B1 p4 PIDM (0.01),3182,56343,0.0034036791681044147,pidm0,0.009816833771451062,65.32813687848251,/tmp/ttbar-phys.6xSz2Y/ttbar-cartesian-p4-b1-p4-0p01-single-gpu-run-01/epoch-037
-native,b2,B2 p4 PIDM (0.1),3182,56343,0.01573872631033551,pidm0,0.009816833771451062,-60.32385468424928,/tmp/ttbar-phys.6xSz2Y/ttbar-cartesian-p4-b2-p4-0p1-single-gpu-run-01/epoch-037
-native,velocity,Velocity + BCE,38,56343,0.0025935425874544504,pidm0,0.009816833771451062,73.58066105797889,/private/tmp/ttbar-method-scorecard.fLV9gz/inputs/velocity
-native,c2_common,Matched C2 p4 + BCE,38,56343,0.0016654329616601392,pidm0,0.009816833771451062,83.03492754961903,/private/tmp/ttbar-method-scorecard.fLV9gz/inputs/c2_common
-native,velocity60,Velocity + BCE,60,56343,0.0016272696793571105,pidm0,0.009816833771451062,83.42368102341233,/private/tmp/ttbar-classifier-pidm-step60.jTag9k/inputs/classifier-pidm
-native,c2,Matched C2 p4 + BCE,60,56343,0.001420097680233984,pidm0,0.009816833771451062,85.53405595637304,/tmp/ttbar-latest-c260/ttbar-cartesian-c2-bce0p01-nu8-top-outer-refit1-run-01/step-000060
+protocol,arm,baseline,policy_step,epoch,method,events,fpd_full,baseline_arm,baseline_fpd_full,reduction_pct
+native,dgpo0,dgpo0,0,,Epoch 115 (DGPO draw),39440,0.010679017149282247,dgpo0,0.010679017149282247,0.0
+native,pidm0,pidm0,0,,Epoch 115 (PIDM draw),39440,0.009732434522414287,pidm0,0.009732434522414287,0.0
+native,scratch,dgpo0,,296,Scratch,39440,0.01321829686666337,dgpo0,0.010679017149282247,-23.7782155593953
+native,nominal,dgpo0,4800,,DGPO hybrid,39440,0.006515670986957207,dgpo0,0.010679017149282247,38.98622976370878
+native,truth,dgpo0,2900,,DGPO oracle,39440,0.05494788504899209,dgpo0,0.010679017149282247,-414.5406574488479
+native,classifier,dgpo0,1300,,DGPO classifier,39440,0.0019604317112822877,dgpo0,0.010679017149282247,81.64220841789685
+native,b1,pidm0,,21,PIDM p4,39440,0.002255532352881357,pidm0,0.009732434522414287,76.82458230069
+native,velocity,pidm0,50,,PIDM classifier,39440,0.001752707958247333,pidm0,0.009732434522414287,81.9910634465533
+native,c2,pidm0,20,,PIDM hybrid,39440,0.001857365378644283,pidm0,0.009732434522414287,80.91571667534288

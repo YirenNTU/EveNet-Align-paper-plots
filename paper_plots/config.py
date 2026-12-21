@@ -4,19 +4,26 @@ Each entry is read by the matching module in figures/. Sizes are in mm at final 
 `out` is the folder (under --output) that receives the PNG, its source table and CAPTION.md;
 the folder layout mirrors EveNet-Align/Paper_Figures.
 """
+import json
+from pathlib import Path
+
 from styles.theme import PlotStyle
+
+_TTBAR_LOCK = Path(__file__).resolve().parent / "data/ttbar/ablation/reward-split-30-70/locked-selection.json"
+_TTBAR_HYBRID = json.loads(_TTBAR_LOCK.read_text())["winners"]["nominal"]
 
 BASE_STYLE = PlotStyle(base_font_size=7.5, line_width=1.2, dpi=600)
 
 FIGURES = {
     # ------------------------------------------------------------------ ttbar
     "ttbar_history": {
-        "out": "ttbar/Unfolded_Uncertainty/training_history_every500",
+        "out": "ttbar/Unfolded_Uncertainty/training_history_every100",
+        "dgpo_step": _TTBAR_HYBRID,
         "data": "data/ttbar/history/ttbar-per-bin-history.csv",
         "summary": "data/ttbar/history/ttbar-history.csv",     # used only to reconcile medians
         "observables": ["pt_t1", "pt_t2", "pt_tt", "y_tt", "dphi_ll"],
-        "step_stride": 500,          # plot every 500 policy steps ...
-        "include_last": True,        # ... plus the latest evaluated checkpoint (8150)
+        "step_stride": 100,
+        "include_last": True,
         "method": "dgpo_hybrid",
         "width_mm": 88, "height_mm": 58,
         "share_y": True,             # same y range for all observables
@@ -27,69 +34,30 @@ FIGURES = {
         "grid_width_mm": 180, "grid_row_height_mm": 45,
     },
     "ttbar_distributions": {
-        "out": "ttbar/distribution/pretrained_vs_dgpo_step7300",
+        "out": f"ttbar/distribution/pretrained_vs_dgpo_step{_TTBAR_HYBRID}",
         "data": "data/ttbar/distributions/ttbar-distribution-events.npz",
         "check_counts": "data/ttbar/ablation/distribution-histograms.csv",  # native-bin counts to reconcile
         "arms": ["pretrained", "dgpo"],                 # keys inside the npz
         "arm_method": {"pretrained": "pretrained", "dgpo": "dgpo_hybrid"},
-        "dgpo_step": 7300,
+        "dgpo_step": _TTBAR_HYBRID,
         # native nu2flow / tt2l_two_model_unfolding bins (plot_distributions defaults)
         "bins": {"nu_pt": (0.0, 150.0, 30), "nu_eta": (-4.0, 4.0, 20),
                  "nu_phi": (-3.141592653589793, 3.141592653589793, 16), "top_mass": (100.0, 240.0, 50)},
-        # drawn bins: finer than the native bins (pT 2.5 GeV, eta 0.2, phi pi/16, mass 1.4 GeV)
-        "plot_bins": {"nu_pt": (0.0, 150.0, 60), "nu_eta": (-4.0, 4.0, 40),
-                      "nu_phi": (-3.141592653589793, 3.141592653589793, 32), "top_mass": (100.0, 240.0, 100)},
         "title": "K=1, DDIM 20 | {events:,} events",
         "width_mm": 180, "height_mm": 120,
     },
-    "ttbar_ablation": {
-        "out": "ttbar/Unfolded_Uncertainty/method_comparison_scorecard",
-        "data": "data/ttbar/ablation/methods-comparison.csv",
-        "per_bin": "data/ttbar/ablation/unfolded-by-bin.csv",
-        "mae": "data/ttbar/ablation/event-mae.csv",    # written by prepare/export_ttbar_mae.py
-        "jetnet_fpd": "data/ttbar/ablation/jetnet-fpd.csv",
-        # "jetnet": JetNet 1/N -> 0 extrapolated FPD | "full": full-sample Gaussian Frechet distance with paired
-        # bootstrap intervals (needs fpd_full for every arm: prepare/fetch_ttbar_caches.sh + prepare/compute_fpd.py)
-        "fpd": "full",
-        "fpd_full": "data/ttbar/ablation/fpd-full-validation.csv",   # or fpd-full-bootstrap.csv from prepare/compute_fpd.py
-        # arms evaluated after the method comparison, each with its matched epoch-115 reference
-        "extra_arms": {
-            "scratch": {"folder": "data/ttbar/ablation/scratch-epoch271", "epoch": 271,
-                        "baseline": "dgpo0", "reference_arm": "dgpo0", "column": "scratch"},
-            "velocity60": {"folder": "data/ttbar/ablation/classifier-pidm-step60", "policy_step": 60,
-                           "baseline": "pidm0", "reference_arm": "velocity"},
-        },
-        # row order; arm id in methods-comparison.csv -> method key in styles/style.py
-        "rows": [
-            ("scratch", "diffusion_scratch"),
-            ("nominal", "dgpo_hybrid"),
-            ("truth", "dgpo_truth"),
-            ("classifier", "dgpo_classifier"),
-            ("b1", "pidm_p4"),
-            ("velocity60", "pidm_classifier"),   # step 60; "velocity" = step 38
-            ("c2", "pidm_hybrid"),               # step 60; "c2_common" = step 38
-        ],
-        # "w1" (paper choice: marginal shape vs MC) | "mae" (needs event-mae.csv) | "auto"
-        "distribution_metric": "w1",
-        "unfold_observables": ["pt_t1", "pt_t2", "pt_tt", "y_tt", "dphi_ll"],
-        "color_cap": {"distribution": 100.0, "unfolding": 6.0},   # |value| that saturates the color
-        "width_mm": 180, "height_mm": 83,
-    },
-    # Reward-only ablation: the three DGPO preferences, same scorecard layout without the PIDM rows.
     "ttbar_reward_ablation": {
-        "out": "ttbar/Unfolded_Uncertainty/reward_ablation_scorecard",
-        "stem": "ttbar-reward-ablation-scorecard",
-        "rows": [
-            ("nominal", "dgpo_hybrid"),
-            ("truth", "dgpo_truth"),
-            ("classifier", "dgpo_classifier"),
-        ],
-        "height_mm": 40,
+        "data": "data/ttbar/ablation/reward-split-30-70",
+        "out": "ttbar/Unfolded_Uncertainty/reward_ablation_split_30_70",
+        "stem": "ttbar-reward-ablation-70pct",
+        "rows": [("nominal", "Hybrid"), ("truth", "Oracle only"), ("classifier", "Classifier only")],
+        "width_mm": 180, "height_mm": 42,
+        "color_cap": {"distribution": 100.0, "unfolding": 6.0},
     },
     "ttbar_reward_history": {
         "out": "ttbar/Unfolded_Uncertainty/reward_ablation_history",
         "stem": "ttbar-reward-ablation-history",
-        "data": "data/ttbar/reward_history_every500",
+        "data": "data/ttbar/reward_history_every100",
         "arms": ["nominal", "classifier", "truth"],
         "arm_labels": {"nominal": "DGPO 30/70 hybrid", "classifier": "DGPO classifier only", "truth": "DGPO truth only"},
         "linestyles": {"nominal": "-", "classifier": ":", "truth": "-."},
@@ -113,12 +81,13 @@ FIGURES = {
         "width_mm": 180, "row_height_mm": 45,
     },
     "ttbar_unfolding_bins": {
-        "out": "ttbar/Unfolded_Uncertainty/unfolding_bins_step7300",
+        "dgpo_step": _TTBAR_HYBRID,
+        "out": f"ttbar/Unfolded_Uncertainty/unfolding_bins_step{_TTBAR_HYBRID}",
         "stem": "ttbar-unfolded-uncertainty-per-bin",
         "data": "data/ttbar/unfolding_bins/source-table.csv",
-        "evenet_renderer": str(__import__("pathlib").Path(__file__).resolve().parents[2] / "EveNet-private/downstreams/plotting/unfolding.py") if (__import__("pathlib").Path(__file__).resolve().parents[2] / "EveNet-private").exists() else "/Users/yirenwu/EveNet-private/downstreams/plotting/unfolding.py",
+        "evenet_renderer": "styles/unfolding.py",
         "dgpo_label": "DGPO 30/70 hybrid",
-        # published nu2-Flows reference (same simulated sample; user 2026-12-18)
+        # published nu2-Flows reference (external full-sample reference)
         "nu2flows": {"data": "data/ttbar/nu2flows_published/table-v-relative-uncertainty.csv", "method": "nu2-flows",
                      "label": r"$\nu^2$-Flows (published)"},
         "observables": ["pt_t1", "pt_tt", "y_tt", "dphi_ll"],
@@ -130,23 +99,23 @@ FIGURES = {
         "width_mm": 180, "height_mm": 84,
     },
     "ttbar_unfolding_stress": {
-        "out": "ttbar/Unfolded_Uncertainty/mtt_stress_bias_step7300",
+        "out": f"ttbar/Unfolded_Uncertainty/mtt_stress_bias_step{_TTBAR_HYBRID}",
         "stem": "ttbar-unfolding-bias-mtt-stress",
         "per_bin": "data/ttbar/unfolding_stress/per-bin.csv",
         "summary": "data/ttbar/unfolding_stress/summary.csv",
         "provenance": "data/ttbar/unfolding_stress/provenance.json",
-        "baseline_branch": "pretrain", "model_branch": "step7300",
+        "baseline_branch": "pretrain", "model_branch": f"step{_TTBAR_HYBRID}",
         "scenarios": ["none", "m_tt_linear", "m_tt_bump"],
         "observables": ["pt_t1", "pt_t2", "pt_tt", "y_tt", "dphi_ll"],
         "width_mm": 180, "height_mm": 80,
     },
     "ttbar_unfolding_tilts": {
-        "out": "ttbar/Unfolded_Uncertainty/mtt_tilt_stress_step7300",
+        "out": f"ttbar/Unfolded_Uncertainty/mtt_tilt_stress_step{_TTBAR_HYBRID}",
         "stem": "ttbar-unfolded-uncertainty-mtt-tilts",
-        "per_bin": "data/ttbar/unfolding_tilts/per-bin.csv",       # copy of step7300-unfolding-mtt-tilt-stress-run-02
+        "per_bin": "data/ttbar/unfolding_tilts/per-bin.csv",
         "summary": "data/ttbar/unfolding_tilts/summary.csv",
         "provenance": "data/ttbar/unfolding_tilts/provenance.json",
-        "baseline_branch": "pretrain", "model_branch": "step7300",
+        "baseline_branch": "pretrain", "model_branch": f"step{_TTBAR_HYBRID}",
         "stresses": ["m_tt_tilt_up15", "m_tt_tilt_down15", "m_tt_tilt_up30", "m_tt_exp_soft", "m_tt_quadratic"],
         "stress_labels": {"m_tt_tilt_up15": "Harder, linear 15%", "m_tt_tilt_down15": "Softer, linear 15%",
                           "m_tt_tilt_up30": "Harder, linear 30%", "m_tt_exp_soft": "Softer, exponential",
@@ -171,6 +140,12 @@ FIGURES = {
         "log_y": False,
         "width_mm": 180, "height_mm": 100,
     },
+    "tau_final": {
+        "out": "Ztautau/Spin_Correlation/final_improvement",
+        "data": "data/ztautau/final_improvement",
+        "lock": "data/ztautau/selection/locked-selection.json",
+        "width_mm": 180, "height_mm": 80,
+    },
     "tau_history": {
         "out": "Ztautau/Spin_Correlation/training_history_every500",
         "data": "data/ztautau/history/training-history-all.csv",
@@ -185,10 +160,6 @@ FIGURES = {
         "single_width_mm": 88, "single_height_mm": 58,
     },
 }
-
-# The reward-only scorecard inherits every other setting from the full method comparison.
-FIGURES["ttbar_reward_ablation"] = {**FIGURES["ttbar_ablation"], **FIGURES["ttbar_reward_ablation"]}
-FIGURES["ttbar_reward_ablation"].pop("extra_arms", None)
 
 # ------------------------------------------------------------------ synthetic toy (toy v9, 2026-12-10)
 # Overlaid lines; Okabe-Ito colors (see "colors" below); axes in the
@@ -244,15 +215,14 @@ FIGURES["toy_unfolded_per_bin"] = {
     "edges": [-1.0, -0.5, 0.0, 0.5, 1.0],
     "fig_in": (7.5, 7.4),      # printed at 88 mm (about 0.46x)
 }
-# ttbar FPD of the three DGPO preferences every 500 updates (user 2026-12-18); same FPD as the paper table.
+# ttbar FPD of the three DGPO preferences every 100 updates on the selection subset.
 FIGURES["ttbar_fpd_history"] = {
     "out": "ttbar/fpd_history",
     "stem": "ttbar-fpd-history",
     "data": "data/ttbar/fpd_history",
-    "stride": 500,
+    "stride": 100,
     "arms": ["classifier", "hybrid", "truth"],
     "method_key": {"hybrid": "dgpo_hybrid", "classifier": "dgpo_classifier", "truth": "dgpo_truth"},
-    "late_from": 6000,         # the range the paper uses to choose the hybrid checkpoint
     "ylim": (0.1, 10.0),
     "yticks": [0.1, 0.2, 0.5, 1, 2, 5, 10],
     "fig_in": (9.0, 6.4),      # printed at 88 mm
@@ -379,3 +349,20 @@ FIGURES["ztautau_polarization_shapes"] = {
     "fig_in": (18.0, 8.8),
 }
 
+
+# Retrospective split with shared IDs. Scratch minimizes diffusion loss.
+FIGURES["ttbar_method_split"] = {
+    "reward": "data/ttbar/ablation/reward-split-30-70",
+    "pidm": "data/ttbar/ablation/pidm-split-30-70",
+    "scratch": "data/ttbar/ablation/scratch-val30-loss",
+    "out": "ttbar/Unfolded_Uncertainty/methods_split_30_70",
+    "stem": "ttbar-methods-70pct",
+    "width_mm": 190, "height_mm": 86,
+    "color_cap": {"distribution": 100.0, "unfolding": 6.0},
+}
+
+# Keep the original plot commands and filenames on the same locked data.
+FIGURES["ttbar_ablation"] = dict(FIGURES["ttbar_method_split"],
+    out="ttbar/Unfolded_Uncertainty/method_comparison_scorecard", stem="ttbar-method-comparison-scorecard")
+FIGURES["ttbar_reward_ablation_full"] = dict(FIGURES["ttbar_reward_ablation"],
+    out="ttbar/Unfolded_Uncertainty/reward_ablation_scorecard", stem="ttbar-reward-ablation-scorecard")

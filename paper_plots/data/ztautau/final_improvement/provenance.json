@@ -1,0 +1,91 @@
+{
+  "run": "holdout-15pct-epoch287-step7500-joint-rank-run-01",
+  "checkpoints": {
+    "epoch287": "pretrain.ckpt",
+    "step7500": "dgpo-epoch=36-next_ep=36-step=7500.ckpt"
+  },
+  "candidate_step": 7500,
+  "selection_sha256": "67f0bec94eaa3a2cf8b69a04d2149e9a28cbff6525529efd96075a8e43e27d33",
+  "baseline_run": "holdout-15pct-epoch287-step17000-forward-run-01",
+  "sampling": {
+    "events": 625055,
+    "percent": 15,
+    "seed": 42,
+    "nodes": 1,
+    "gpus": 4,
+    "batch_size": 4096,
+    "ddim_steps": 20,
+    "samples_per_event": 1
+  },
+  "selection": {
+    "train_rows": 4167030,
+    "excluded_training": 416701,
+    "pool": 3750329,
+    "sampled": 625055,
+    "training_overlap": 0,
+    "monitor_overlap": 0,
+    "historical_validation_overlap": 0,
+    "columns": [
+      "source_sample_index",
+      "source_event_key",
+      "source_file_index",
+      "source_event_index"
+    ],
+    "sorted_ids_sha256": "b8f51dc6086e30ac564bd8536120caab2a6a4fdae61f7c9be2b1224a717913f6",
+    "seed": 42,
+    "ordered_ids_sha256": "3b2f6022f6df1ec1ca7ff0333a8da3f94204488968e70d3445878b1ccd40d109",
+    "percent_of_filtered_train": 15,
+    "original_train_fraction": 0.7,
+    "sampling": "PCG64 without replacement from sorted four-key remainder"
+  },
+  "export_mc_split_fraction": 0.105,
+  "fit": "Signal-only nominal Asimov, 16 channels and 10 equal angular bins on [-1,1]. Fixed response and templates. No response MC nuisance.",
+  "uncertainty": "Mean absolute up and down errors from the curvature fallback. Concurrence uses the legacy rounded processor output.",
+  "successful_marginal_fits": 30,
+  "maximum_absolute_asimov_pull": 5.236754098654795e-07,
+  "diagnostic_only": {
+    "epoch287": {
+      "minimum_density_eigenvalue": -0.010730718553150935,
+      "corrected_concurrence": "unavailable"
+    },
+    "step7500": {
+      "minimum_density_eigenvalue": -0.010730722016949721,
+      "corrected_concurrence": "unavailable"
+    }
+  },
+  "joint_covariance_available": false,
+  "input_sha256": {
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/metrics.json": "27ae9953fb2966133138c8e2d0c675842ad06f030234730e78506dd4e21884ec",
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/settings.json": "c096825cd8a425ee8def10775525971f38a58d9cf11fd156503d73e0da2308d6",
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/exposure.json": "d79d5938c28f09893fe1b6483619ce25a8eeacd8ae78051c03254953a1646253",
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/forward.yaml": "60239d2dba232cf195cc5a92b82e37239e606f77e7767c9dc0fcb7072fcda94b",
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/prediction.yaml": "c6c5b4cbcaddfe8a959d8ae8710a7e8ba485a4c7623330940b6884269b46bac7",
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/model-runtime.yaml": "b8049fbef62682774b02316b0a4f472e80037f0809dd559bb88b2838310c9ad6",
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/forward/comparison/report.json": "ece1a769ee8799fe178669b0143e195aa5c0a79abb4d87f4a3c2f1b886e96301",
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/step7500-prediction-audit.json": "ba838f9ed8a6b018f820f948aefceaf7344520f6cd8b5787dce7be3cf87f35d3",
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/forward-configs/step7500-10bins.yaml": "b317cd4cb941084e650ef1abf003cfcde5615817cac8e0a521226cdf580587ee",
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/prediction/step7500/prediction_manifest.json": "1b197b8f295773cae45cd52d6349b25eee2d98e49c76009a240b929e39ce578c",
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/forward/step7500/fit-10bins/config.yaml": "b317cd4cb941084e650ef1abf003cfcde5615817cac8e0a521226cdf580587ee",
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/forward/step7500/fit-10bins/execution_scope.json": "0ed5fddf3450b2ef0baad8c359be21bed6bd53a3e971a555208a210ab8a34d02",
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/forward/step7500/fit-10bins/ForwardFoldingProcessor_asimovdata/combined/fit_parameters.json": "ab56d1cc9614a3794bbdaf3316a06e8ce0e4af3cc20de1c852f9e54850858e45",
+    "holdout-15pct-epoch287-step7500-joint-rank-run-01/forward/step7500/fit-10bins/ForwardFoldingProcessor_asimovdata/results.txt": "b7cbbac13cb258be2a79f04534ab3bb57dd2b9dfbb55e1babc7382524d54a5ef",
+    "holdout-15pct-epoch287-step17000-forward-run-01/settings.json": "7e5c2e6fa7ac7e209d54df955c6f6ffa72c6220e410ddc77ac720b6d626f5fbc",
+    "holdout-15pct-epoch287-step17000-forward-run-01/exposure.json": "d79d5938c28f09893fe1b6483619ce25a8eeacd8ae78051c03254953a1646253",
+    "holdout-15pct-epoch287-step17000-forward-run-01/forward.yaml": "673f7db7aaa155718ef6c9f37f11aaaa878ef52335ca859378774561f9ec624d",
+    "holdout-15pct-epoch287-step17000-forward-run-01/prediction.yaml": "a18d9695c08dfc5f42880ed346449be5db3e2073555b6b83fcc39a31792a0787",
+    "holdout-15pct-epoch287-step17000-forward-run-01/model-runtime.yaml": "70e2b7691472500dcbbf080e4bf42eba7e580b884da8e54b348112192801d225",
+    "holdout-15pct-epoch287-step17000-forward-run-01/filtered/filter_manifest.json": "97488b2934fdd541858ef9607e264d69360aea401be3f9bd704cc4e7ca118c55",
+    "holdout-15pct-epoch287-step17000-forward-run-01/epoch287-prediction-audit.json": "ebb05f0d9af7c78344a03d4629eb61d0af92e710782bae6423f97e6484d7f2f2",
+    "holdout-15pct-epoch287-step17000-forward-run-01/forward-configs/epoch287-10bins.yaml": "aff699f6253aed1cf7ba5c417be9f454ed6671db554b16b5883001342863e88e",
+    "holdout-15pct-epoch287-step17000-forward-run-01/prediction/epoch287/prediction_manifest.json": "da08dd16f93f802660f8218e5c72cce1f5c0f397ed30046cb7a16c19ddd8863a",
+    "holdout-15pct-epoch287-step17000-forward-run-01/forward/epoch287/fit-10bins/config.yaml": "aff699f6253aed1cf7ba5c417be9f454ed6671db554b16b5883001342863e88e",
+    "holdout-15pct-epoch287-step17000-forward-run-01/forward/epoch287/fit-10bins/execution_scope.json": "4f4e23ecd8c9c20bbb6251a2205101888de107954771e65a9d6d065535f2d962",
+    "holdout-15pct-epoch287-step17000-forward-run-01/forward/epoch287/fit-10bins/ForwardFoldingProcessor_asimovdata/combined/fit_parameters.json": "2cc25b23712248c0cc631f16871459c66b839e52a808bd3d6b9c88f7d3a92d4a",
+    "holdout-15pct-epoch287-step17000-forward-run-01/forward/epoch287/fit-10bins/ForwardFoldingProcessor_asimovdata/results.txt": "3f5fc7767dd0418efa2ffd4926bea278ffeddf3e315ad25a4c102ce2847a0ee4"
+  },
+  "table_sha256": {
+    "endpoints.csv": "2835a9873a630436d4440a5545d4dcdb90eb0f3c940a2861b5b964fffa8b21c0",
+    "fit-details.csv": "8cd196b600412dfce564a5a7a093e8ce452d84408c46691f37959ea0a42d891f",
+    "source-table.csv": "699d3322f60ec35c581b3c471bc367b4f60bcb7abf3512f1c9323b4bbaed3c7b"
+  }
+}

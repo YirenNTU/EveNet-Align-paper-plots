@@ -1,0 +1,14 @@
+{
+  "subset": "selection",
+  "events": 16903,
+  "selected_events": 11596,
+  "svd": "RooUnfoldSvd kreg 7 Hunfold(2), absolute dphi_ll/pi",
+  "winners": {
+    "nominal": 4800,
+    "truth": 2900,
+    "classifier": 1300
+  },
+  "stride": 100,
+  "split_sha256": "f88c91ef91bd5a11887abf3fb56d3cdfdfc73a876fcf094b3b1e7f2fb793fc94",
+  "selection_lock_sha256": "e07c527da9a376b458eda23213eec4b01c463995693e1a8bdef7a46f0e29c55f"
+}

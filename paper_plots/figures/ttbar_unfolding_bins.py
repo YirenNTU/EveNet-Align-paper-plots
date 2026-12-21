@@ -2,10 +2,10 @@
 
 Calls EveNet's original renderer (downstreams/plotting/unfolding.py::plot_uncertainty_with_ratio) with the
 paper colors and fonts. Data: per-bin sigmas saved in data/ttbar/unfolding_bins/source-table.csv
-(best_checkpoint_step7300, native nu2flow RooUnfoldSvd, kreg=7, Hunfold(2)).
+(selected hybrid checkpoint, native nu2flow RooUnfoldSvd, kreg=7, Hunfold(2)).
 Upper: sigma_unf(model) / sigma_unf(MC-neutrino reconstruction); lower: 100 [1 - sigma(DGPO)/sigma(pretrained)].
 Reference line (upper panel only): the published nu2-Flows values of the same ratio (arXiv:2307.02405v3, Table V;
-data/ttbar/nu2flows_published), evaluated on the same simulated sample (nu2-Flows Zenodo mg5 test set).
+data/ttbar/nu2flows_published), an external reference with a different evaluation population.
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ def make(cfg, style, out_root, formats):
     nu2 = nu2[nu2.method == cfg["nu2flows"]["method"]]
     assert (nu2.bin == 4 * nu2.mtt_bin + nu2.x_bin).all()
     out = out_root / cfg["out"]
-    plot = _renderer(cfg["evenet_renderer"])
+    plot = _renderer(repo_path(cfg["evenet_renderer"]))
     written, summary = [], []
     for obs in cfg["observables"]:
         t = tab[tab.observable == obs].sort_values("bin")
@@ -105,15 +105,15 @@ def make(cfg, style, out_root, formats):
             ax_bot.yaxis.set_major_formatter(mticker.PercentFormatter(1.0, decimals=0))
             written += savefig(fig, out, f"{cfg['stem']}-{obs}", formats)
             plt.close(fig)
-    caption = """
+    caption = f"""
 **Question.** Where does the unfolded uncertainty shrink after DGPO post-training?
 
 **Caption.** Upper: unfolded uncertainty relative to the MC-neutrino reconstruction, both unfolded to the same parton
 target; lower: reduction 100 [1 - sigma(DGPO)/sigma(pretrained)] per joint (m_tt, X) bin. Native nu2flow RooUnfoldSvd,
-4x4 bins, kreg = 7, Hunfold(2); response and measured histogram from the same 38,385 events; response MC statistics
+4x4 bins, kreg = 7, Hunfold(2); response and measured histogram from the same 26,789 evaluation events at step {cfg['dgpo_step']:,}; response MC statistics
 not included; no intervals. Renderer: EveNet downstreams/plotting/unfolding.py::plot_uncertainty_with_ratio with the
 paper colours. Dashed line: published nu2-Flows values of the same ratio (Raine et al., arXiv:2307.02405v3,
-Table V, one decimal), from the same simulated sample (nu2-Flows mg5 test set) with 80,000 evaluation events, the
+Table V, one decimal), from a separate published evaluation with 80,000 events, the
 same 4x4 bins and SVD regularisation; it is a reference in the upper panel only. Medians: """ + ", ".join(
         f"{r['observable']} {r['median_reduction_percent']:.2f}% ({r['bins_improved']}/16); ratio pretrained "
         f"{r['median_ratio_pretrained']:.2f}, DGPO {r['median_ratio_dgpo']:.2f}, nu2-Flows {r['median_ratio_nu2flows_published']:.2f}, "
@@ -121,5 +121,5 @@ same 4x4 bins and SVD regularisation; it is a reference in the upper panel only.
     write_outputs(out, tables={"source-table.csv": tab[tab.observable.isin(cfg["observables"])], "summary.csv": pd.DataFrame(summary)},
                   caption=caption, provenance={"inputs": {cfg["data"]: sha256(repo_path(cfg["data"])),
                                                           cfg["nu2flows"]["data"]: sha256(repo_path(cfg["nu2flows"]["data"]))},
-                                               "renderer": cfg["evenet_renderer"], "renderer_sha256": sha256(cfg["evenet_renderer"])})
+                                               "selected_step": cfg["dgpo_step"], "renderer": cfg["evenet_renderer"], "renderer_sha256": sha256(repo_path(cfg["evenet_renderer"]))})
     return written

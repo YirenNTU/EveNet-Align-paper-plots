@@ -1,40 +1,32 @@
 {
- "runs": {
-  "hybrid": {
-   "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
-   "reported_step": 7300,
-   "paper_reduction_pct": 45.7,
-   "remote_validation": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ttbar/paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01/validation"
+  "subset": "selection",
+  "events": 16903,
+  "selected_events": 11596,
+  "svd": "RooUnfoldSvd kreg 7 Hunfold(2), absolute dphi_ll/pi",
+  "winners": {
+    "nominal": 4800,
+    "truth": 2900,
+    "classifier": 1300
   },
-  "classifier": {
-   "run": "paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01",
-   "reported_step": 3000,
-   "paper_reduction_pct": 86.2,
-   "remote_validation": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ttbar/paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01/validation"
+  "stride": 100,
+  "runs": {
+    "hybrid": {
+      "run": "paper-ttbar-nu8-top-outer-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch115-run-01",
+      "selected_step": 4800,
+      "selection_reduction_pct": 39.11503477890959
+    },
+    "truth": {
+      "run": "paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02",
+      "selected_step": 2900,
+      "selection_reduction_pct": -446.7541242375135
+    },
+    "classifier": {
+      "run": "paper-ttbar-classifier-only-refit500-batch2048-k6-epoch115-run-01",
+      "selected_step": 1300,
+      "selection_reduction_pct": 63.9266792263672
+    }
   },
-  "truth": {
-   "run": "paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02",
-   "reported_step": 3750,
-   "paper_reduction_pct": -610.5,
-   "remote_validation": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ttbar/paper-ttbar-p4-uniform70-winner30-reference500-epoch115-run-02/validation"
-  }
- },
- "bundle": "/Users/yirenwu/Ztautau/ml_pipeline/artifacts/ttbar_full_validation_frechet/run-01/matched-mg5-k1.npz",
- "bundle_sha256": "190a6458b5e33ed1c0fde6160d50e16d19493e4198d5e992492d0d8048cfe102",
- "definition": "squared Gaussian Frechet distance, 6 Cartesian neutrino components, MC mean/std (ddof=1) standardization, full sample, paired, no extrapolation (prepare/compute_fpd.py::fpd)",
- "sampling": "K1, DDIM 20, one candidate per event; 56,343 valid MG5 validation events before TT2L cuts",
- "pretrained_fpd": 0.00960652323771548,
- "bootstrap": null,
- "mc_half_split_floor": {
-  "events_per_half": 28171,
-  "splits": 50,
-  "mean": 0.002073225583354965,
-  "p2.5": 0.0010613521459878522,
-  "p97.5": 0.0033339177680214802
- },
- "checks": [
-  "every cache has the bundle's event ids and MC truth",
-  "step 0 of every run equals the bundle's pretrained (epoch 115) draw",
-  "each reported checkpoint reproduces the paper table's FPD reduction to 0.05 points"
- ]
+  "definition": "Squared Frechet distance of six MC-standardized Cartesian components",
+  "split_sha256": "f88c91ef91bd5a11887abf3fb56d3cdfdfc73a876fcf094b3b1e7f2fb793fc94",
+  "selection_lock_sha256": "e07c527da9a376b458eda23213eec4b01c463995693e1a8bdef7a46f0e29c55f"
 }
