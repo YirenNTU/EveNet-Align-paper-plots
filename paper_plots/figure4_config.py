@@ -6,6 +6,7 @@ from styles.style import TAU_B, TAU_C
 
 OFFSETS = FIGURES["tau_offsets"]
 HISTORY = FIGURES["tau_history"]
+HOLDOUT = FIGURES["tau_final"]
 BIAS = FIGURES["ztautau_polarization_shapes"]
 FINAL_STEP = 17000
 # Policy update, angular evaluation key, independent forward-fit key.
@@ -33,11 +34,12 @@ LAYOUT = {
     "width_mm": PRINT["text_mm"], "legend_mm": 7, "xlabel_y": 6,
     "left_fraction": {"main": 0.45, "full": 0.485, "compact": 0.48},
     "guide": {"color": "0.61", "lw": 0.6, "ls": (0, (4, 3)), "zorder": 0},
+    "holdout": {"marker": "D", "mfc": "white", "mew": 1.0, "ms": 4.1, "ls": "none", "zorder": 5},
     # Left, bottom, right, top margins in physical points.
     "a": {
         "margin": (40, 26, 6, 18), "min_height_mm": 51,
         "xlim": (0, 18), "xticks": (4, 1), "ylim": (-3, 12.5), "yticks": (3, 1),
-        "end_ms": 3.8, "annotation_pt": 7.6, "band_alpha": 0.17, "label_y": 0.947,
+        "annotation_pt": 7.6, "band_alpha": 0.17, "label_y": 0.947,
         # Observable colors are independent of the model and MC swatches.
         "curves": {
             "polarization": ("Polarization", "#982F41"),
@@ -46,6 +48,7 @@ LAYOUT = {
         },
     },
     "b": {
+        "heading_pt": 8.0, "heading_space": 11,
         "margin": (40, 32, 6, 18), "column_gap": 12, "row_gap": 30,
         "density_range": (0, 1.45), "density_ticks": (0, 0.3, 0.6, 0.9, 1.2),
         "scores": {
@@ -68,6 +71,6 @@ LAYOUT = {
     "c": {
         "margin": (33, 32, 4, 18), "column_gap": 6, "row_gap": 18,
         "xlim": (0, 18), "xticks": (4, 1), "ylim": (-3, 10.5), "yticks": (3, 1),
-        "end_ms": 3.6, "annotation_pt": 7.6,
+        "annotation_pt": 7.6,
     },
 }

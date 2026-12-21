@@ -11,6 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import to_rgb
 from matplotlib.gridspec import GridSpec
+from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from matplotlib.ticker import MultipleLocator
 
@@ -18,7 +19,7 @@ from config import BASE_STYLE
 from figure4_config import (BIAS, CORRELATIONS, INJECTIONS, LAYOUT, MARKERS, OBSERVABLES,
                             OVERLAP, PRINT, RUNS, STYLE)
 from figures.common import figsize, repo_path, signed
-from figures.ztautau_figure4_data import load, polarization
+from figures.ztautau_figure4_data import holdout, load, polarization
 from styles.style import MM, tau_label
 
 STEM = "Figure4_ztautau"
@@ -31,7 +32,7 @@ def swatch(model):
     return Patch(facecolor=color, edgecolor=edge, linewidth=stroke["width_pt"])
 
 
-def legend(frame, truth=True):
+def legend(frame, truth=True, step=None):
     handles, labels = [], []
     if truth:
         handles.append(Patch(facecolor=STYLE["colors"]["target"], edgecolor="black", lw=LAYOUT["b"]["truth_lw"]))
@@ -39,6 +40,9 @@ def legend(frame, truth=True):
     for model in RUNS:
         handles.append(swatch(model))
         labels.append(STYLE["labels"][model])
+    if step is not None:
+        handles.append(Line2D([], [], color="0.2", **LAYOUT["holdout"]))
+        labels.append(f"Holdout at {step:,.0f} updates")
     frame.legend(handles, labels, loc="center", ncols=len(handles),
                  fontsize=PRINT["legend_pt"], **STYLE["legend_style"])
 
@@ -58,7 +62,7 @@ def ticks(axis, major, minor):
     axis.set_minor_locator(MultipleLocator(minor))
 
 
-def precision(frame, overview):
+def precision(frame, overview, result):
     spec = LAYOUT["a"]
     ax = frame.inset_axes(plot_area(frame, "a"), transform=frame.transData)
     ax.set(xlim=spec["xlim"], ylim=spec["ylim"], xlabel=r"Policy updates [$10^3$]",
@@ -75,9 +79,9 @@ def precision(frame, overview):
             lo, hi = (overview[name + suffix].to_numpy() for suffix in ("_min", "_max"))
             assert spec["ylim"][0] < lo.min() and hi.max() < spec["ylim"][1]
             ax.fill_between(steps, lo, hi, color=color, alpha=spec["band_alpha"], lw=0)
-        ax.plot(steps, values, color=color, lw=PRINT["line_lw"], marker="o",
-                ms=spec["end_ms"], mew=0, markevery=[-1])
-        ax.text((i+0.5)/len(curves), spec["label_y"], f"{label}\n{signed(values[-1], 1)}%",
+        ax.plot(steps, values, color=color, lw=PRINT["line_lw"])
+        ax.plot(result.step/1000, result[name], color=color, **LAYOUT["holdout"])
+        ax.text((i+0.5)/len(curves), spec["label_y"], f"{label}\n{signed(result[name], 1)}%",
                 transform=ax.transAxes, va="top", ha="center", fontsize=spec["annotation_pt"],
                 color=color, linespacing=1.1)
 
@@ -106,8 +110,11 @@ def square_grid_height(width, spec, nrows, ncols):
 def angular_layout(variant):
     spec = LAYOUT["b"]
     if variant in ("full", "appendix"):
-        return {**spec, **spec["full"]}
-    return spec
+        spec = {**spec, **spec["full"]}
+    if variant == "appendix":
+        return spec
+    l, b, r, t = spec["margin"]
+    return {**spec, "margin": (l, b, r, t+spec["heading_space"])}
 
 
 def angular_height(width, variant):
@@ -124,6 +131,9 @@ def angular(frame, data, metrics, variant):
     scale = "large" if variant in ("compact", "appendix") else "density"
     limits, yticks = spec[scale + "_range"], spec[scale + "_ticks"]
     x, y, w, h = plot_area(frame, "b", spec["margin"], letter=variant != "appendix")
+    if variant != "appendix":
+        frame.text(20, frame.get_ylim()[1]-3, f"Polarization test at {RUNS['hybrid'][0]:,} updates",
+                   va="top", fontsize=spec["heading_pt"])
     dx, dy = spec["column_gap"], spec["row_gap"]
     width = (w + dx) / len(rows[0]) - dx
     height = (h + dy) / len(rows) - dy
@@ -209,7 +219,7 @@ def bias(frame, data):
                fontsize=STYLE["typography"]["axes.labelsize"])
 
 
-def correlations(frame, history):
+def correlations(frame, history, result):
     spec = LAYOUT["c"]
     x, y, w, h = plot_area(frame, "c")
     n = int(np.sqrt(len(CORRELATIONS)))
@@ -232,16 +242,16 @@ def correlations(frame, history):
         ax.set_title(tau_label(name), fontsize=STYLE["typography"]["axes.labelsize"], pad=3.5)
         ax.axhline(0, **LAYOUT["guide"])
         gain = history[name].to_numpy()
-        ax.plot(steps, gain, color=color, lw=PRINT["line_lw"], marker="o", ms=spec["end_ms"],
-                mew=0, markevery=[-1])
-        ax.text(0.047, 0.91, signed(gain[-1], 1)+"%", transform=ax.transAxes, va="top",
+        ax.plot(steps, gain, color=color, lw=PRINT["line_lw"])
+        ax.plot(result.step/1000, result[name], color=color, **LAYOUT["holdout"])
+        ax.text(0.047, 0.91, signed(result[name], 1)+"%", transform=ax.transAxes, va="top",
                 fontsize=spec["annotation_pt"])
     size = STYLE["typography"]["axes.labelsize"]
     frame.text(x+w/2, LAYOUT["xlabel_y"], r"Policy updates [$10^3$]", ha="center", va="bottom", fontsize=size)
     frame.text(x-26, y+h/2, "Uncertainty reduction [%]", rotation=90, ha="center", va="center", fontsize=size)
 
 
-def render(out, overview, shapes, metrics, history, variant="main"):
+def render(out, overview, shapes, metrics, history, result, variant="main"):
     n = int(np.sqrt(len(CORRELATIONS)))
     total = LAYOUT["width_mm"]
     fractions = LAYOUT["left_fraction"]
@@ -258,10 +268,10 @@ def render(out, overview, shapes, metrics, history, variant="main"):
               (("legend", gs[0, :]), ("a", gs[1, 0]), ("b", gs[2, 0]), ("c", gs[1:, 1]))}
     for frame in frames.values():
         frame.set_axis_off()
-    legend(frames["legend"])
-    precision(frames["a"], overview)
+    legend(frames["legend"], step=result.step)
+    precision(frames["a"], overview, result)
     angular(frames["b"], shapes, metrics, variant)
-    correlations(frames["c"], history)
+    correlations(frames["c"], history, result)
     suffix = "" if variant == "main" else f"_{variant}"
     formats = ("pdf", "png") if variant == "main" else ("pdf",)
     for ext in formats:
@@ -305,6 +315,8 @@ def main():
     out = parser.parse_args().output
     out.mkdir(exist_ok=True, parents=True)
     points, fits, history, overview = load()
+    result = holdout(history)
+    result.to_frame().T.astype({"step": int, "events": int}).to_csv(out / "holdout.csv", index=False)
     overview.to_csv(out / "precision-overview.csv")
     shapes, metrics, validation = polarization()
     shapes.to_csv(out / "polarization-bins.csv")
@@ -318,7 +330,7 @@ def main():
             copyfile(source, out / source.name)
     with BASE_STYLE.context(), plt.rc_context(STYLE["typography"]):
         for variant in ("main", "compact", "full", "w1"):
-            render(out, overview, shapes, metrics, history, variant)
+            render(out, overview, shapes, metrics, history, result, variant)
         supplements(out, shapes, metrics, fits)
 
 

@@ -5,11 +5,12 @@
 (a) At each checkpoint $s$, the fitted uncertainty reduction is $100[1-\sigma(s)/\sigma(0)]$ relative to EveNet f.t.\ at epoch 287.
 The red and blue lines show the median reductions across the six polarization coefficients $B_i^{A,B}$ and nine spin correlations $C_{ij}$, respectively.
 The shaded bands span the full range across coefficients at each checkpoint.
-The ochre line shows the reduction for the concurrence $\mathcal C$, using the mean of its upward and downward fit errors.
-(b) Robustness under variations in $\tau$ polarization.
+The ochre line shows the reduction in the uncertainty of the legacy concurrence estimate $\mathcal C$, using the mean of its upward and downward errors. This diagnostic does not establish entanglement significance.
+(b) The separate polarization test uses the archived checkpoint at 17,000 updates.
 The histograms show signed $\cos\theta_k$ for \polarizationSample.
 Each distribution is normalized to unit area within its panel.
 All curves use the same selected events within each independently simulated sample, before forward folding.
 \shapeDistance{}
 (c) The nine individual $C_{ij}$ histories follow the helicity-basis order $n,r,k$.
-Panels (a) and (c) use signal-only Asimov fits to 595,012 nominal validation events every 500 updates. Their labels give the reductions after 17,000 hybrid DGPO updates.}
+In (a) and (c), lines show marginal signal-only Asimov fits on 595,012 validation events every 500 updates. Open diamonds and percentages show the reductions at the selected checkpoint on 625,055 held-out events relative to epoch 287 on those same events.
+We selected update 7,500 by the lowest sum of validation ranks for angular FPD and median $C_{ij}$ uncertainty reduction. The rule was adopted retrospectively after inspecting an earlier holdout result at 17,000 updates. Fits use fixed responses and omit response MC uncertainty.}

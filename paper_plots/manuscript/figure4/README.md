@@ -29,13 +29,17 @@ Each column in the main layout uses one polarization (−1, +0.5 or +1). The two
 
 [Precision overview](precision-overview.csv) retains all 35 checkpoints, including update zero (EveNet f.t., epoch 287). The uncertainty reduction for each observable is 100 times one minus the ratio to its own initial fitted uncertainty. The lines summarize the components at each update. The bands cover the full minimum to maximum across the components at that update. They have no statistical confidence level.
 
-| Observable | Curve | Reduction at update 17,000 | Component range at update 17,000 |
-| --- | --- | ---: | ---: |
-| Polarization | Median of six B coefficients | +1.5% | +0.6% to +4.3% |
-| Spin correlation | Median of nine C coefficients | +5.0% | +2.5% to +8.9% |
-| Concurrence | Reduction for the single concurrence uncertainty | +5.6% | — |
+The [selection table](../../data/ztautau/selection/selection.csv) covers 34 positive checkpoints. The sum of the ranks for lower four-dimensional angular FPD and higher median spin-correlation uncertainty reduction is lowest at 7,500 updates. The validation median there is 5.498%. The selection rule was adopted after viewing an earlier holdout result at 17,000 updates. Only validation quantities enter the ranks.
 
-The red and blue bands retain the excursions of the individual coefficients. The blue curve summarizes the same measurements shown separately in (c). Concurrence uses the mean of the upward and downward errors. This expected precision diagnostic uses separate marginal fits with no joint covariance.
+Open diamonds and label percentages in (a) and (c) show [holdout results](holdout.csv) at step 7,500 on 625,055 events. Both arms use the matched holdout sample with its own epoch-287 reference. The [manifest](../../data/ztautau/final_improvement/provenance.json) records zero overlap with training, monitoring and historical validation. The holdout measurements do not enter the curves or bands.
+
+| Observable | Validation at 7,500 | Holdout at 7,500 |
+| --- | ---: | ---: |
+| Median of six polarization reductions | +0.85% | +1.00% |
+| Median of nine spin-correlation reductions | +5.50% | +3.41% |
+| Legacy concurrence uncertainty reduction | +5.46% | +4.45% |
+
+The loader checks the selection and fit table hashes, reconstructs the ranks and verifies the [endpoint ratios](../../data/ztautau/final_improvement/source-table.csv). Each coefficient uses the mean absolute upward and downward error. The legacy concurrence uses rounded processor output. Both holdout density matrices have negative minimum eigenvalues and the joint covariance is unavailable. The concurrence result is a diagnostic only.
 
 The [two matched angular evaluations](concurrence.csv) are retained for reference. The loader still checks the unbinned W₁ of the polar-angle offset against the source table and verifies the histogram counts including tails. Only updates 0 and 17,000 have this matched angular evaluation.
 
@@ -70,6 +74,6 @@ The loader verifies the SHA-256 of the fit CSV against its provenance and checks
 
 ### (c) Individual spin-correlation fits
 
-[Uncertainty reductions](spin-reductions.csv) include all 35 evaluations at intervals of 500 updates. Each value is 100 times one minus the ratio of that coefficient's fitted uncertainty to its own step-zero uncertainty. All nine panels use the same scales. Each annotation gives the final reduction. The curves describe separate signal-only Asimov fits on the 595,012-event nominal validation sample. They provide no estimate of the joint covariance.
+[Uncertainty reductions](spin-reductions.csv) include all 35 evaluations at intervals of 500 updates. Each value is 100 times one minus the ratio of that coefficient's fitted uncertainty to its own step-zero uncertainty. All nine panels use the same scales. Each annotation gives the corresponding reduction at step 7,500 on the holdout. The nine values range from +2.23% (Crk) to +7.48% (Crn). The lines describe separate signal-only Asimov fits on the validation sample. Errors use fixed responses without a response MC nuisance. The previous 17,000-update numbers in the manuscript describe the validation endpoint.
 
-The displayed final reductions and polarization fits agree with the rounded manuscript tables `tab:ztautau` and `tab:ztautau_bias`. The individual polarization histories remain available through the existing `tau_history` plotting module.
+The individual polarization histories remain available through the existing `tau_history` plotting module.

@@ -4,11 +4,13 @@ import json
 import numpy as np
 import pandas as pd
 
-from figure4_config import (BIAS, CORRELATIONS, FINAL_STEP, HISTORY, INJECTIONS,
+from figure4_config import (BIAS, CORRELATIONS, FINAL_STEP, HISTORY, HOLDOUT, INJECTIONS,
                             OBSERVABLES, OFFSETS, OVERLAP, POLARIZATIONS, RUNS)
 from figures.common import repo_path, sha256
 from figures.tau_history import load as load_history
+from figures.tau_final import load as load_final
 from figures.ztautau_polarization_shapes import load as load_shapes
+from prepare.ttbar_joint_rank import rank_candidates
 
 
 def endpoints(history):
@@ -128,6 +130,34 @@ def injections():
         np.testing.assert_allclose([r.fit, r.err_down, r.mc_truth, r.err_up], ref[:4], rtol=0, atol=1e-12)
     return data[["observable", "sample", "P", "model", "curve", "mc_truth", "fit", "residual",
                  "err_down", "err_up", "mc_truth_se"]]
+
+
+def holdout(spin):
+    """Check the validation ranks and keep the two matched holdout fits separate."""
+    results, meta = load_final(HOLDOUT)
+    path = repo_path(HOLDOUT["lock"])
+    lock = json.loads(path.read_text())
+    selection = path.with_name("selection.csv")
+    assert sha256(selection) == lock["selection_sha256"]
+    assert sha256(repo_path(HISTORY["data"])) == lock["validation_history_sha256"]
+    scan = pd.read_csv(selection).sort_values("step")
+    np.testing.assert_array_equal(scan.step, spin.index[1:])
+    np.testing.assert_allclose(scan[[f"{q}_reduction_pct" for q in CORRELATIONS]], spin.iloc[1:], atol=1e-9)
+    scores = spin.iloc[1:].median(axis=1).to_numpy()
+    np.testing.assert_allclose(scores, scan.median_Cij_reduction_pct, atol=1e-9)
+    ranked, winners = rank_candidates(scan.assign(score_pct=scores))
+    np.testing.assert_array_equal(ranked.rank_fpd + ranked.rank_unfold, scan.rank_sum)
+    step = meta["candidate_step"]
+    assert winners["ztautau"] == step == scan.loc[scan.selected, "step"].item()
+    for group in ("training", "monitor", "historical_validation"):
+        assert meta["selection"][f"{group}_overlap"] == 0
+    assert meta["sampling"]["events"] == meta["selection"]["sampled"]
+    gains = results.improvement_pct
+    polar = gains.loc[[f"sigma_{q}" for q in POLARIZATIONS]]
+    spin_gains = {q: gains.loc["sigma_" + q.replace("C_", "C")] for q in CORRELATIONS}
+    summary = dict(polarization=polar.median(), spin_correlation=np.median(list(spin_gains.values())),
+                   concurrence=gains.loc["concurrence_uncertainty"])
+    return pd.Series(dict(step=step, events=meta["sampling"]["events"], **summary, **spin_gains))
 
 
 def load():
