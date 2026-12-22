@@ -1,11 +1,7 @@
-"""Z->tautau bias test, direct shapes (frozen study 2026-12-08, data/ztautau/polarization-bias/shapes.csv).
+"""Signed cos(theta_k) per tau leg for epoch 287 and DGPO step 7,500.
 
-Signed cos(theta_k) per tau leg, ten equal bins on [-1, 1], each histogram normalized to 100% per decay group, for the
-truth (generator taus), the pretrained model and DGPO, in the nominal sample and the three polarized samples.
-Selection from config (shapes.csv holds "overlap", "no-cuts" and "individual-cuts"). The paper figure uses "overlap":
-truth and both models on the same events, those passing the truth selection and every model's analysis selection
-(nominal / P=+1 / P=-1 / 0.5: 434,824 / 160,912 / 196,834 / 177,143 events). "no-cuts" uses all preselected events
-with no selection on any model output (595,012 / 219,006 / 267,709 / 241,392).
+Default overlap includes MC truth, both displayed models and the fixed truth-only
+step 3,000 control. See data/ztautau/polarization-bias/README.md for event counts.
 """
 from __future__ import annotations
 
@@ -59,13 +55,14 @@ def make(cfg, style, out_root, formats):
                    ncol=len(keys), handlelength=1.8, columnspacing=1.2)
         written = savefig(fig, out, cfg["stem"], formats)
         plt.close(fig)
-    caption = """
-**Caption.** Signed cos(theta_k) of each tau leg in the nominal sample and in independently simulated samples with
-polarization P = +1, P = -1 and 0.5, for hadronic (pi, rho) and leptonic (e, mu) decays, normalized per panel.
-Truth: generator taus; models: predicted tau directions with reconstructed visible particles. All curves use the same
-events. MC statistical uncertainties are below 0.1 percentage points and not shown.
+    caption = """Signed cos(theta_k) distributions for the nominal sample and simulated samples with P = +1, −1 and 0.5. Each panel shows fractions in percent for hadronic or leptonic tau decays.
+
+The curves compare generator truth, pretrained epoch 287 and DGPO step 7,500.
+Models use reconstructed visible particles. The default overlap requires all three
+curves and the truth-only step 3,000 control to pass the analysis cuts.
+The source table includes pointwise MC statistical errors.
 """
     write_outputs(out, tables={"source-table.csv": tab}, caption=caption,
                   provenance={"inputs": {repo_path(cfg["data"]).name: sha256(repo_path(cfg["data"]))},
-                              "selection": cfg["selection"], "study": "data/ztautau/polarization-bias (frozen 2026-12-08)"})
+                              "selection": cfg["selection"], "curves": cfg["curves"], "study": "data/ztautau/polarization-bias"})
     return written

@@ -1,11 +1,7 @@
-"""Z->tautau bias test: shape of the signed cos(theta_k) per tau leg in independently simulated polarized samples
-(P = +1, P = -1, 0.5 polarized), divided by the same shape in the nominal (SM) sample, for MC truth, the pretrained
-model (epoch 287) and DGPO (combined preference, step 17,000).
+"""Polarized / nominal signed cos(theta_k) ratios for epoch 287 and DGPO step 7,500.
 
-Source: "Ztautau polarization over SM bias test run 01/ratios.csv", selection overlap: every curve uses the same events,
-those of the preselected prediction inputs that pass the truth selection and the analysis selection of every model
-(P = +1 / -1 / 0.5: 160,912 / 196,834 / 177,143 events; nominal denominator 434,824 events, also common). Ten equal bins on [-1, 1]; each sample and its SM
-denominator are normalized to unit area per decay group; errors are MC statistical (pointwise one standard error).
+Default overlap includes MC truth, both displayed models and the fixed truth-only
+step 3,000 control. See data/ztautau/polarization-bias/README.md for event counts.
 """
 from __future__ import annotations
 
@@ -62,16 +58,14 @@ def make(cfg, style, out_root, formats):
         written = savefig(fig, out, cfg["stem"], formats)
         plt.close(fig)
 
-    caption = """
-**Question.** Does the reconstruction reproduce how the tau polarization changes the signed cos(theta_k) shape, and does DGPO add bias?
+    caption = """Ratio of each polarized signed cos(theta_k) distribution to its nominal distribution. Each numerator and denominator is normalized separately within the decay group and model.
 
-**Caption.** Shape of the signed cos(theta_k) of each tau leg in independently simulated samples with tau
-polarization P = +1 (left), P = -1 (middle) and 0.5 (right), divided by the shape in the nominal sample, for
-hadronic (pi, rho; top) and leptonic (e, mu; bottom) legs. Truth: generator taus; models: predicted tau
-directions with reconstructed visible particles. All curves use the same events: those passing the truth selection
-and the analysis selection of every model. Ten bins; MC statistical uncertainties are below 0.02 and not drawn.
+The curves compare generator truth, pretrained epoch 287 and DGPO step 7,500.
+Models use reconstructed visible particles. The default overlap requires all three
+curves and the truth-only step 3,000 control to pass the analysis cuts.
+The source table includes pointwise MC statistical errors.
 """
     write_outputs(out, tables={"source-table.csv": tab}, caption=caption,
                   provenance={"inputs": {repo_path(cfg["data"]).name: sha256(repo_path(cfg["data"]))},
-                              "selection": cfg["selection"]})
+                              "selection": cfg["selection"], "curves": cfg["curves"]})
     return written

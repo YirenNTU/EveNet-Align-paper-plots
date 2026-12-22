@@ -2,31 +2,148 @@
   "sample": "Simulated Z to tau pairs",
   "checkpoint_paths": {
     "Pretrain epoch 287": "/pscratch/sd/y/yiren/paper_release/full-validation-paper-run-01/tau/snapshots/pretrain.ckpt",
-    "Combined DGPO step 17000": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ztautau/paper-tau-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch287-run-01/checkpoints/dgpo-epoch=83-next_ep=83-step=17000.ckpt",
+    "Combined DGPO step 7500": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ztautau/paper-tau-p4-oracle30-refit500-plateau25-1gpu-batch2048-rollout32768-fit32768-k6-epoch287-run-01/checkpoints/dgpo-epoch=36-next_ep=36-step=7500.ckpt",
     "Truth-only DGPO step 3000": "/pscratch/sd/y/yiren/Preference_Optimization/paper/ztautau/paper-tau-truth-uniform-winner-reference500-k6-epoch287-run-02/checkpoints/dgpo-epoch=14-next_ep=14-step=3000.ckpt"
   },
-  "files": {
-    "shapes.csv": {
-      "sha256": "c0208fef9e3ff1901772d27a0603a19b354aa3b622fd58a6d908b9be79e9a788",
-      "source": "EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/direct-shapes/shapes.csv"
+  "selection_lock_sha256": "67f0bec94eaa3a2cf8b69a04d2149e9a28cbff6525529efd96075a8e43e27d33",
+  "reference_revision": "8597d38",
+  "analysis": "polarization-bias-step7500-run-01",
+  "prediction": "polarized-bias-step7500-epoch287-run-01",
+  "fit": "polarized-forward-bias-step7500-epoch287-run-01",
+  "nominal": "refit500-p4-full-validation-history-run-01/step7500",
+  "nominal_response_events": 595012,
+  "polarized_prediction": {
+    "seeds": [
+      42,
+      43,
+      44,
+      45
+    ],
+    "batch_size_per_gpu": 8192,
+    "ddim_steps": 20,
+    "samples_per_event": 1,
+    "weights": "state_dict"
+  },
+  "samples": {
+    "plus": {
+      "n": 219006,
+      "ordered_ids": "409a1801adc99a175b06072d94f2dcebfcc557f67b2a4115811e67292031d9ad",
+      "ordered_offsets": "51c3cc00bf4f77ff50aeab3ef601e9f25f9aab94a22da8a1334715b1931bb5f4",
+      "ids": "93888775b199b36f13f9c636b4cfeb975940786513707e6488f50c2d146d7bc0",
+      "target": "c28503b98f507060c3ee2b44d2e6170721b2edcac369bcf6f1d65d8c56010f2b",
+      "weights": "981352d3f81af432fa0c75a4a96b9417923b683c0d08f50864d57b29894e32f4",
+      "categories": "0959b7af2843fceeffe74836b0014f85ebd21eed81a303be2bab96772ea58ea0",
+      "overlap": 161190,
+      "overlap_ids_sha256": "f6cd7e87ed20eeb38b6b24111661e20f9592c769c160bae780fbb37178cf475e",
+      "offsets_zip_sha256": "c9164c7f6072f501a2852a137516627ed795c0a375384be902f576aa1f1131cc"
     },
-    "ratios.csv": {
-      "sha256": "c9d5f613c07a3ada5126ed7740d16999ea127fcc7636a63dab061e204d003e7d",
-      "source": "EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/ratios.csv"
+    "minus": {
+      "n": 267709,
+      "ordered_ids": "403ca31ed63d6d84685d9a22a1083f8abcc2a0a070b0f6728205f7ade994be4d",
+      "ordered_offsets": "55bd7d691dc2d585e619cc4b08adcba5ce96d1cda532c5777e9e28bc8474e45a",
+      "ids": "591f69b47276d8e25024cc86cf400f845577913d23e7c5ff62d7dd8d1aa26a64",
+      "target": "13c8ba61f726d7b83cb5478b17ebc80e5e8bf8774ce1589bf7d3ef4fae05d873",
+      "weights": "14e1974cb467a991c67cbb178a8d1de79a73b515b14197c8010fee1dfe9cae5f",
+      "categories": "e334fa4c09c06abc1ca0520f6cc1a3c12055867ce14c06fbf036d6caf8826e7e",
+      "overlap": 197285,
+      "overlap_ids_sha256": "93eeee5a49cadfb291a2c301f18dd827fa98c9d92706188b4061c9d4855fac0e",
+      "offsets_zip_sha256": "7af174b7af360cc13fd4b89aa169ce9e668b0588ab881781f4bc9e33dd362a53"
     },
-    "shape-tv.csv": {
-      "sha256": "f27b3b5b713bf3ed64e4447d349c0c59e797fe51e71b9c23ba6eeabe647c57de",
-      "source": "EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/direct-shapes/shape-tv.csv"
+    "half": {
+      "n": 241392,
+      "ordered_ids": "3a2134a3c8ff2d4aa23f11b90bcfb984b900886949708fc1cbbbaadadcc2ff8c",
+      "ordered_offsets": "d69faf1e1e1b92f90a45c35f3e3211e48bcb7636527defade7ae238c6163c828",
+      "ids": "f617b7f7f769ab9bf6bbe999dffc353720cdbe6be0f33973e604afd22a411355",
+      "target": "a11b207626ee6630e5d0971b2b23bf9a30a51521b223f8c602ae372d9312fb0a",
+      "weights": "4f770df35331492142580f01c2ff219709cb523ea7d925a04c51f11e3d5033dc",
+      "categories": "8980bebe7c1200e5d264453ac064ba1c43f97d04c4ba41f6a73b124baddceae9",
+      "overlap": 177490,
+      "overlap_ids_sha256": "9c6dc4abf3302cdae223f7878ef38aa898947d48204b545fc55bd6e64d573aee",
+      "offsets_zip_sha256": "ab1ce0c47dd2dad9d1a489c7953675846129288825194ede0cf9bb062e9c3b2c"
     },
-    "shape-tv-summary.json": {
-      "sha256": "e423890fd6b8bf64b9cadd1bf8d8d723562988425d1cf21b2415f228d9976270",
-      "source": "EveNet-Align_paper/figure/bias-test/polarization-over-sm-run-01/direct-shapes/shape-tv-summary.json"
-    },
-    "fit-results.csv": {
-      "sha256": "31dcf2e2edec316e461d1c6d55e1da51a0ddd61becb0beae03af256ed8a2b718",
-      "source": "EveNet-Align_paper/figure/bias-test/fit-results.csv"
+    "nominal": {
+      "n": 595012,
+      "ordered_ids": "146b7cd69dd6c96bf6d373498da9f37b73cad6dd25524642a1f53e4bb9532d73",
+      "ordered_offsets": "d4ad9e938760e6fb668b691f847f16536210b0720594616f4d6592a460d42b6b",
+      "ids": "476e4f58a79410919970613a50c34d686020bbf953fb70aa29c700fd3fa4a936",
+      "target": "45729e1b46a09d3f6b94a1f12ce4138388af251914c92534836418189112a0f7",
+      "weights": "85f6083edb5268d71f569d99af4d5ed67b16823225260cc53ad895f1a78c8280",
+      "categories": "ae4664ef19f9647511fa09f064cd2c1ef13bfdaa8948d6a07b617b52cd324821",
+      "overlap": 434716,
+      "overlap_ids_sha256": "c0baff0c0fdd092ad16848cdc501879a8f13c65c02ac443c2c04a44c1932ec0f",
+      "offsets_zip_sha256": "aebfb7dbd2dffd8f518c8383ed99ee587ed7dd0b4614bfe822e0f8a0c02be71e"
     }
   },
-  "shape_collection_script": "Ztautau/ml_pipeline/scripts/plot_tau_bias_over_sm.py",
-  "metric_script": "Ztautau/ml_pipeline/scripts/summarize_tau_polarized_shape_bias.py"
+  "validation": "Matched event IDs, targets, categories and weights after sorting on the four ID columns. SHA-256 IDs are little-endian int64. Offset digests use input file order.",
+  "fit_reference": "Original all-event fiducial MC moments used for the paper table. The diagnostic target_reference in raw bias.csv uses a different visible-particle definition.",
+  "successful_dgpo_fits": 45,
+  "half_retry": {
+    "job": "63644995",
+    "parameter": "delta_B_An",
+    "eps": 1e-06,
+    "original_message": "scipy.optimize.minimize(L-BFGS-B): ABNORMAL: ",
+    "original_n_fcn": 74,
+    "retry_message": "scipy.optimize.minimize(L-BFGS-B): CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "retry_n_fcn": 16,
+    "success": true
+  },
+  "input_sha256": {
+    "fits/half/COMPLETE.json": "956eaaa849a8cb0184dc7c70c62a38fc48c38a43d5651176e226908892781bc2",
+    "fits/half/PREDICTIONS_COMPLETE.json": "896335d2048f2859cb940d20625acaed89ce20441f2e8287da85542abf34749d",
+    "fits/half/bias.csv": "89ee464eba8b827798bfa4db6ce314285b22ab6cca8b39bfeb7dc7cbbb727260",
+    "fits/half/fit_parameters.json": "bece29af61f707dcc1f82a1c7a46ce1c85697aafffdf8692b7bb2b740d6de3ea",
+    "fits/half/optimizer-retries.jsonl": "d3b3d70f985034a4f5027a5efe882c9ae195a47cbb7bc4996a8527cc33deaf3a",
+    "fits/half/provenance.json": "c33cdb010d08b9614780beb0a527a9283f5a0ad18386d47cf893dba435bf6d5a",
+    "fits/half/results.txt": "d78736271050f7ac088f7a67da6fcad6e96817a3ae92a4be2a4a08c150baf864",
+    "fits/minus/COMPLETE.json": "cb12810f6a6252083a050c08ca5e50ccf12ab1c199ec4cf001168cfffdcf7eb9",
+    "fits/minus/PREDICTIONS_COMPLETE.json": "4d0e4217b91331d9ae8735e2a897f6416b83285b29cd9137cb158bd02c956ddf",
+    "fits/minus/bias.csv": "a2bcb36cc516d5efea3a11a991d9c1090b3cdd60a0d9bf5340e1430a704528a6",
+    "fits/minus/fit_parameters.json": "58f22f1ac7270f57f3736dff2b399d7ab03a98661300f7fbbf502fdccc9d29f1",
+    "fits/minus/provenance.json": "38e791c985dac90fbd79d021d556b47f52ce2852e0d2475f8b29b9a537f3be2b",
+    "fits/minus/results.txt": "d6869e2656bb827c7c38f23e4c9ed8794d9517fd276f970028ca0d607e4f4dc8",
+    "fits/plus/COMPLETE.json": "bd3558e47e714338fe941f94b23eb6295b8b3bc2c61665065ce94a1490322664",
+    "fits/plus/PREDICTIONS_COMPLETE.json": "deddaf167d0b02c6594b7cea609dc2daa9f37ec8ff407fde3ce01be6ef62fc52",
+    "fits/plus/bias.csv": "cb44ffc7d6ea96c5da11c2aed27ae356437c981b95557b80ed9d03d0e2a39e69",
+    "fits/plus/fit_parameters.json": "372781746c21af3820afd68ee040ea7ed367026ff5e41a52d32ab6f1f03a000d",
+    "fits/plus/provenance.json": "edacb8fd01a398164236109c1c030d24e0313a70dbe06858f5253402e5267a53",
+    "fits/plus/results.txt": "84a3824d4427c447806a31549c3bf2ea113491e443a26df4a3f00b373d3d95da"
+  },
+  "files": {
+    "polarization-bias/shapes.csv": {
+      "sha256": "445f6200e7439a02ad4b65fc7226ebe76d03d4e54c419a94982fa088b136e08b",
+      "source": "Direct signed helicity shapes, MC truth and two models, three selections."
+    },
+    "polarization-bias/ratios.csv": {
+      "sha256": "a8a71c34a7c81e01a6f41c2aeaf37fd25108bd59333341439b381cf4821c629c",
+      "source": "Polarized / nominal ratios and pointwise MC errors, including truth-only step 3,000."
+    },
+    "polarization-bias/shape-tv.csv": {
+      "sha256": "7cffc9bda226cabcff72096817b221016dbb400de85c8ad2257b987ce2739a31",
+      "source": "TV and polarization shift errors by sample, decay group and selection."
+    },
+    "polarization-bias/shape-tv-summary.json": {
+      "sha256": "da044813f0fa388e76b06fd4074a452f427a25fa48c95c333ec554c82a393d90",
+      "source": "Mean shape metrics and paired intervals for individual cuts."
+    },
+    "polarization-bias/fit-results.csv": {
+      "sha256": "7973ebf6f994b745d39e77ebd5367636122d99dd4413b28d47ba3166f86be071",
+      "source": "Frozen SM responses for each checkpoint. All-event fiducial MC reference."
+    },
+    "polarization-bias/overlap-bootstrap.json": {
+      "sha256": "d05461c1bfe7ec168913ce2a5203621dc027b58bc4b85998252e90ea9daf6e10",
+      "source": "2,000 paired event draws, seed 42, common overlap selection."
+    },
+    "polarized-bias/ratios.csv": {
+      "sha256": "a8a71c34a7c81e01a6f41c2aeaf37fd25108bd59333341439b381cf4821c629c",
+      "source": "Identical copy of polarization-bias/ratios.csv used by the ratio figure."
+    },
+    "polarized-bias/fit-summary.json": {
+      "sha256": "2a98c4eb4f364c138964fa044833e55cd0ebce6f88d00c5822daa283ad459ca9",
+      "source": "Epoch 287 and DGPO step 7,500. Coefficient arrays give fit, symmetric error, MC reference, down error and up error."
+    },
+    "polarized-bias/truth-reference-preselected.json": {
+      "sha256": "618ed59f2f8d9939d1131011d7f586dabf9a2de78f3572edc28075a15f2fe7c2",
+      "source": "Preselected fiducial and updated common-event MC moments for B_Ak, B_Bk and C_kk."
+    }
+  }
 }

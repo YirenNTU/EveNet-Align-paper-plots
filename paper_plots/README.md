@@ -57,7 +57,7 @@ the caption still says it.
 | `toy_conditional_width` | `toy/conditional_width` | same toy v9 histograms as two panels (less / more probable solution), offset from the nearest solution in units of the peak width w |
 | `toy_unfolded_per_bin` | `toy/unfolded_uncertainty_per_bin` | toy v9 relative unfolded uncertainty per cos ω bin (top) and reduction vs pretrained (bottom), mean of 5 replicas |
 | `toy_coverage` | `toy/coverage` | toy v9 coverage of the true ξ by the 68.27% intervals (Poisson + response statistics), 500 fresh pseudo-experiments per model and true ξ, grey band = predeclared acceptance |
-| `ztautau_polarization_shapes` | `ztautau/polarization_shapes` | **paper Fig. `fig:ztautau_bias`** (bias test): signed cos θ_k per τ leg, nominal and P = +1 / −1 / 0.5 samples, hadronic and leptonic rows, truth vs pretrained (epoch 287) vs DGPO (step 17000), `overlap` selection (same events for every curve) |
+| `ztautau_polarization_shapes` | `ztautau/polarization_shapes` | **paper Fig. `fig:ztautau_bias`** (bias test): signed cos θ_k per τ leg, nominal and P = +1 / −1 / 0.5 samples, hadronic and leptonic rows, truth vs pretrained (epoch 287) vs DGPO (step 7500), [overlap selection](data/ztautau/polarization-bias/README.md) (same events for every curve) |
 | `ztautau_polarized_bias` | `ztautau/polarized_bias` | bias test as ratios: polarized / nominal shape per sample (not in the paper; the fitted B_k, C_kk are the paper table `tab:ztautau_bias`, from `data/ztautau/polarized-bias/fit-summary.json`) |
 
 Every module re-derives what it plots from the saved inputs and asserts agreement with the saved summaries
@@ -70,7 +70,7 @@ python plot.py --only toy_normalized_conditional toy_conditional_width toy_unfol
                       ztautau_polarization_shapes ztautau_polarized_bias --formats pdf png
 ```
 
-The two figures marked **paper** above reproduce the PDFs in the Overleaf project pixel for pixel. The toy figures share
+The Z→ττ bias figures use the validation-selected step 7,500. The previous step 17,000 tables are available at commit `8597d38`. The toy figures share
 `_TOY_COMMON` in `config.py` (legend names, Okabe-Ito colours, line widths); check a new palette with
 `python styles/cvd_check.py` (edit its `sets`; needs `pip install colorspacious`). Axes follow EveNet_Result_Plot (`styles/result_plot.py`). The toy figures are drawn on
 a large canvas (`fig_in`) and scaled down in LaTeX, so change font sizes and widths together with `fig_in`.

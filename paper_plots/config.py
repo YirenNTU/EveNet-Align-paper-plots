@@ -255,7 +255,7 @@ FIGURES["ztautau_polarized_bias"] = {
     # different, partly non-preselected population). "overlap" = events passing the truth selection and every
     # model's analysis selection, from the same preselected prediction inputs; the SM denominator likewise.
     "selection": "overlap",
-    "curves": {"target": "MC truth", "pretrained": "Pretrain epoch 287", "hybrid": "Combined DGPO step 17000"},
+    "curves": {"target": "MC truth", "pretrained": "Pretrain epoch 287", "hybrid": "Combined DGPO step 7500"},
     "labels": {"target": "Truth", "pretrained": "Pretrained model", "hybrid": "DGPO"},
     "colors": {"target": "#000000", "pretrained": "#BBBBBB", "hybrid": "#0072B2"},
     "linestyles": {"target": "--", "pretrained": "-", "hybrid": "-"},
@@ -271,7 +271,7 @@ FIGURES["ztautau_polarized_bias"] = {
     "fig_in": (15.0, 9.0),     # printed at 180 mm
 }
 
-# user 2026-12-10: the paper uses the latest (frozen 2026-12-08) bias study, direct shapes vs truth, same events.
+# Direct shapes on the same events as the polarized / SM ratios.
 FIGURES["ztautau_polarization_shapes"] = {
     "out": "ztautau/polarization_shapes",
     "stem": "ztautau-polarization-shapes",
@@ -280,7 +280,7 @@ FIGURES["ztautau_polarization_shapes"] = {
     # those passing the truth selection and every model's analysis selection. "no-cuts" (all preselected events, no cut
     # on model outputs) and "individual-cuts" are also in shapes.csv.
     "selection": "overlap",
-    "curves": {"target": "MC truth", "pretrained": "Pretrain epoch 287", "hybrid": "Combined DGPO step 17000"},
+    "curves": {"target": "MC truth", "pretrained": "Pretrain epoch 287", "hybrid": "Combined DGPO step 7500"},
     "labels": {"target": "Truth", "pretrained": "Pretrained model", "hybrid": "DGPO"},
     "colors": {"target": "#000000", "pretrained": "#BBBBBB", "hybrid": "#0072B2"},
     "linestyles": {"target": "--", "pretrained": "-", "hybrid": "-"},

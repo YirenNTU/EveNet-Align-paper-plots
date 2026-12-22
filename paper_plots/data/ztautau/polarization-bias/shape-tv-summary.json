@@ -5,33 +5,33 @@
   "selections": {
     "individual-cuts": {
       "pretrain_tv_pp": 5.426565289830193,
-      "phypo_tv_pp": 3.6681023603934158,
+      "phypo_tv_pp": 3.4821202484810834,
       "pretrain_shift_error_pp": 2.6316640100181714,
-      "phypo_shift_error_pp": 2.645910765798303,
-      "relative_reduction_pct": 32.40471339637752
+      "phypo_shift_error_pp": 2.4511284177821007,
+      "relative_reduction_pct": 35.83196621614692
     },
     "no-cuts": {
       "pretrain_tv_pp": 5.541588263112627,
-      "phypo_tv_pp": 3.832979042167176,
+      "phypo_tv_pp": 3.6042681220892914,
       "pretrain_shift_error_pp": 2.699779735944878,
-      "phypo_shift_error_pp": 2.681880128690205,
-      "relative_reduction_pct": 30.832482310509135
+      "phypo_shift_error_pp": 2.4289468659603144,
+      "relative_reduction_pct": 34.95965504905938
     },
     "overlap": {
-      "pretrain_tv_pp": 5.175723114514656,
-      "phypo_tv_pp": 3.38182159310337,
-      "pretrain_shift_error_pp": 2.4838825509418068,
-      "phypo_shift_error_pp": 2.548327263180034,
-      "relative_reduction_pct": 34.65992058927028
+      "pretrain_tv_pp": 5.225029474589163,
+      "phypo_tv_pp": 3.25765496205757,
+      "pretrain_shift_error_pp": 2.5220603430982753,
+      "phypo_shift_error_pp": 2.3783537272359982,
+      "relative_reduction_pct": 37.65288831574074
     }
   },
   "individual_cut_95pct_mc_interval_relative_reduction": [
-    30.683167553532332,
-    33.34606315815151
+    33.903397554531246,
+    36.684641374511884
   ],
   "individual_cut_95pct_mc_interval_shift_error_phypo_minus_pretrain_pp": [
-    -0.10713314142490651,
-    0.1033724825585921
+    -0.2978465301138207,
+    -0.08855372899406269
   ],
   "pairs_per_sample": {
     "plus": 219006,
