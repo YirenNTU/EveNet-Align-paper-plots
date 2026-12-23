@@ -2,6 +2,14 @@
 
 Pseudo-experiments drawn from the 625,055 held-out events for EveNet f.t. (epoch 287) and DGPO with the combined reward (7,500 updates). Each of the 15 spin coefficients is fitted separately with each model's fixed nominal response and templates. Both models use the same draws of events.
 
+## Main figure
+
+Run `python plot.py --only tau_validation --formats pdf png` to render `ztautau-validation` and the supplementary before/after diagnostics.
+
+- **(a) Calibrated bias and linearity.** Regress the calibrated mean shift on the achieved truth shift at the test points including zero. Slope and intercept errors use the known toy standard errors, conditional on the calibration and source events. For each coefficient, take the median of the absolute differences between mean calibrated and true shifts over the nonzero test points. There are four per coefficient except for the two negative shifts of C_kk. The text pools all 58 absolute differences before taking the median.
+- **(b) Calibrated pulls and coverage.** At the nominal spin configuration, the dashed lines indicate zero mean, unit width and 68.27% coverage. The standard error of the coverage fraction is sqrt(p(1−p)/5000).
+- **(c) Precision.** Compare the sample standard deviations of the estimates across the same 5,000 paired toys, first before calibration and then with each model calibrated separately. The raw SE rescales the paired bootstrap term by the ratio of the raw to calibrated SD ratios. The calibrated SE also includes the 64-group source MC jackknife. The likelihood-scan errors enter the pull and coverage checks. Both reductions use the observed spread of estimates.
+
 | File | Content |
 |---|---|
 | `pulls.csv` | Pull mean, width and coverage at the nominal coefficients, 5,000 pseudo-experiments |

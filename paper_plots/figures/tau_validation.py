@@ -185,19 +185,97 @@ def linearity_figure(cfg, points, lines):
     return fig
 
 
+def validation_table(points, pulls, meta):
+    """Fit only the validation points, conditional on the calibration and MC."""
+    rows = []
+    for (k, m), q in points[points.version == "calibrated"].groupby(["poi", "method"]):
+        x, y, se = (q[c].to_numpy() for c in ("true_shift", "fitted_shift", "se"))
+        X = np.column_stack([np.ones_like(x), x])
+        cov = np.linalg.inv((X.T / se**2) @ X)
+        offset, slope = line(x, y, se)
+        bias = np.abs(y - x)[q.requested_shift.to_numpy() != 0]
+        assert len(bias) == (2 if k == "C_kk" else 4)
+        rows.append([k, m, offset, np.sqrt(cov[0, 0]), slope, np.sqrt(cov[1, 1]), np.median(bias)])
+    df = pd.DataFrame(rows, columns="poi method intercept intercept_se slope slope_se median_abs_bias".split())
+    tab = df.set_index(["method", "poi"]).join(pulls.loc["calibrated"], validate="one_to_one")
+    p = tab.coverage
+    tab["coverage_se"] = 100 * np.sqrt(p * (1 - p) / meta["nominal_toys"])
+    tab["coverage_pct"] = 100 * p
+    assert len(tab) == 30 and np.isfinite(tab.to_numpy()).all()
+    return tab.sort_index()
+
+
+def validation_figure(cfg, table, gain):
+    """Read left to right from response and bias to interval checks to precision."""
+    fig = plt.figure(figsize=(cfg["width_in"], 4.40))
+    y = np.arange(len(NAMES))[::-1]
+    centers = [1, 0, 0, 0, 1, 68.268949, 0]
+    keys = ["slope", "intercept", "median_abs_bias", "mean", "width", "coverage_pct"]
+    labels = ["Slope", "Intercept\n" + r"[$\sigma_{\rm ref}$]", "Median |bias|\n" + r"[$\sigma_{\rm ref}$]",
+              "Pull mean", "Pull width", "Coverage\n[%]", "Uncertainty\nreduction [%]"]
+    grids = [fig.add_gridspec(1, n, left=l, right=r, bottom=.133, top=.855, wspace=.135)
+             for n, l, r in ((3, .062, .426), (3, .46, .828), (1, .862, .993))]
+    axes = [fig.add_subplot(g) for grid in grids for g in grid]
+    for i, ax in enumerate(axes):
+        ax.axvline(centers[i], color=GREY, ls="--", lw=.8)
+        ax.set_ylim(-.55, 14.55)
+        for row in (8.5, 11.5):
+            ax.axhline(row, color="black", lw=.55)
+        ax.set_yticks(y, [label(k) for k in NAMES] if not i else [])
+        ax.tick_params(axis="y", length=0, labelsize=8.5)
+        ax.tick_params(axis="x", labelsize=6.7, pad=2)
+        ax.xaxis.set_major_formatter(number)
+        ax.set_xlabel(labels[i], fontsize=7.6, labelpad=3)
+    for i, key in enumerate(keys):
+        ax = axes[i]
+        for m, dy in zip(cfg["models"], (.155, -.155)):
+            d = table.loc[m].loc[NAMES]
+            err = None if key == "median_abs_bias" else d["coverage_se" if key == "coverage_pct" else key + "_se"]
+            markers(cfg, d[key], y + dy, m, ax, xerr=err)
+    ticks = [[.95, 1, 1.05], [-.04, 0, .04], [0, .05, .1], [-.04, 0, .04],
+             [1, 1.05, 1.1], [67, 68, 69], [0, 3, 6]]
+    limits = [(.92, 1.08), (-.075, .075), (-.015, .12), (-.075, .075),
+              (.957, 1.133), (66, 70.5), (-2, 8)]
+    for ax, marks, bounds in zip(axes, ticks, limits):
+        ax.set_xticks(marks)
+        ax.set_xlim(bounds)
+    raw = gain.reduction_raw
+    # Scaling both SDs by fixed slopes rescales the paired bootstrap SE by their ratio.
+    raw_se = gain.se_toy * (100 - raw) / (100 - gain.reduction_calibrated)
+    purple = cfg["models"]["DGPO7500"][1]
+    for dy, x, err, color, mk in ((.155, raw, raw_se, "#555555", "s"),
+                                  (-.155, gain.reduction_calibrated, gain.se, purple, "D")):
+        axes[-1].errorbar(x, y + dy, xerr=err, fmt=mk, color=color, ms=2.8, elinewidth=.85,
+                          mfc="white" if mk == "s" else color, mew=.85)
+    for ax, title in zip(axes[::3], ["(a)  Bias and linearity", "(b)  Pulls and coverage", "(c)  Precision"]):
+        ax.set_title(title, loc="left", fontsize=8, weight="bold", pad=5)
+    handles = [handle(c, mk, label=name, ls="none", ms=4) for name, c, mk in cfg["models"].values()]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.343, 1.002), ncol=2,
+               fontsize=7.7, handlelength=1, columnspacing=1.2)
+    fig.legend(handles=[Line2D([], [], ls="none", marker="s", color="#555555", mfc="white", ms=3.7,
+                               label="Before calibration"),
+                        handle(purple, "D", label="After calibration", ls="none", ms=3.5)],
+               loc="upper right", bbox_to_anchor=(1.005, 1.002), ncol=2, fontsize=7.7, handlelength=1, columnspacing=1)
+    return fig
+
+
 def make(cfg, style, out_root, formats):
     points, lines, pulls, hist, gain, meta = load(cfg)
+    table = validation_table(points, pulls, meta)
     out, written = out_root / cfg["out"], []
     with style.context(), plt.rc_context(RC):
-        for stem, fig in ((cfg["pull_stem"], pull_figure(cfg, pulls, hist, gain, meta)),
+        for stem, fig in ((cfg["validation_stem"], validation_figure(cfg, table, gain)),
+                          (cfg["pull_stem"], pull_figure(cfg, pulls, hist, gain, meta)),
                           (cfg["linearity_stem"], linearity_figure(cfg, points, lines))):
             written += savefig(fig, out, stem, formats)
             plt.close(fig)
     caption = f"""\
-Pulls. {meta['nominal_toys']:,} pseudo-experiments at the nominal spin coefficients, drawn from {meta['held_out_events']:,} held-out events that enter neither the response matrices nor the fit templates. (a) Before and (b) after the linear calibration of each coefficient and model: pull distributions, means and widths. The pull divides the fitted minus the true value by the likelihood-interval uncertainty on the side of the true value. (c) Reduction in the standard deviation of the calibrated estimates with DGPO relative to EveNet f.t., on average {gain.reduction_calibrated.mean():.1f}% ({gain.reduction_raw.mean():.1f}% before calibration). Error bars show one standard deviation. Those on the pull means in (a) and on (c) include the pseudo-experiments and the held-out simulated events, the others only the pseudo-experiments. Response matrices and fit templates are held fixed.
+Main figure. (a) After calibration, a weighted straight line relates the mean fitted shift to the achieved true shift on the validation grid. The median absolute bias uses only the nonzero test shifts. (b) Calibrated pulls and coverage of the likelihood-scan intervals in {meta['nominal_toys']:,} paired nominal pseudo-experiments. The coverage reference is 68.27%. (c) Reduction in the standard deviation relative to fine-tuned EveNet, with both models compared before calibration and both calibrated separately afterwards. The mean reduction changes from {gain.reduction_raw.mean():.1f}% to {gain.reduction_calibrated.mean():.1f}%. Bars show one standard error. Errors on the validation line condition on the calibration and simulated sample. Coverage errors are binomial. Pull means and calibrated reductions include finite source MC statistics. The median absolute bias is descriptive.
+
+Supplementary pulls. {meta['nominal_toys']:,} pseudo-experiments at the nominal spin coefficients, drawn from {meta['held_out_events']:,} held-out events that enter neither the response matrices nor the fit templates. (a) Before and (b) after the linear calibration of each coefficient and model: pull distributions, means and widths. The pull divides the fitted minus the true value by the likelihood-interval uncertainty on the side of the true value. (c) Reduction in the standard deviation of the calibrated estimates with DGPO relative to EveNet f.t., on average {gain.reduction_calibrated.mean():.1f}% ({gain.reduction_raw.mean():.1f}% before calibration). Error bars show one standard deviation. Those on the pull means in (a) and on (c) include the pseudo-experiments and the held-out simulated events, the others only the pseudo-experiments. Response matrices and fit templates are held fixed.
 
 Linearity. Mean fitted shift and bias against the true shift, (a) before and (b) after the calibration, in units of the EveNet f.t. Asimov uncertainty. Requested shifts are 0, ±1.5 and ±3. Points show the achieved shifts, and C_kk can only be lowered. The calibration uses fits without statistical fluctuations at requested shifts of 0, ±1 and ±2. Solid lines are fits to the points shown, dashed lines the ideal response. Error bars show the statistical uncertainty of the pseudo-experiments, {meta['nominal_toys']:,} at zero shift and {meta['shifted_toys']} at each other point. The calibration and this test share the same simulated events."""
-    write_outputs(out, tables={"linearity-source-table.csv": points, "pull-source-table.csv": pulls.reset_index(),
+    write_outputs(out, tables={"validation-source-table.csv": table.reset_index(), "linearity-source-table.csv": points, "pull-source-table.csv": pulls.reset_index(),
                                "precision-source-table.csv": gain.reset_index()},
                   caption=caption, provenance={**meta, "config": cfg})
     return written

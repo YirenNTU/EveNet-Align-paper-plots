@@ -319,10 +319,18 @@ FIGURES["ttbar_reward_ablation_full"] = dict(FIGURES["ttbar_reward_ablation"],
 FIGURES["tau_validation"] = {
     "out": "Ztautau/Spin_Correlation/validation",
     "data": "data/ztautau/validation",
+    "validation_stem": "ztautau-validation",
     "pull_stem": "ztautau-pull-before-after",
     "linearity_stem": "ztautau-linearity-before-after",
     # label, color as printed in the paper's Z->tautau figure, marker
     "models": {"EveNet287": ("EveNet f.t.", "#3a8d8a", "o"),
                "DGPO7500": ("DGPO (combined reward)", "#7d5a8c", "D")},
     "width_in": 508.1 / 72, "pull_height_in": 5.0, "linearity_height_in": 8.0,
+}
+
+FIGURES["tau_ablation"] = {
+    "out": "Ztautau/Spin_Correlation/ablation",
+    "data": "data/ztautau/ablation",
+    "arms": {"DGPO7500": ("Combined 7500", "#7d5a8c", "D"),
+             "Oracle3000": ("Oracle only 3000", "#c25b22", "s")},
 }

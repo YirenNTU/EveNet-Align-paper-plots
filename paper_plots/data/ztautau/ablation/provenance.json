@@ -1,0 +1,17 @@
+{
+  "events": 625055,
+  "manifests": {
+    "epoch287": "da08dd16f93f802660f8218e5c72cce1f5c0f397ed30046cb7a16c19ddd8863a",
+    "step7500": "1b197b8f295773cae45cd52d6349b25eee2d98e49c76009a240b929e39ce578c",
+    "step3000": "747ea689cc6ec8fce7a5f3912af1900d00f0bf91ebf3e49f3a604f12ab3b9ac0"
+  },
+  "seed": 20261123,
+  "bootstrap_replicas": 20,
+  "nominal_toys": 5000,
+  "paired_bootstrap_replicas": 2000,
+  "jackknife_groups": 64,
+  "table_sha256": {
+    "offsets.csv": "8decfa0d96472b3a39217a5ef0403f68d85c6aac07a6a849fe173437838d72c1",
+    "precision.csv": "d0170fff2a873cb513967dcd85d743f80e16b222b65193d50f5f9fa7a932c432"
+  }
+}
