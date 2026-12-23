@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.markers import TICKLEFT, TICKRIGHT
+from matplotlib.patches import Rectangle
 from matplotlib.ticker import MultipleLocator
 from matplotlib.transforms import offset_copy
 
@@ -19,6 +20,7 @@ from figure4_config import (BASELINE, CHECK_BOTTOM, CHECK_HEIGHT, COEFFICIENTS, 
 from figures.common import repo_path, savefig
 from figures.tau_validation import number
 from figures.ztautau_figure4_data import load
+from styles.result_plot import soften
 from styles.style import MM, TAU_B, tau_label
 
 STEM = "Figure4_ztautau"
@@ -49,15 +51,14 @@ def check_bounds(values, errors, bounds):
         raise ValueError(f"Measurement or error bar outside {bounds}")
 
 
-def axes(frame, bounds, spec, label, size=None):
+def axes(frame, bounds, spec, label, layout):
     ax = frame.inset_axes(bounds, transform=frame.transData)
     ax.set(yticks=spec["ticks"], ylim=spec["ylim"])
-    ax.yaxis.set_minor_locator(MultipleLocator(spec["minor"]))
     ax.yaxis.set_major_formatter(number)
     ax.tick_params(labelleft=bool(label))
     if label:
-        frame.text(LAYOUT["ylabel_x"], bounds[1]+bounds[3]/2, label, rotation=90, ha="center",
-                   va="center", linespacing=1.05, fontsize=size or STYLE["typography"]["axes.labelsize"])
+        frame.text(layout["ylabel_x"], bounds[1]+bounds[3]/2, label, rotation=90, ha="center",
+                   va="center", linespacing=1.05, fontsize=layout.get("label_pt", STYLE["typography"]["axes.labelsize"]))
     return ax
 
 
@@ -69,7 +70,8 @@ def draw_points(ax, p, method, key, grid, i):
     line = p.fit_intercept.iloc[0] + p.fit_slope.iloc[0] * extent
     if key == "fitted_shift":
         line += extent
-    ax.plot(extent, line, color=MODELS[method][1], lw=grid["fit_lw"], solid_capstyle="butt")
+    fit_color = soften(MODELS[method][1], grid["fit_alpha"])
+    ax.plot(extent, line, color=fit_color, lw=grid["fit_lw"], solid_capstyle="butt")
     lw = grid["error_lw"]
     _, caps, bars = ax.errorbar(x, p[key], yerr=p.se, ls="none", elinewidth=lw, zorder=3+i,
                                 capsize=grid["cap_pt"]/2, **marker(method, grid["marker_pt"][i]))
@@ -82,44 +84,52 @@ def response(frame, bias):
     grid = LAYOUT["grid"]
     width, height = frame.get_xlim()[1], frame.get_ylim()[1]
     left, bottom = LAYOUT["left"], grid["bottom"]
-    dx, dy = grid["gap"]
-    w = (width-left-LAYOUT["right"]+dx)/len(GRID[0]) - dx
-    h = (height-bottom-grid["top"]+dy)/len(GRID) - dy
+    right, top = width-LAYOUT["right"], height-grid["top"]
+    nrows, ncols = len(GRID), len(GRID[0])
+    w, h = (right-left)/ncols, (top-bottom)/nrows
     low = grid["bias_fraction"]*h
+    # Draw each shared edge once, with continuous dash spacing across the grid.
+    rows = np.linspace(top, bottom, nrows+1)[1:]
+    frame.vlines(np.linspace(left, right, ncols+1)[1:-1], bottom, top, **grid["divider"])
+    frame.hlines(rows[:-1], left, right, **grid["divider"])
+    frame.hlines(rows+low, left, right, **grid["bias_divider"])
+    frame.add_patch(Rectangle((left, bottom), right-left, top-bottom, fill=False,
+                              edgecolor="black", lw=grid["spine_pt"]))
     check_bounds(bias.true_shift, 0, grid["xlim"])
     for key in ("fitted_shift", "bias"):
         check_bounds(bias[key], bias.se, grid[key]["ylim"])
     groups = bias.groupby(["poi", "method"])
     for row, names in enumerate(GRID):
-        y = bottom+(len(GRID)-1-row)*(h+dy)
+        y = rows[row]
         for col, poi in enumerate(names):
-            x = left+col*(w+dx)
+            x = left+col*w
             for key, base, size in (("fitted_shift", y+low, h-low), ("bias", y, low)):
                 spec = grid[key]
                 label = spec["label"]+"\n"+r"[$\sigma_{\mathrm{ref}}$]" if col == 0 else ""
-                ax = axes(frame, (x, base, w, size), spec, label, grid["label_pt"])
+                ax = axes(frame, (x, base, w, size), spec, label, grid)
                 ax.set(xticks=grid["xticks"], xlim=grid["xlim"])
-                ax.xaxis.set_minor_locator(MultipleLocator(grid["xminor"]))
-                ax.spines[:].set_linewidth(grid["spine_pt"])
-                ax.tick_params(which="both", width=grid["spine_pt"])
-                ax.tick_params(labelbottom=key == "bias" and row == len(GRID)-1, length=2.5)
+                ax.set_frame_on(False)
+                ax.minorticks_off()
+                last = key == "bias" and row == nrows-1
+                ax.tick_params(left=col == 0, right=col == ncols-1, top=key == "fitted_shift" and row == 0,
+                               bottom=last, labelbottom=last, length=2.5, width=grid["spine_pt"])
                 if key == "fitted_shift":
-                    ax.spines["bottom"].set_visible(False)
                     ax.plot(grid["xlim"], grid["xlim"], **grid["ideal"])
                     ax.text(0.065, 0.9, tau_label(poi), transform=ax.transAxes, va="top",
                             fontsize=LAYOUT["coefficient_pt"])
                 else:
-                    ax.axhline(0, **grid["ideal"])
+                    ax.axhline(0, **{**grid["ideal"], "lw": spec["zero_lw"]})
                 for i, method in enumerate(MODELS):
                     draw_points(ax, groups.get_group((poi, method)), method, key, grid, i)
-    frame.text((left+width-LAYOUT["right"])/2, 8.5, r"True shift [$\sigma_{\mathrm{ref}}$]",
+    frame.text((left+right)/2, 8.5, r"True shift [$\sigma_{\mathrm{ref}}$]",
                ha="center", va="center", fontsize=STYLE["typography"]["axes.labelsize"])
 
 
 def strip(frame, code, spec):
     left = LAYOUT["left"]
     width = frame.get_xlim()[1]-left-LAYOUT["right"]
-    ax = axes(frame, (left, CHECK_BOTTOM[code], width, CHECK_HEIGHT), spec, spec["label"])
+    ax = axes(frame, (left, CHECK_BOTTOM[code], width, CHECK_HEIGHT), spec, spec["label"], LAYOUT)
+    ax.yaxis.set_minor_locator(MultipleLocator(spec["minor"]))
     x = np.arange(len(COEFFICIENTS))
     ax.set_xlim(-0.5, len(x)-0.5)
     ax.set_xticks(x, [tau_label(k) for k in COEFFICIENTS])

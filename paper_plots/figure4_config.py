@@ -34,11 +34,13 @@ LAYOUT = {
     "coefficient_pt": 8.3, "status_legend_color": "#444444",
     "grid": {
         "spine_pt": 0.5, "ideal": {**GUIDE, "color": "#969696", "lw": 0.68},
-        "gap": (5.5, 6.5), "bottom": 26, "top": 2, "bias_fraction": 0.39, "label_pt": 7.7,
-        "xlim": (-4.2, 4.2), "xticks": (-3, 0, 3), "xminor": 1,
-        "fitted_shift": {"ylim": (-4.6, 4.6), "ticks": (-3, 0, 3), "minor": 1, "label": "Fitted shift"},
-        "bias": {"ylim": (-0.34, 0.34), "ticks": (-0.2, 0, 0.2), "minor": 0.1, "label": "Bias"},
-        "fit_lw": 0.95, "marker_pt": (4, 2.25), "cap_pt": 1.7, "error_lw": 0.68,
+        "divider": {"color": "0.60", "lw": 0.45, "ls": (0, (6, 4))},
+        "bias_divider": {"color": "0.73", "lw": 0.4, "ls": (0, (3, 3))},
+        "bottom": 26, "top": 2, "bias_fraction": 0.39, "label_pt": 7.5, "ylabel_x": 27,
+        "xlim": (-4.2, 4.2), "xticks": (-3, 0, 3),
+        "fitted_shift": {"ylim": (-4.6, 4.6), "ticks": (-3, 0, 3), "label": "Fitted shift"},
+        "bias": {"ylim": (-0.34, 0.34), "ticks": (-0.2, 0, 0.2), "label": "Bias", "zero_lw": 0.53},
+        "fit_lw": 0.85, "fit_alpha": 0.68, "marker_pt": (4.65, 2.12), "cap_pt": 1.7, "error_lw": 0.68,
     },
     "pull": {
         "ylim": (-1.7, 1.7), "ticks": (-1, 0, 1), "minor": 0.5, "ref": 0, "label": "Pull",
