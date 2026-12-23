@@ -10,7 +10,7 @@ cd output/figure4
 pdflatex Figure4_ztautau_revtex.tex
 ```
 
-The artwork is 510 TeX points wide. In the example, set `\parts` to 1 to stack the [legend](Figure4_ztautau_legend.pdf), [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf) and [(c)](Figure4_ztautau_c.pdf) at their native widths with no gaps. Panels (b) and (c) share the coefficient labels in (c). The [layout settings](../../figure4_config.py) use the typography and print dimensions of Figures 2 and 3.
+The artwork is 510 TeX points wide. In the example, set `\parts` to 1 to stack the [legend](Figure4_ztautau_legend.pdf), [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf), [(c)](Figure4_ztautau_c.pdf) and [(d)](Figure4_ztautau_d.pdf) at their native widths with no gaps. Panels (b) through (d) share the coefficient labels in (d). The [layout settings](../../figure4_config.py) use the typography and print dimensions of Figures 2 and 3.
 
 ## Frozen inputs
 
@@ -22,11 +22,15 @@ For each method and coefficient, the calibration uses `expected_shift` against `
 
 The measured shift is (`toy_shift` − offset)/slope with standard error `toy_se`/|slope|. Subtracting the achieved shift gives the bias. The exported `fit_intercept` and `fit_slope` describe the weighted residual line. Add one to this slope for the fitted-shift line. Both lines stop at the achieved limits. Paired whiskers meet at the true shift, with EveNet caps on the left and DGPO caps on the right. Only downward injections and zero are available for C_kk.
 
-### (b) [Calibrated pulls](calibrated-pulls.csv) and [coverage](coverage.csv)
+### (b) [Pull means and whisker endpoints](pull-whiskers.csv)
 
-The pull uses the likelihood-interval uncertainty toward the truth. The pull mean error includes finite held-out MC statistics. The width error uses only toy statistics. For nominal coverage fraction p and N nominal pseudo-experiments from the manifest, the plotted percentage is 100p and its standard error is 100√(p(1−p)/N). The reference is 68.27%.
+The pull uses the likelihood-interval uncertainty toward the truth. Each coefficient has two EveNet f.t. entries followed by two DGPO entries. Within each pair, dashed whiskers show the uncalibrated result and solid whiskers the calibrated result. The marker is the mean pull. Each whisker extends one standard deviation of the pull distribution on either side of the mean. The light gray band spans −1 to +1. The [calibrated summary](calibrated-pulls.csv) retains the standard errors of the mean and width for reference. Neither error sets a whisker length.
 
-### (c) [Uncertainty reduction](precision.csv)
+### (c) [Calibrated coverage](coverage.csv)
+
+For nominal coverage fraction p and N nominal pseudo-experiments from the manifest, the plotted percentage is 100p and its standard error is 100√(p(1−p)/N). The reference is 68.27%.
+
+### (d) [Uncertainty reduction](precision.csv)
 
 The dashed curve uses 100(1 − SD_DGPO/SD_EveNet). The solid curve divides each SD by the corresponding calibration slope before forming the ratio. Only the calibrated reduction has a tabulated standard error, combining the toy and finite held-out MC components in quadrature. Lines connect categorical measurements as a visual guide. The response matrices and templates remain fixed. The C_nr and C_rn injections are coupled.
 

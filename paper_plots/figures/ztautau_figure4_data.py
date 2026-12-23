@@ -1,10 +1,10 @@
-"""Select the calibrated response and pulls, then compare precision before and after calibration."""
+"""Select the calibrated response and coverage, and compare pulls and precision across calibrations."""
 import numpy as np
 import pandas as pd
 
 from figure4_config import COEFFICIENTS, MODELS, PROVENANCE_SHA256, VALIDATION
 from figures.common import repo_path, sha256
-from figures.tau_validation import load as load_validation
+from figures.tau_validation import VERSIONS, load as load_validation
 
 
 def load():
@@ -33,10 +33,13 @@ def load():
     if (bias.loc[bias.poi == "C_kk", "true_shift"] > 0).any():
         raise ValueError("Unexpected upward injection for C_kk")
 
-    index = pd.MultiIndex.from_product([COEFFICIENTS, MODELS], names=["poi", "method"])
-    calibrated = pulls.loc["calibrated"].reorder_levels(index.names).loc[index].reset_index()
-    coverage = calibrated[["poi", "method"]].copy()
-    p = calibrated.pop("coverage")
+    index = pd.MultiIndex.from_product([COEFFICIENTS, MODELS, VERSIONS], names=["poi", "method", "version"])
+    pulls = pulls.reorder_levels(index.names).loc[index]
+    if not (pulls.width > 0).all():
+        raise ValueError("Pull widths must be positive")
+    calibrated = pulls.xs("calibrated", level="version")
+    coverage = calibrated[["coverage"]].reset_index()
+    p = coverage.pop("coverage")
     coverage["nominal_toys"] = nominal
     coverage["coverage_pct"] = 100 * p
     coverage["se_pct"] = 100 * np.sqrt(p * (1 - p) / nominal)
@@ -44,4 +47,4 @@ def load():
     gain = precision.loc[COEFFICIENTS].drop(columns="sigma_ref")
     np.testing.assert_allclose(gain.se, np.hypot(gain.se_toy, gain.se_mc), rtol=1e-10)
     np.testing.assert_allclose(calibrated.mean_se, np.hypot(calibrated.mean_se_toy, calibrated.mean_se_mc))
-    return bias, calibrated, coverage, gain
+    return bias, pulls.drop(columns="coverage"), coverage, gain

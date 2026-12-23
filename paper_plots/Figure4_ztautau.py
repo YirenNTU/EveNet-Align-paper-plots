@@ -14,7 +14,8 @@ from matplotlib.ticker import MultipleLocator
 from matplotlib.transforms import offset_copy
 
 from config import BASE_STYLE
-from figure4_config import BASELINE, COEFFICIENTS, COMBINED, GRID, GROUP, LAYOUT, MODELS, PRINT, STYLE
+from figure4_config import (BASELINE, CHECK_HEIGHT, CHECK_MARGINS, COEFFICIENTS, COMBINED,
+                            GRID, GROUP, LAYOUT, MODELS, PRINT, STYLE)
 from figures.common import repo_path, savefig
 from figures.tau_validation import number
 from figures.ztautau_figure4_data import load
@@ -35,7 +36,7 @@ def legend(frame):
                for method, size in zip(MODELS, LAYOUT["measurements"]["marker_pt"])]
     handles.append(Line2D([], [], label="Ideal response", **LAYOUT["guide"]))
     for key in ("uncalibrated", "calibrated"):
-        handles.append(Line2D([], [], color=DGPO_COLOR, label=key.capitalize()+" (c)",
+        handles.append(Line2D([], [], color="0.25", label=key.capitalize(),
                               **LAYOUT["precision"][key]))
     frame.legend(handles=handles, loc="center", ncols=len(handles), fontsize=PRINT["legend_pt"],
                  **{**STYLE["legend_style"], "handlelength": 1.95, "columnspacing": 1.25})
@@ -124,26 +125,34 @@ def strip(frame, base, height, spec, labels=False):
         if boundary == len(TAU_B):
             rule = {**rule, **LAYOUT["polarization_boundary"]}
         ax.axvline(boundary-0.5, **rule)
-    ax.axhline(spec["ref"], **LAYOUT["guide"])
+    ax.axhline(spec["ref"], **{**LAYOUT["guide"], **spec.get("guide", {})})
     return ax, x
 
 
-def diagnostics(frame, pulls, coverage):
-    cfg, style = LAYOUT["checks"], LAYOUT["measurements"]
-    rows = [(pulls, "mean", "mean_se"), (pulls, "width", "width_se"), (coverage, "coverage_pct", "se_pct")]
-    h = (frame.get_ylim()[1]-cfg["top"]-cfg["bottom"])/len(rows)
-    for j, (data, key, error) in enumerate(reversed(rows)):
-        ax, x = strip(frame, cfg["bottom"]+j*h, h, cfg[key])
-        if j:
-            ax.spines["bottom"].set_visible(False)
-        if key == "width":
-            ax.yaxis.set_major_formatter("{x:.2f}")
-        check_bounds(data[key], data[error], cfg[key]["ylim"])
-        for i, method in enumerate(MODELS):
-            p = data.loc[data.method == method].set_index("poi").loc[COEFFICIENTS]
-            ax.errorbar(x+(2*i-1)*cfg["offset"], p[key], yerr=p[error], ls="none",
-                        elinewidth=style["error_lw"], capsize=style["cap_pt"],
-                        **marker(method, style["marker_pt"][i]))
+def pull_summary(frame, pulls):
+    spec, style = LAYOUT["pull"], LAYOUT["measurements"]
+    ax, x = strip(frame, CHECK_MARGINS[1], CHECK_HEIGHT, spec)
+    ax.axhspan(*spec["band"], color=spec["shade"], lw=0, zorder=-1)
+    check_bounds(pulls["mean"], pulls.width, spec["ylim"])
+    for i, method in enumerate(MODELS):
+        for version, offsets in spec["offsets"].items():
+            p = pulls.xs((method, version), level=("method", "version")).loc[COEFFICIENTS]
+            # Only the vertical strokes encode calibration. The marker series has no line.
+            _, _, bars = ax.errorbar(x+offsets[i], p["mean"], yerr=p.width, ls="none",
+                                     elinewidth=style["error_lw"], capsize=style["cap_pt"],
+                                     **marker(method, style["marker_pt"][i]))
+            bars[0].set_linestyle(spec["whiskers"][version])
+
+
+def coverage_summary(frame, coverage):
+    spec, style = LAYOUT["coverage"], LAYOUT["measurements"]
+    ax, x = strip(frame, CHECK_MARGINS[1], CHECK_HEIGHT, spec)
+    check_bounds(coverage.coverage_pct, coverage.se_pct, spec["ylim"])
+    for i, method in enumerate(MODELS):
+        p = coverage.loc[coverage.method == method].set_index("poi").loc[COEFFICIENTS]
+        ax.errorbar(x+(2*i-1)*spec["offset"], p.coverage_pct, yerr=p.se_pct, ls="none",
+                    elinewidth=style["error_lw"], capsize=style["cap_pt"],
+                    **marker(method, style["marker_pt"][i]))
 
 
 def precision(frame, gain):
@@ -172,8 +181,9 @@ def render(out, bias, pulls, coverage, gain):
             frame.text(1.5, height-2.7, f"({key})", weight="bold", fontsize=PRINT["letter_pt"], va="top")
     legend(frames["legend"])
     response(frames["a"], bias)
-    diagnostics(frames["b"], pulls, coverage)
-    precision(frames["c"], gain)
+    pull_summary(frames["b"], pulls)
+    coverage_summary(frames["c"], coverage)
+    precision(frames["d"], gain)
     savefig(fig, out, STEM, ("pdf", "png"))
     for key, frame in frames.items():
         for other in frames.values():
@@ -192,7 +202,9 @@ def main():
     with BASE_STYLE.context(), plt.rc_context(STYLE["typography"]):
         render(out, bias, pulls, coverage, gain)
     bias.to_csv(out / "calibrated-response.csv", index=False)
-    pulls.to_csv(out / "calibrated-pulls.csv", index=False)
+    pulls.xs("calibrated", level="version").to_csv(out / "calibrated-pulls.csv")
+    whiskers = pulls[["mean", "width"]]
+    whiskers.assign(low=pulls["mean"]-pulls.width, high=pulls["mean"]+pulls.width).to_csv(out / "pull-whiskers.csv")
     coverage.to_csv(out / "coverage.csv", index=False)
     gain.to_csv(out / "precision.csv")
     for source in repo_path("manuscript/figure4").glob(f"{STEM}_*.tex"):
