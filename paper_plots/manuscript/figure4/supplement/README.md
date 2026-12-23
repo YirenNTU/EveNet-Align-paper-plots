@@ -1,4 +1,4 @@
-# Figure 4 · Tau directions and spin measurements
+# Supplement · Archived tau directions and spin measurements
 
 [Combined figure](Figure4_ztautau.pdf) · [600 dpi preview](Figure4_ztautau.png) · [Caption](Figure4_ztautau_caption.tex) · [REVTeX example](Figure4_ztautau_revtex.tex)
 
@@ -7,16 +7,16 @@
 From `paper_plots`, use the dependencies in `requirements.txt` and run
 
 ```sh
-python3 Figure4_ztautau.py --output output/figure4
+python3 Figure4_ztautau_supplement.py --output output/figure4/supplement
 ```
 
-The script reads the existing evaluation files and writes vector PDFs, 600 dpi PNGs and the tables underlying the panels. `figure4_config.py` controls the print layout, axes, checkpoints and sample choices. `figures/ztautau_figure4_data.py` validates the input tables. The visual settings come from Figures 2 and 3.
+The script reads the existing evaluation files and writes vector PDFs, 600 dpi PNGs and the tables underlying the panels. `figure4_supplement_config.py` controls the print layout, axes, checkpoints and sample choices. `figures/ztautau_supplement_data.py` validates the input tables. The visual settings come from Figures 2 and 3.
 
 Run pdfLaTeX on `Figure4_ztautau_revtex.tex` in the output directory to proof the figure at 510 TeX points. Set `\parts` to 1 to assemble the [legend](Figure4_ztautau_legend.pdf) and panels [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf) and [(c)](Figure4_ztautau_c.pdf) separately. The model legend spans the top. The left column stacks (a) and (b). The nine histories in (c) span the right column. All six histograms in (b) and all nine histories in (c) have square frames.
 
 | REVTeX `\layoutchoice` | Figure 4 | Panel (b) | Scope |
 | --- | --- | --- | --- |
-| 0 (main text) | [TV](Figure4_ztautau.pdf) | [Both channels](Figure4_ztautau_b.pdf) | Hadronic (π, ρ) above leptonic (e, μ), with the decays below each row |
+| 0 (historical) | [TV](Figure4_ztautau.pdf) | [Both channels](Figure4_ztautau_b.pdf) | Hadronic (π, ρ) above leptonic (e, μ), with the decays below each row |
 | 1 (A) | [Full](Figure4_ztautau_full.pdf) | [Side labels](Figure4_ztautau_b_full.pdf) | Same six distributions, with a shared horizontal axis label |
 | 2 (B) | [Compact](Figure4_ztautau_compact.pdf) | [Two columns](Figure4_ztautau_b_compact.pdf) | Both decay groups, fixed P = +1 |
 | 3 | [Binned W₁](Figure4_ztautau_w1.pdf) | [Both channels](Figure4_ztautau_b_w1.pdf) | Same histograms as the main text, with bin-center distances |
@@ -29,9 +29,9 @@ Each column in the main layout uses one polarization (−1, +0.5 or +1). The two
 
 [Precision overview](precision-overview.csv) retains all 35 checkpoints, including update zero (EveNet f.t., epoch 287). The uncertainty reduction for each observable is 100 times one minus the ratio to its own initial fitted uncertainty. The lines summarize the components at each update. The bands cover the full minimum to maximum across the components at that update. They have no statistical confidence level.
 
-The [selection table](../../data/ztautau/selection/selection.csv) covers 34 positive checkpoints. The sum of the ranks for lower four-dimensional angular FPD and higher median spin-correlation uncertainty reduction is lowest at 7,500 updates. The validation median there is 5.498%. The selection rule was adopted after viewing an earlier holdout result at 17,000 updates. Only validation quantities enter the ranks.
+The [selection table](../../../data/ztautau/selection/selection.csv) covers 34 positive checkpoints. The sum of the ranks for lower four-dimensional angular FPD and higher median spin-correlation uncertainty reduction is lowest at 7,500 updates. The validation median there is 5.498%. The selection rule was adopted after viewing an earlier holdout result at 17,000 updates. Only validation quantities enter the ranks.
 
-Open diamonds and label percentages in (a) and (c) show [holdout results](holdout.csv) at step 7,500 on 625,055 events. Both arms use the matched holdout sample with its own epoch-287 reference. The [manifest](../../data/ztautau/final_improvement/provenance.json) records zero overlap with training, monitoring and historical validation. The holdout measurements do not enter the curves or bands.
+Open diamonds and label percentages in (a) and (c) show [holdout results](holdout.csv) at step 7,500 on 625,055 events. Both arms use the matched holdout sample with its own epoch-287 reference. The [manifest](../../../data/ztautau/final_improvement/provenance.json) records zero overlap with training, monitoring and historical validation. The holdout measurements do not enter the curves or bands.
 
 | Observable | Validation at 7,500 | Holdout at 7,500 |
 | --- | ---: | ---: |
@@ -39,7 +39,7 @@ Open diamonds and label percentages in (a) and (c) show [holdout results](holdou
 | Median of nine spin-correlation reductions | +5.50% | +3.41% |
 | Legacy concurrence uncertainty reduction | +5.46% | +4.45% |
 
-The loader checks the selection and fit table hashes, reconstructs the ranks and verifies the [endpoint ratios](../../data/ztautau/final_improvement/source-table.csv). Each coefficient uses the mean absolute upward and downward error. The legacy concurrence uses rounded processor output. Both holdout density matrices have negative minimum eigenvalues and the joint covariance is unavailable. The concurrence result is a diagnostic only.
+The loader checks the selection and fit table hashes, reconstructs the ranks and verifies the [endpoint ratios](../../../data/ztautau/final_improvement/source-table.csv). Each coefficient uses the mean absolute upward and downward error. The legacy concurrence uses rounded processor output. Both holdout density matrices have negative minimum eigenvalues and the joint covariance is unavailable. The concurrence result is a diagnostic only.
 
 The [two matched angular evaluations](concurrence.csv) are retained for reference. The loader still checks the unbinned W₁ of the polar-angle offset against the source table and verifies the histogram counts including tails. Only updates 0 and 17,000 have this matched angular evaluation.
 

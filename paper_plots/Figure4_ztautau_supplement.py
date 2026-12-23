@@ -1,4 +1,4 @@
-"""Draw Figure 4 and its independently placeable REVTeX components."""
+"""Draw the archived spin diagnostics and their independently placeable REVTeX components."""
 import argparse
 import json
 from pathlib import Path
@@ -16,10 +16,10 @@ from matplotlib.patches import Patch
 from matplotlib.ticker import MultipleLocator
 
 from config import BASE_STYLE
-from figure4_config import (BIAS, CORRELATIONS, INJECTIONS, LAYOUT, MARKERS, OBSERVABLES,
+from figure4_supplement_config import (BIAS, CORRELATIONS, INJECTIONS, LAYOUT, MARKERS, OBSERVABLES,
                             OVERLAP, PRINT, RUNS, STYLE)
 from figures.common import figsize, repo_path, signed
-from figures.ztautau_figure4_data import holdout, load, polarization
+from figures.ztautau_supplement_data import holdout, load, polarization
 from styles.style import MM, tau_label
 
 STEM = "Figure4_ztautau"
@@ -311,7 +311,7 @@ def supplements(out, shapes, metrics, fits):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=repo_path("output/figure4"))
+    parser.add_argument("--output", type=Path, default=repo_path("output/figure4/supplement"))
     out = parser.parse_args().output
     out.mkdir(exist_ok=True, parents=True)
     points, fits, history, overview = load()
@@ -325,7 +325,7 @@ def main():
     points.to_csv(out / "concurrence.csv")
     fits.to_csv(out / "injections.csv", index=False)
     history.to_csv(out / "spin-reductions.csv")
-    for source in repo_path("manuscript/figure4").glob("*.tex"):
+    for source in repo_path("manuscript/figure4/supplement").glob("*.tex"):
         if source.parent != out.resolve():
             copyfile(source, out / source.name)
     with BASE_STYLE.context(), plt.rc_context(STYLE["typography"]):

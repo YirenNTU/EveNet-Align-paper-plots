@@ -4,7 +4,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from figure4_config import (BIAS, CORRELATIONS, FINAL_STEP, HISTORY, HOLDOUT, INJECTIONS,
+from figure4_supplement_config import (BIAS, CORRELATIONS, FINAL_STEP, HISTORY, HOLDOUT, INJECTIONS,
                             OBSERVABLES, OFFSETS, OVERLAP, POLARIZATIONS, RUNS)
 from figures.common import repo_path, sha256
 from figures.tau_history import load as load_history
