@@ -25,13 +25,13 @@ The [DGPO](../../data/ttbar/ablation/reward-split-30-70/locked-selection.json) a
 |---|---:|---|---:|---:|---:|---:|
 | Population | 1,300 | Step 50 | 0.361 | 0.16% | 1.92% | 14/16 |
 | Oracle | 2,900 | Epoch 21 | 5.468 | 4.57% | 4.89% | 16/16 |
-| Hybrid | 4,800 | Step 20 | 0.609 | 2.91% | 4.45% | 16/16 |
+| Combined | 4,800 | Step 20 | 0.609 | 2.91% | 4.45% | 16/16 |
 
 The last four columns refer to DGPO. The two medians use different samples and the same leading-top observable.
 
 ## Evaluation
 
-[Leading-top bins](leading-top-bins.csv) in (b) use the 26,789 selected evaluation events. The upper curves share the MC-neutrino denominator. The lower curves use the matched EveNet f.t. uncertainty in each bin. The hybrid curve is also checked against the independent per-bin export for step 4,800.
+[Leading-top bins](leading-top-bins.csv) in (b) use the 26,789 selected evaluation events. The upper curves share the MC-neutrino denominator. The lower curves use the matched EveNet f.t. uncertainty in each bin. The curve for the combined reward is also checked against the independent per-bin export for step 4,800. The trajectory and bin tables retain the source key `hybrid` for this curve.
 
 The [heatmap](heatmap.csv) in (c) shows all seven methods. [Unrounded checks](validation.csv) compare every recomputed value to the upstream evaluation table. FPD uses the 39,440 events before cuts. W₁ and unfolding use the selected events. The epoch-115 reference uses 4,096-event chunks for DGPO and Scratch and 2,048 for PIDM. Scratch appears only in (c), with a dash for no preference guidance.
 

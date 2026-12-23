@@ -14,7 +14,7 @@ from matplotlib.patches import Patch
 from matplotlib.ticker import LogLocator, MultipleLocator, NullFormatter
 
 from config import BASE_STYLE
-from figure3_config import BINS, LAYOUT, OBS, STEP_MODELS, STYLE, X_METRIC
+from figure3_config import BINS, LAYOUT, OBS, STEP_LABELS, STYLE, X_METRIC
 from figures.common import figsize, repo_path, signed
 from figures.ttbar_figure3_data import load
 
@@ -24,11 +24,11 @@ STEM = "Figure3_ttbar"
 def legend(ax):
     handles = []
     stroke = STYLE["swatch_outline"]
-    for model in STEP_MODELS:
+    for model, label in STEP_LABELS.items():
         color = STYLE["colors"][model]
         edge = np.array(to_rgb(color)) * stroke["brightness"]
-        handles.append(Patch(facecolor=color, edgecolor=edge, linewidth=stroke["width_pt"]))
-    ax.legend(handles, [STYLE["labels"][m] for m in STEP_MODELS], loc="center", ncols=len(handles),
+        handles.append(Patch(label=label, facecolor=color, edgecolor=edge, linewidth=stroke["width_pt"]))
+    ax.legend(handles=handles, loc="center", ncols=len(handles),
               fontsize=LAYOUT["key_pt"], **STYLE["legend_style"])
 
 
@@ -118,7 +118,7 @@ def differential(frame, bins):
     for i, label in enumerate(masses):
         top.text((i+0.5)/len(masses), 0.91, label, ha="center", va="center",
                  transform=top.transAxes, fontsize=spec["label_pt"])
-    for model in STEP_MODELS:
+    for model in STEP_LABELS:
         kw = dict(edges=edges, baseline=None, color=STYLE["colors"][model], lw=spec["linewidth"])
         ratio = bins[f"ratio_{model}_to_mcnu"]
         assert ratio.between(*spec["ratio_ylim"], inclusive="neither").all()

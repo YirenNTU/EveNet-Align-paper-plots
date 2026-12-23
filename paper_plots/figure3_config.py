@@ -15,10 +15,13 @@ SCRATCH = {"arm": "scratch", "label": "Scratch", "guidance": "—"}
 RUNS = {
     "Population": ("Classifier", "classifier", "classifier", "velocity"),
     "Oracle": ("p4 (MC truth)", "truth", "truth", "b1"),
-    "Hybrid": ("Classifier + p4", "hybrid", "nominal", "c2"),
+    "Combined": ("Classifier + p4", "hybrid", "nominal", "c2"),
 }
-STEP_MODELS = ["pretrained", *(v[1] for v in RUNS.values())]
 STYLE = {**FIGURE2, "labels": {**FIGURE2["labels"], "pretrained": "EveNet f.t."}}
+STEP_LABELS = {
+    "pretrained": STYLE["labels"]["pretrained"],
+    **{spec[1]: f"DGPO ({guidance.lower()} reward)" for guidance, spec in RUNS.items()},
+}
 OBS = "pt_t1"
 X_METRIC = {
     "metric": "fpd", "column": "fpd_ratio", "label": "Relative FPD",
