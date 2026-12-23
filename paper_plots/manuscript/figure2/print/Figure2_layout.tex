@@ -1,0 +1,19 @@
+% Requires graphicx. Set \FigureTwoPath before loading to use a subdirectory.
+\providecommand{\FigureTwoPath}{.}
+\newcommand{\FigTwoPart}[1]{\includegraphics{\FigureTwoPath/Figure2_#1.pdf}}
+\providecommand{\FigTwoLegend}{legend}
+\newcommand{\FigTwoLayout}[1]{%
+  \begingroup
+  \setbox0=\hbox{\FigTwoPart{c}}%
+  \vbox{\offinterlineskip
+    \ifnum#1=1
+      \hbox to \wd0{\hfil\FigTwoPart{\FigTwoLegend}\hfil}%
+      \kern 2.5mm
+    \fi
+    \hbox to \wd0{\FigTwoPart{a}\hfil\FigTwoPart{b}}%
+    \kern 3.0mm
+    \box0
+  }%
+  \endgroup}
+\newcommand{\FigTwoArtwork}{\FigTwoLayout{1}}
+\newcommand{\FigTwoPanels}{\FigTwoLayout{0}}

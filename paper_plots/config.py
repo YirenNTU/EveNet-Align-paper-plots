@@ -244,6 +244,60 @@ FIGURES["toy_coverage"] = {
     "fig_in": (9.5, 6.8),      # printed at 88 mm
 }
 
+# Full-width inference figure. Reuse the original event binning and coverage definitions.
+FIGURES["toy_preferences"] = {
+    **FIGURES["toy_normalized_conditional"],
+    "out": "toy/preferences",
+    "stem": "toy-preferences",
+    "coverage": FIGURES["toy_coverage"],
+    "metrics": "data/toy/v9/preference-metrics.csv",
+    "summary": FIGURES["toy_unfolded_per_bin"]["data"],
+    "evaluation": "data/toy/v9/eval-step15000.json",
+    "wasserstein": "data/toy/v9/w1-cos-omega.json",
+    "step": 15000,
+    "nominal_xi": 0.5,
+    "bootstrap": {"draws": 5000, "seed": 1451},
+    "labels": {"target": "Exact posterior", "pretrained": "Pretrained", "classifier": "Population only",
+               "truth": "Oracle only", "hybrid": "Hybrid"},
+    "colors": {**_TOY_COMMON["colors"], "pretrained": "#797979", "classifier": "#008669"},
+    "typography": {"axes.labelsize": 8.5, "legend.fontsize": 7.6, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5,
+                   "axes.spines.top": True, "axes.spines.right": True, "axes.linewidth": 0.7,
+                   "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True,
+                   "xtick.major.size": 3, "ytick.major.size": 3, "xtick.minor.size": 1.6, "ytick.minor.size": 1.6,
+                   "xtick.major.pad": 2.8, "ytick.major.pad": 2.8, "axes.labelpad": 3.0},
+    "precision_limits": (26, 45),
+    "injection_markers": {0.3: "o", 0.5: "s", 0.7: "^"},
+    # Metric, axis label, display multiplier, limits, major tick interval.
+    "diagnostics": [
+        ("bias", r"Bias [$10^{-3}$]", 1000, (-5.5, 14.5), 4),
+        ("pull_mean", "Pull mean", 1, (-0.095, 0.35), 0.1),
+        ("pull_width", "Pull width", 1, (0.865, 1.075), 0.05),
+        ("coverage", "Coverage [%]", 100, (62, 75.5), 4),
+    ],
+    "primary": "C",
+    # Axes bounds are (left, bottom, width, height) in figure fractions.
+    "layouts": {
+        "A": {
+            "size_mm": (179.25, 129), "distribution": "grid",
+            "a": (0.071, 0.574, 0.43, 0.36), "b": (0.662, 0.574, 0.325, 0.36),
+            "c": (0.135, 0.087, 0.852, 0.355),
+            "letter_x": (0.006, 0.525, 0.006),
+        },
+        "B": {
+            "size_mm": (179.25, 161), "distribution": "overlay", "column_pt": 57,
+            "a": (0.071, 0.712, 0.916, 0.234), "b": (0.135, 0.423, 0.852, 0.186),
+            "c": (0.135, 0.07, 0.852, 0.254),
+            "letter_x": (0.006, 0.006, 0.006),
+        },
+        "C": {
+            "size_mm": (179.25, 139), "distribution": "rows", "column_pt": 50,
+            "a": (0.168, 0.551, 0.353, 0.402), "b": (0.521, 0.551, 0.466, 0.402),
+            "c": (0.135, 0.081, 0.852, 0.339),
+            "letter_x": (0.006, 0.527, 0.006),
+        },
+    },
+}
+
 # ------------------------------------------------------------------ Z->tautau polarized bias test (2026-12-10)
 # User 2026-12-10: replaces the ttbar m_tt stress test in the paper; the 10-bin signed cos(theta_k) shape is the
 # main bias evidence, the fitted B_k / C_kk a table. Paper palette: MC reference black dashed, pretrained grey,

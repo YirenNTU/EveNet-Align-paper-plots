@@ -1,0 +1,17 @@
+% Compile with pdflatex from the directory containing this example.
+\documentclass[reprint,amsmath,amssymb,aps]{revtex4-2}
+\usepackage{graphicx}
+% For a manuscript in another directory, set \FigureTwoPath to the panel directory.
+\newcommand{\FigureTwoPath}{.}
+% Uncomment to add darker borders to the five swatches.
+% \newcommand{\FigTwoLegend}{legend_outlined}
+\input{\FigureTwoPath/Figure2_layout.tex}
+\begin{document}
+\setcounter{figure}{1}
+\begin{figure*}[t]
+  \centering
+  \resizebox{\linewidth}{!}{\FigTwoArtwork}
+  \IfFileExists{Figure2_caption.tex}{\input{Figure2_caption.tex}}{\input{../Figure2_caption.tex}}
+  \label{fig:toy_conditional}
+\end{figure*}
+\end{document}

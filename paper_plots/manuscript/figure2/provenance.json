@@ -1,0 +1,21 @@
+{
+  "inputs": {
+    "fresh-coverage-step15000-perfect.json": "95bc4a04003e7b287be80b9a7200f37cb08d658c1e144b1a981c728444bc816e",
+    "fresh-coverage-step15000-S1.json": "630550598fee8ace6598c1fe9f94ac0fee8dc64cb0687477c1ef1687e76e73d7",
+    "fresh-coverage-step15000-classifier_only.json": "dac89a09375b8e28178a51f55085d71eaa6bb134c6d5949b4546a2f040982d52",
+    "fresh-coverage-step15000-oracle_only.json": "6381668addea7c4109a3f47172feac558da152c51f0544ad667e2c51a9c10a8e",
+    "fresh-coverage-step15000-oracle30.json": "7f80231a153db5513f8b9161425099142fa5175d45e8c718745d1764bb1a86af",
+    "conditional-events.npz": "55b92a1d84027339620a49d1d8acf54fa22a9a0d29b6c530a861afb79c68e7fe",
+    "conditional-width.npz": "9fce29029345b0b472d53ca556d9ea7b2d0084b4129c696e5770d45ed33599b3",
+    "eval-step15000.json": "3e636192b9345fcfb941f9958bc6bd231b082c26ef0fb17645d1361d56bc8d1f",
+    "preference-metrics.csv": "703a7799db94ab29f5dfd98d6008f31ad77c230f808e65909178add06dfd9f96",
+    "w1-cos-omega.json": "dcc2aba1be3950fe12aa7c53bc9e9de32626e8b55418109e4908bb2d1deef732",
+    "poi-toys-summary.json": "91dae2da0dfd061865722321e6be953e947067345b545e77684d948990054755"
+  },
+  "step": 15000,
+  "bootstrap": {
+    "draws": 5000,
+    "seed": 1451
+  },
+  "nominal_xi": 0.5
+}
