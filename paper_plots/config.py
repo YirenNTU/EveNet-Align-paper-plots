@@ -312,3 +312,16 @@ FIGURES["ttbar_ablation"] = dict(FIGURES["ttbar_method_split"],
     out="ttbar/Unfolded_Uncertainty/method_comparison_scorecard", stem="ttbar-method-comparison-scorecard")
 FIGURES["ttbar_reward_ablation_full"] = dict(FIGURES["ttbar_reward_ablation"],
     out="ttbar/Unfolded_Uncertainty/reward_ablation_scorecard", stem="ttbar-reward-ablation-scorecard")
+
+
+# Pull and linearity tests on held-out events (paper Figs. ztautau_validation and ztautau_linearity)
+FIGURES["tau_validation"] = {
+    "out": "Ztautau/Spin_Correlation/validation",
+    "data": "data/ztautau/validation",
+    "pull_stem": "ztautau-pull-before-after",
+    "linearity_stem": "ztautau-linearity-before-after",
+    # label, color as printed in the paper's Z->tautau figure, marker
+    "models": {"EveNet287": ("EveNet f.t.", "#3a8d8a", "o"),
+               "DGPO7500": ("DGPO (combined reward)", "#7d5a8c", "D")},
+    "width_in": 508.1 / 72, "pull_height_in": 5.0, "linearity_height_in": 8.0,
+}

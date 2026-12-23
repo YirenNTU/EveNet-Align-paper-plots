@@ -28,6 +28,19 @@
 | `data/ztautau/polarization-bias/overlap-bootstrap.json` | `d05461c1bfe7ec16` | 2,000 paired event draws, seed 42, common overlap selection. |
 | `data/ztautau/polarization-bias/provenance.json` | `d7895db2ec32dc38` | Checkpoint identities, event and input hashes, and half-sample optimizer retry. |
 
+## Z → ττ pull and linearity tests
+
+[Definitions and limits](ztautau/validation/README.md). Written by `prepare/export_tau_validation.py`.
+
+| File | SHA-256 (first 16) | Source |
+| --- | --- | --- |
+| `data/ztautau/validation/pulls.csv` | `2cebe4ba22bbe387` | Pull mean, width and coverage, 5,000 nominal pseudo-experiments. |
+| `data/ztautau/validation/pull-histograms.csv` | `9d50bf0025c90da1` | Binned pulls before and after calibration. |
+| `data/ztautau/validation/linearity-points.csv` | `960409e456bf95bf` | Fitted against true shift, calibration and test points. |
+| `data/ztautau/validation/calibration.csv` | `346b39ed8d7dc37a` | Offset and slope from fits without statistical fluctuations. |
+| `data/ztautau/validation/precision.csv` | `026252fe69e531d4` | Spread of the estimates and its reduction with DGPO. |
+| `data/ztautau/validation/provenance.json` | `36b7b846390d92d2` | Checkpoints, sample sizes, seed and digests. |
+
 ## Synthetic toy (toy v9)
 
 Frozen on 2026-12-10. Protocol: `Ztautau/ml_pipeline/experiments/dgpo_toy/UNDERCONSTRAINED_PROTOCOL.md` (Toy v9 sections). Run: `Ztautau/ml_pipeline/artifacts/dgpo_toy/mirror_s3_v9_data16384_kin_plr5e-4_clr5e-5_s15000`, one seed, policy step 15,000.

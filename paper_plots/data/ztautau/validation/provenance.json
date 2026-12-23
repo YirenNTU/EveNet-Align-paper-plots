@@ -1,0 +1,29 @@
+{
+ "checkpoints": {
+  "EveNet287": "EveNet f.t., epoch 287",
+  "DGPO7500": "DGPO with combined reward, 7,500 updates"
+ },
+ "held_out_events": 625055,
+ "nominal_toys": 5000,
+ "calibration_nominal_toys": 1000,
+ "shifted_toys": 200,
+ "toy_seed": 652735,
+ "pull_histogram": {
+  "low": -4,
+  "high": 4,
+  "bins": 32
+ },
+ "study_inputs_sha256": {
+  "toys.parquet": "070add416c5170e5b66ace1afd582d5211033e1b252a945ab9b30fe7a44fed8f",
+  "expectation.parquet": "fa370a3b754bb7182404c2ddf77017a8c48da8144f7a12dfc4912c63d9abe517",
+  "truth.npz": "c119e479c0447182bf76c89647ba8234b8373db16ae16e5562355dd23364cd95",
+  "mc_est.npy": "6be8ef642630e4997b173cff21b1658c1096e78b8b35faaed8cb70b5237a1025"
+ },
+ "table_sha256": {
+  "linearity-points.csv": "960409e456bf95bf81ea0c4f2db7d6775357abd216d8af11ef8389409f7a13ee",
+  "calibration.csv": "346b39ed8d7dc37ae39e642194b8751eb0ac7edbb28fd20f7650c62b20d843d8",
+  "pulls.csv": "2cebe4ba22bbe387eabe4039c1e504ffb3ea00e65fed56856aa782f746581389",
+  "pull-histograms.csv": "9d50bf0025c90da1c129e6798e4e9512636881a33c5a1b4c4db4692d09618738",
+  "precision.csv": "026252fe69e531d46428690de3d337c3699a18224de5919c21ad107b6caeb538"
+ }
+}
