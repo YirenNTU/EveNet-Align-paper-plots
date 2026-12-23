@@ -84,8 +84,7 @@ def response(frame, bias):
     # Draw each shared edge once across the grid.
     rows = np.linspace(top, bottom, nrows+1)[1:]
     frame.vlines(np.linspace(left, right, ncols+1)[1:-1], bottom, top, **grid["divider"])
-    frame.hlines(rows[:-1], left, right, **grid["divider"])
-    frame.hlines(rows+low, left, right, **grid["bias_divider"])
+    frame.hlines(np.r_[rows[:-1], rows+low], left, right, **grid["divider"])
     frame.add_patch(Rectangle((left, bottom), right-left, top-bottom, fill=False,
                               edgecolor="black", lw=grid["spine_pt"]))
     check_bounds(bias.true_shift, 0, grid["xlim"])
