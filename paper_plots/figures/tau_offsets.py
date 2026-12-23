@@ -13,7 +13,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
 from figures.common import figsize, repo_path, savefig, sha256, write_outputs
-from styles.style import METHOD_COLORS, METHOD_PRETTY
+from styles.style import METHOD_COLORS
 
 LEGS = {"a": r"\tau_A", "b": r"\tau_B"}
 ANGLES = {"theta": r"\Delta\theta", "phi": r"\Delta\phi"}
@@ -26,7 +26,7 @@ def make(cfg, style, out_root, formats):
     width = np.diff(edges)
     centers = 0.5 * (edges[1:] + edges[:-1])
     arms = cfg["arms"]                     # npz prefix -> method key
-    names = {k: (cfg["dgpo_label"] if m.startswith("dgpo") else METHOD_PRETTY[m]) for k, m in arms.items()}
+    names, colors = cfg["labels"], cfg["colors"]
     rows = []
     with style.context():
         fig = plt.figure(figsize=figsize(cfg["width_mm"], cfg["height_mm"]), layout="constrained")
@@ -44,15 +44,15 @@ def make(cfg, style, out_root, formats):
                                  step="post", color="#D9D9D9", lw=0)
                 rax.axhline(1, color="black", ls="--", lw=0.8)
                 rec = {f"bin_low_{cfg['unit']}": edges[:-1], f"bin_high_{cfg['unit']}": edges[1:], "mc_counts": mc}
-                for key, method in arms.items():
+                for key in arms:
                     h = z[f"{key}_{leg}_{ang}"].astype(float)
                     n = h.sum() + float(z[f"{key}_{leg}_{ang}_outside"])
                     assert n == n_mc, "arms must be normalized to the same event count"
                     d = h / (n * width)
-                    ax.stairs(d, edges, color=METHOD_COLORS[method], lw=1.0, baseline=None)
+                    ax.stairs(d, edges, color=colors[key], lw=1.0, baseline=None)
                     with np.errstate(divide="ignore", invalid="ignore"):
                         ratio = np.where(mc > 0, d / mc_d, np.nan)
-                    rax.stairs(ratio, edges, color=METHOD_COLORS[method], lw=1.0, baseline=None)
+                    rax.stairs(ratio, edges, color=colors[key], lw=1.0, baseline=None)
                     rec[f"{key}_counts"] = h
                 rows.append(pd.DataFrame(rec).assign(leg=leg, angle=ang))
                 ax.set_xlim(edges[0], edges[-1]); rax.set_xlim(edges[0], edges[-1])
@@ -64,7 +64,7 @@ def make(cfg, style, out_root, formats):
                 rax.set_ylabel("Ratio to MC")
                 rax.set_xlabel(rf"${ANGLES[ang]}\,({LEGS[leg]})$ [{cfg['unit']}]")
         keys = list(arms)
-        handles = [Line2D([], [], color=METHOD_COLORS[arms[k]], lw=1.2) for k in keys] + \
+        handles = [Line2D([], [], color=colors[k], lw=1.2) for k in keys] + \
                   [Line2D([], [], color="black", ls="--", lw=1.2), Patch(color="#D9D9D9")]
         labels = [names[k] for k in keys] + ["MC target", "MC stat. uncertainty"]
         fig.legend(handles, labels, loc="outside upper center", ncol=4, handlelength=2.2)
@@ -73,16 +73,17 @@ def make(cfg, style, out_root, formats):
 
     w1 = pd.read_csv(repo_path(cfg["w1"]))
     w1t = "; ".join(f"τ_{r.leg.upper()} {'Δθ' if r.metric == 'theta' else 'Δφ'} {r.w1_pretrained_mrad:.2f} → "
-                    f"{r.w1_dgpo_mrad:.2f} mrad" for r in w1[w1.metric != "joint_sliced"].itertuples())
+                    f"{r.w1_dgpo_mrad:.2f} mrad (−{r.reduction_pct:.0f} ± {r.reduction_bootstrap_std_pct:.0f}%)" for r in w1.itertuples())
     caption = f"""
 **Question.** Does DGPO bring the predicted τ angular offsets closer to the MC target?
 
 **Caption.** Distributions of the angular offsets Δθ and Δφ between the τ direction and its reconstructed visible
-decay products, for both τ leptons, on the 595,012-event Z→ττ full-validation sample (raw K = 1 / DDIM 20, one draw
-per event). Dashed black: MC target (MC τ direction minus reconstructed visible direction, Δφ wrapped). Pretrained =
-epoch-287 model; {cfg['dgpo_label']} = policy step 17,000. Densities are normalized to all events, including those
+decay products, for both τ leptons, on 625,055 held-out Z→ττ events (raw K = 1 / DDIM 20, one draw
+per event). Dashed black: MC target (MC τ direction minus reconstructed visible direction, Δφ wrapped). EveNet f.t. =
+epoch 287, DGPO = 7,500 updates with the combined reward. Densities are normalized to all events, including those
 outside the displayed ±200 mrad; 80 bins. Lower panels: ratio to the MC target; grey band: MC statistical
-uncertainty (1/√N per bin). Unbinned Wasserstein-1 distance to MC (pretrained → {cfg['dgpo_label']}): {w1t}.
+uncertainty (1/√N per bin). Unbinned Wasserstein-1 distance to MC (EveNet f.t. → DGPO, relative
+change with its paired event-bootstrap standard deviation): {w1t}.
 """
     write_outputs(out_root / cfg["out"], tables={"source-table.csv": pd.concat(rows, ignore_index=True)}, caption=caption,
                   provenance={"inputs": {cfg["data"]: sha256(repo_path(cfg["data"])), cfg["w1"]: sha256(repo_path(cfg["w1"]))}})

@@ -10,9 +10,9 @@
 | `data/ztautau/final_improvement/fit-details.csv` | `8cd196b600412dfc` | Thirty successful marginal Asimov fits. [Final evaluation](ztautau/final_improvement/README.md) |
 | `data/ztautau/final_improvement/source-table.csv` | `699d3322f60ec35c` | Relative reductions and legacy sensitivity gain. [Final evaluation](ztautau/final_improvement/README.md) |
 | `data/ztautau/final_improvement/provenance.json` | `eec3c63f9204c2c0` | Holdout checks, fit settings and file digests. [Final evaluation](ztautau/final_improvement/README.md) |
-| `data/ztautau/offsets/histograms.npz` | `93c5caef40b29876` | EveNet-Align/Paper_Figures/Ztautau/distribution/angular_offsets/histograms.npz — epoch287 vs step17000 vs MC, 80 bins ±0.2 rad |
-| `data/ztautau/offsets/source-table.csv` | `5666bbf9436614b2` | same folder, source-table.csv (unbinned W1) |
-| `data/ztautau/offsets/w1-metrics.json` | `4295166627232120` | same folder, w1-metrics.json |
+| `data/ztautau/offsets/histograms.npz` | `3ecccffbeb4dbb5f` | Epoch 287, step 7,500 and MC target on 625,055 held-out events, 80 bins ±0.2 rad. Written by `prepare/export_tau_offsets.py`. Step 17,000 on the validation sample is at commit `70f04e7`. |
+| `data/ztautau/offsets/source-table.csv` | `0d3b152d83f4e065` | Unbinned W1 to the MC target of the same events, reductions and paired event-bootstrap standard deviations. |
+| `data/ztautau/offsets/w1-metrics.json` | `118f13280bc26a6b` | Same W1 values in rad, with settings and prediction-manifest digests. |
 
 ## Z → ττ polarization bias test
 

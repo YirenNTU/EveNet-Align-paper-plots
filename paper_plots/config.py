@@ -133,10 +133,11 @@ FIGURES = {
         "out": "Ztautau/distribution/angular_offsets_pretrained_vs_dgpo",
         "data": "data/ztautau/offsets/histograms.npz",
         "w1": "data/ztautau/offsets/source-table.csv",
-        "arms": {"epoch287": "pretrained", "step17000": "dgpo_hybrid"},
-        "dgpo_label": "DGPO 30/70 hybrid",                # tau DGPO arm display name
+        "arms": {"epoch287": "pretrained", "step7500": "dgpo_hybrid"},
+        "labels": {"epoch287": "EveNet f.t.", "step7500": "DGPO (combined reward)"},
+        "colors": {"epoch287": "#3a8d8a", "step7500": "#7d5a8c"},   # as in the paper's Z->tautau figures
         "unit": "mrad",                      # "rad" or "mrad" on the x axis
-        "ratio_ylim": (0.75, 1.25),
+        "ratio_ylim": (0.65, 1.35),
         "log_y": False,
         "width_mm": 180, "height_mm": 100,
     },

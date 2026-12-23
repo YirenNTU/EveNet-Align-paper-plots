@@ -50,7 +50,7 @@ the caption still says it.
 | `ttbar_reward_history` | `ttbar/Unfolded_Uncertainty/reward_ablation_history` | Selection-set W₁ and unfolded uncertainties for each DGPO reward |
 | `ttbar_group_size` | `ttbar/Unfolded_Uncertainty/group_size_k3_vs_k6` | K3 and K6 training histories on 30% and a paired event bootstrap at 6,000 |
 | `ttbar_fpd_history` | `ttbar/fpd_history` | FPD on 30% before TT2L cuts, marking the three selected DGPO checkpoints |
-| `tau_offsets` | `Ztautau/distribution/angular_offsets_pretrained_vs_dgpo` | Δθ, Δφ offsets for both τ, pretrained vs DGPO step 17000 vs MC, with ratio panels |
+| `tau_offsets` | `Ztautau/distribution/angular_offsets_pretrained_vs_dgpo` | Δθ, Δφ offsets for both τ on 625,055 held-out events, epoch 287 vs DGPO step 7,500 vs MC, with ratio panels and unbinned W₁ (reduced by 65–80%) |
 | `tau_final` | `Ztautau/Spin_Correlation/final_improvement` | [Epoch 287 vs selected step 7,500](data/ztautau/final_improvement/README.md) on 625,055 held-out events. Cij, polarization and legacy concurrence diagnostics. |
 | `tau_validation` | `Ztautau/Spin_Correlation/validation` | **paper Figs. `fig:ztautau_validation`, `fig:ztautau_linearity`**: [pull and linearity tests](data/ztautau/validation/README.md) of the 15 spin coefficients before and after calibration, epoch 287 vs step 7,500 on held-out events |
 | `tau_history` | `Ztautau/Spin_Correlation/training_history_every500` | uncertainty reduction of B (6), C_ij (9) and legacy concurrence every 500 steps to 17000; grids + one PNG per coefficient in `single/` |
