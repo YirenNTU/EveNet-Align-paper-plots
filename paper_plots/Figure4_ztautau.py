@@ -37,7 +37,7 @@ def legend(frame):
                for method, size in zip(MODELS, LAYOUT["measurements"]["marker_pt"])]
     handles.append(Line2D([], [], label="Ideal response", **LAYOUT["grid"]["ideal"]))
     for key in PAIR_OFFSETS:
-        line = LAYOUT["precision"][key]
+        line = {**LAYOUT["precision"][key], "color": LAYOUT["status_legend_color"]}
         handles.append(Line2D([], [], label=key.capitalize(), marker="o", ms=3.6,
                               mfc="white" if key == "uncalibrated" else line["color"], **line))
     frame.legend(handles=handles, loc="center", ncols=len(handles), fontsize=PRINT["legend_pt"],

@@ -19,6 +19,7 @@ CHECK_TOP = 6
 CHECK_BOTTOM = {"b": 1, "c": 1, "d": 18}
 PAIR_OFFSETS = {"uncalibrated": (-0.30, 0.11), "calibrated": (-0.11, 0.30)}
 COVERAGE = {"nominal": 0.6827, "level": 0.95}
+REFERENCE_BAND = "#EEEEEE"
 GUIDE = {"color": "0.58", "ls": (0, (4, 3)), "lw": 0.75, "zorder": 0}
 
 LAYOUT = {
@@ -30,9 +31,9 @@ LAYOUT = {
     "guide": GUIDE,
     "separator": {"color": "0.78", "lw": 0.55, "zorder": 0},
     "polarization_boundary": {"color": "0.55", "lw": 0.65},
-    "coefficient_pt": 8.3,
+    "coefficient_pt": 8.3, "status_legend_color": "#444444",
     "grid": {
-        "spine_pt": 0.5, "ideal": {**GUIDE, "color": "#606060", "lw": 0.68},
+        "spine_pt": 0.5, "ideal": {**GUIDE, "color": "#969696", "lw": 0.68},
         "gap": (5.5, 6.5), "bottom": 26, "top": 2, "bias_fraction": 0.39, "label_pt": 7.7,
         "xlim": (-4.2, 4.2), "xticks": (-3, 0, 3), "xminor": 1,
         "fitted_shift": {"ylim": (-4.6, 4.6), "ticks": (-3, 0, 3), "minor": 1, "label": "Fitted shift"},
@@ -41,17 +42,17 @@ LAYOUT = {
     },
     "pull": {
         "ylim": (-1.7, 1.7), "ticks": (-1, 0, 1), "minor": 0.5, "ref": 0, "label": "Pull",
-        "band": (-1, 1), "shade": "#EDF2F6", "guide": {"ls": "-", "lw": 0.5, "color": "0.53"},
+        "band": (-1, 1), "shade": REFERENCE_BAND, "guide": {"ls": "-", "lw": 0.5, "color": "0.53"},
         "whiskers": {"uncalibrated": (0, (2.5, 1.55)), "calibrated": "-"},
     },
     "coverage": {
         "half_range": 5.65, "ticks": (64, 66, 68, 70, 72), "minor": 1,
-        "ref": 100*COVERAGE["nominal"], "label": "Coverage\n[%]", "shade": "#F8EBCB",
+        "ref": 100*COVERAGE["nominal"], "label": "Coverage\n[%]", "shade": REFERENCE_BAND,
     },
     "precision": {
         "ylim": (-2, 7.5), "ticks": (0, 2, 4, 6), "minor": 0.5,
         "ref": 0, "label": "Uncertainty\nreduction [%]",
-        "uncalibrated": {"ls": (0, (4, 2)), "lw": 1.0, "color": "#95899F"},
+        "uncalibrated": {"ls": (0, (4, 2)), "lw": 1.0, "color": "#A796B3"},
         "calibrated": {"ls": "-", "lw": 1.1, "color": "#69447D"},
     },
     "measurements": {"marker_pt": (4.1, 3.1), "cap_pt": 1.8, "error_lw": 0.9},
