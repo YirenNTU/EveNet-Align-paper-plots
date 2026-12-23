@@ -14,30 +14,32 @@ from matplotlib.ticker import MultipleLocator
 from matplotlib.transforms import offset_copy
 
 from config import BASE_STYLE
-from figure4_config import (BASELINE, CHECK_HEIGHT, CHECK_MARGINS, COEFFICIENTS, COMBINED,
-                            GRID, GROUP, LAYOUT, MODELS, PRINT, STYLE)
+from figure4_config import (BASELINE, CHECK_BOTTOM, CHECK_HEIGHT, COEFFICIENTS, COMBINED,
+                            GRID, GROUP, LAYOUT, MODELS, PAIR_OFFSETS, PRINT, STYLE)
 from figures.common import repo_path, savefig
 from figures.tau_validation import number
 from figures.ztautau_figure4_data import load
 from styles.style import MM, TAU_B, tau_label
 
 STEM = "Figure4_ztautau"
-DGPO_COLOR = MODELS[COMBINED][1]
 
 
-def marker(method, size):
-    _, color, shape = MODELS[method]
-    return dict(marker=shape, ms=size, color=color, mfc="white" if method == BASELINE else color,
+def marker(method, size, version=None, color=None):
+    _, model_color, shape = MODELS[method]
+    color = color or model_color
+    filled = method != BASELINE if version is None else version == "calibrated"
+    return dict(marker=shape, ms=size, color=color, mfc=color if filled else "white",
                 mew=0.85 if method == BASELINE else 0.6)
 
 
 def legend(frame):
     handles = [Line2D([], [], **marker(method, size), lw=1, label=MODELS[method][0])
                for method, size in zip(MODELS, LAYOUT["measurements"]["marker_pt"])]
-    handles.append(Line2D([], [], label="Ideal response", **LAYOUT["guide"]))
-    for key in ("uncalibrated", "calibrated"):
-        handles.append(Line2D([], [], color="0.25", label=key.capitalize(),
-                              **LAYOUT["precision"][key]))
+    handles.append(Line2D([], [], label="Ideal response", **LAYOUT["grid"]["ideal"]))
+    for key in PAIR_OFFSETS:
+        line = LAYOUT["precision"][key]
+        handles.append(Line2D([], [], label=key.capitalize(), marker="o", ms=3.6,
+                              mfc="white" if key == "uncalibrated" else line["color"], **line))
     frame.legend(handles=handles, loc="center", ncols=len(handles), fontsize=PRINT["legend_pt"],
                  **{**STYLE["legend_style"], "handlelength": 1.95, "columnspacing": 1.25})
 
@@ -98,28 +100,30 @@ def response(frame, bias):
                 ax = axes(frame, (x, base, w, size), spec, label, grid["label_pt"])
                 ax.set(xticks=grid["xticks"], xlim=grid["xlim"])
                 ax.xaxis.set_minor_locator(MultipleLocator(grid["xminor"]))
+                ax.spines[:].set_linewidth(grid["spine_pt"])
+                ax.tick_params(which="both", width=grid["spine_pt"])
                 ax.tick_params(labelbottom=key == "bias" and row == len(GRID)-1, length=2.5)
                 if key == "fitted_shift":
                     ax.spines["bottom"].set_visible(False)
-                    ax.plot(grid["xlim"], grid["xlim"], **LAYOUT["guide"])
+                    ax.plot(grid["xlim"], grid["xlim"], **grid["ideal"])
                     ax.text(0.065, 0.9, tau_label(poi), transform=ax.transAxes, va="top",
                             fontsize=LAYOUT["coefficient_pt"])
                 else:
-                    ax.axhline(0, **LAYOUT["guide"])
+                    ax.axhline(0, **grid["ideal"])
                 for i, method in enumerate(MODELS):
                     draw_points(ax, groups.get_group((poi, method)), method, key, grid, i)
     frame.text((left+width-LAYOUT["right"])/2, 8.5, r"True shift [$\sigma_{\mathrm{ref}}$]",
                ha="center", va="center", fontsize=STYLE["typography"]["axes.labelsize"])
 
 
-def strip(frame, base, height, spec, labels=False):
+def strip(frame, code, spec):
     left = LAYOUT["left"]
     width = frame.get_xlim()[1]-left-LAYOUT["right"]
-    ax = axes(frame, (left, base, width, height), spec, spec["label"])
+    ax = axes(frame, (left, CHECK_BOTTOM[code], width, CHECK_HEIGHT), spec, spec["label"])
     x = np.arange(len(COEFFICIENTS))
     ax.set_xlim(-0.5, len(x)-0.5)
     ax.set_xticks(x, [tau_label(k) for k in COEFFICIENTS])
-    ax.tick_params(axis="x", length=0, labelbottom=labels, labelsize=LAYOUT["coefficient_pt"])
+    ax.tick_params(axis="x", length=0, labelbottom=code == "d", labelsize=LAYOUT["coefficient_pt"])
     for boundary in range(GROUP, len(x), GROUP):
         rule = LAYOUT["separator"]
         if boundary == len(TAU_B):
@@ -131,39 +135,43 @@ def strip(frame, base, height, spec, labels=False):
 
 def pull_summary(frame, pulls):
     spec, style = LAYOUT["pull"], LAYOUT["measurements"]
-    ax, x = strip(frame, CHECK_MARGINS[1], CHECK_HEIGHT, spec)
+    ax, x = strip(frame, "b", spec)
     ax.axhspan(*spec["band"], color=spec["shade"], lw=0, zorder=-1)
     check_bounds(pulls["mean"], pulls.width, spec["ylim"])
     for i, method in enumerate(MODELS):
-        for version, offsets in spec["offsets"].items():
+        for version, offsets in PAIR_OFFSETS.items():
             p = pulls.xs((method, version), level=("method", "version")).loc[COEFFICIENTS]
-            # Only the vertical strokes encode calibration. The marker series has no line.
+            # Style the whiskers separately so the markers stay unconnected.
             _, _, bars = ax.errorbar(x+offsets[i], p["mean"], yerr=p.width, ls="none",
                                      elinewidth=style["error_lw"], capsize=style["cap_pt"],
-                                     **marker(method, style["marker_pt"][i]))
+                                     **marker(method, style["marker_pt"][i], version))
             bars[0].set_linestyle(spec["whiskers"][version])
 
 
 def coverage_summary(frame, coverage):
     spec, style = LAYOUT["coverage"], LAYOUT["measurements"]
-    ax, x = strip(frame, CHECK_MARGINS[1], CHECK_HEIGHT, spec)
-    check_bounds(coverage.coverage_pct, coverage.se_pct, spec["ylim"])
+    center = coverage.median_pct.unique().item()
+    limits = center + np.array([-1, 1])*spec["half_range"]
+    ax, x = strip(frame, "c", dict(spec, ylim=limits))
+    ax.axhspan(coverage.low_pct.unique().item(), coverage.high_pct.unique().item(),
+               color=spec["shade"], lw=0, zorder=-1)
+    check_bounds(coverage.coverage_pct, 0, limits)
+    table = coverage.set_index(["method", "version", "poi"]).coverage_pct.sort_index()
     for i, method in enumerate(MODELS):
-        p = coverage.loc[coverage.method == method].set_index("poi").loc[COEFFICIENTS]
-        ax.errorbar(x+(2*i-1)*spec["offset"], p.coverage_pct, yerr=p.se_pct, ls="none",
-                    elinewidth=style["error_lw"], capsize=style["cap_pt"],
-                    **marker(method, style["marker_pt"][i]))
+        for version, offsets in PAIR_OFFSETS.items():
+            values = table.loc[(method, version)].loc[COEFFICIENTS]
+            ax.plot(x+offsets[i], values, ls="none", **marker(method, style["marker_pt"][i], version))
 
 
 def precision(frame, gain):
     spec, style = LAYOUT["precision"], LAYOUT["measurements"]
-    height = frame.get_ylim()[1]-spec["bottom"]-spec["top"]
-    ax, x = strip(frame, spec["bottom"], height, spec, labels=True)
+    ax, x = strip(frame, "d", spec)
     check_bounds(gain.reduction_calibrated, gain.se, spec["ylim"])
     check_bounds(gain.reduction_raw, 0, spec["ylim"])
-    ax.plot(x, gain.reduction_raw, color=DGPO_COLOR, **spec["uncalibrated"])
+    ax.plot(x, gain.reduction_raw, **spec["uncalibrated"])
+    point = marker(COMBINED, style["marker_pt"][1], color=spec["calibrated"]["color"])
     ax.errorbar(x, gain.reduction_calibrated, yerr=gain.se, elinewidth=style["error_lw"],
-                capsize=style["cap_pt"], **marker(COMBINED, style["marker_pt"][1]), **spec["calibrated"])
+                capsize=style["cap_pt"], **{**point, **spec["calibrated"]})
 
 
 def render(out, bias, pulls, coverage, gain):

@@ -10,7 +10,7 @@ cd output/figure4
 pdflatex Figure4_ztautau_revtex.tex
 ```
 
-The artwork is 510 TeX points wide. In the example, set `\parts` to 1 to stack the [legend](Figure4_ztautau_legend.pdf), [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf), [(c)](Figure4_ztautau_c.pdf) and [(d)](Figure4_ztautau_d.pdf) at their native widths with no gaps. Panels (b) through (d) share the coefficient labels in (d). The [layout settings](../../figure4_config.py) use the typography and print dimensions of Figures 2 and 3.
+The artwork is 510 TeX points wide. In the example, set `\parts` to 1 to stack the [legend](Figure4_ztautau_legend.pdf), [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf), [(c)](Figure4_ztautau_c.pdf) and [(d)](Figure4_ztautau_d.pdf) at their native widths with no gaps. The plotting areas in (b) through (d) have the same height and share the coefficient labels in (d). Only the last PDF includes the bottom margin for these labels. The [layout settings](../../figure4_config.py) use the typography and print dimensions of Figures 2 and 3.
 
 ## Frozen inputs
 
@@ -24,11 +24,13 @@ The measured shift is (`toy_shift` − offset)/slope with standard error `toy_se
 
 ### (b) [Pull means and whisker endpoints](pull-whiskers.csv)
 
-The pull uses the likelihood-interval uncertainty toward the truth. Each coefficient has two EveNet f.t. entries followed by two DGPO entries. Within each pair, dashed whiskers show the uncalibrated result and solid whiskers the calibrated result. The marker is the mean pull. Each whisker extends one standard deviation of the pull distribution on either side of the mean. The light gray band spans −1 to +1. The [calibrated summary](calibrated-pulls.csv) retains the standard errors of the mean and width for reference. Neither error sets a whisker length.
+The pull uses the likelihood-interval uncertainty toward the truth. Each coefficient has two EveNet f.t. entries followed by two DGPO entries. Within each pair in (b) and (c), the open marker on the left shows the uncalibrated result and the filled marker on the right the calibrated result. Whiskers in (b) are dashed before calibration and solid after. The marker is the mean pull. Each whisker extends one standard deviation of the pull distribution on either side of the mean. The light gray band spans −1 to +1. The [calibrated summary](calibrated-pulls.csv) retains the standard errors of the mean and width for reference. Neither error sets a whisker length.
 
-### (c) [Calibrated coverage](coverage.csv)
+### (c) [Coverage before and after calibration](coverage.csv)
 
-For nominal coverage fraction p and N nominal pseudo-experiments from the manifest, the plotted percentage is 100p and its standard error is 100√(p(1−p)/N). The reference is 68.27%.
+The dashed line marks the nominal 68.27%. The gold band spans the 2.5th to 97.5th percentiles of the binomial count divided by the number of nominal pseudo-experiments in the manifest. With 5,000 trials the inclusive range is 3,349–3,478 successes (66.98–69.56%). The axis is centered on the binomial median of 3,414 successes (68.28%). Discreteness makes the enclosed probability about 95.18%. The CSV records the endpoints, median and inclusion flag. The empirical standard error remains in the table for reference only.
+
+The band describes pointwise toy fluctuations for independent trials conditional on fixed calibration, response matrices and templates. The coefficients and models share draws, so the band does not give simultaneous coverage. Calibration and validation also share underlying simulated events.
 
 ### (d) [Uncertainty reduction](precision.csv)
 
