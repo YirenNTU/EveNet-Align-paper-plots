@@ -13,6 +13,8 @@ python plot.py --output ../Paper_Figures         # write straight into EveNet-Al
 
 Requirements: `numpy pandas matplotlib` (see `requirements.txt`).
 
+For the main [Figure 4](manuscript/figure4/README.md), run `python3 Figure4_ztautau.py --output output/figure4`. The `tau_validation` target below produces supplementary diagnostics from the same frozen tables.
+
 ## Where to change things
 
 | To change | Edit |

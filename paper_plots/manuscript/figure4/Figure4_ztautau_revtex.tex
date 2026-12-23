@@ -1,0 +1,24 @@
+% Compile with pdflatex in this directory. Set \parts to 1 to assemble the four PDFs.
+\documentclass[reprint,amsmath,amssymb,aps,prx]{revtex4-2}
+\usepackage{graphicx}
+\providecommand{\parts}{0}
+\newcommand{\panelasset}[1]{\includegraphics{Figure4_ztautau_#1.pdf}}
+\begin{document}
+\setcounter{figure}{3}
+\begin{figure*}[t]
+  \centering
+  \typeout{Figure 4 width \the\linewidth, page height \the\textheight}
+  \ifnum\parts=1
+    \resizebox{\linewidth}{!}{%
+      \vbox{\offinterlineskip
+        \hbox{\panelasset{legend}}%
+        \hbox{\panelasset{a}}%
+        \hbox{\panelasset{b}}%
+        \hbox{\panelasset{c}}}}
+  \else
+    \includegraphics[width=\linewidth]{Figure4_ztautau.pdf}
+  \fi
+  \input{Figure4_ztautau_caption.tex}
+  \label{fig:ztautau_results}
+\end{figure*}
+\end{document}
