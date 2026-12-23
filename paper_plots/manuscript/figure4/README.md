@@ -20,7 +20,7 @@ The [validation study](../../data/ztautau/validation/README.md) compares epoch 2
 
 For each method and coefficient, the calibration uses `expected_shift` against `true_shift` on calibration rows with weights 1/`toy_se`². The plotted rows are all 146 test measurements. The nominal calibration and test rows use 1,000 and 5,000 toys respectively. Each nonzero shift uses 200 toys. The two sets share underlying simulated events.
 
-The measured shift is (`toy_shift` − offset)/slope with standard error `toy_se`/|slope|. Subtracting the achieved shift gives the bias. The exported `fit_intercept` and `fit_slope` describe the weighted residual line. Add one to this slope for the fitted-shift line. Both lines stop at the achieved limits. Paired whiskers meet at the true shift, with EveNet caps on the left and DGPO caps on the right. Only downward injections and zero are available for C_kk.
+The measured shift is (`toy_shift` − offset)/slope with standard error `toy_se`/|slope|. Subtracting the achieved shift gives the bias. The exported `fit_intercept` and `fit_slope` describe the weighted residual line. Add one to this slope for the fitted-shift line. Both lines stop at the achieved limits. Both models' markers and symmetric error bars are centered at the achieved shift, so they can overlap. Only downward injections and zero are available for C_kk.
 
 ### (b) [Pull means and whisker endpoints](pull-whiskers.csv)
 

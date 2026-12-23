@@ -9,10 +9,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
-from matplotlib.markers import TICKLEFT, TICKRIGHT
 from matplotlib.patches import Rectangle
 from matplotlib.ticker import MultipleLocator
-from matplotlib.transforms import offset_copy
 
 from config import BASE_STYLE
 from figure4_config import (BASELINE, CHECK_BOTTOM, CHECK_HEIGHT, COEFFICIENTS, COMBINED,
@@ -63,8 +61,6 @@ def axes(frame, bounds, spec, label, layout):
 
 
 def draw_points(ax, p, method, key, grid, i):
-    # The two vertical strokes meet at the actual shift. Half-caps keep paired
-    # errors distinguishable without displacing either marker or the fit.
     x = p.true_shift.to_numpy()
     extent = np.array([x.min(), x.max()])
     line = p.fit_intercept.iloc[0] + p.fit_slope.iloc[0] * extent
@@ -72,12 +68,9 @@ def draw_points(ax, p, method, key, grid, i):
         line += extent
     fit_color = soften(MODELS[method][1], grid["fit_alpha"])
     ax.plot(extent, line, color=fit_color, lw=grid["fit_lw"], solid_capstyle="butt")
-    lw = grid["error_lw"]
-    _, caps, bars = ax.errorbar(x, p[key], yerr=p.se, ls="none", elinewidth=lw, zorder=3+i,
-                                capsize=grid["cap_pt"]/2, **marker(method, grid["marker_pt"][i]))
-    for cap in caps:
-        cap.set_marker((TICKLEFT, TICKRIGHT)[i])
-    bars[0].set_transform(offset_copy(ax.transData, ax.figure, x=(i-0.5)*lw, units="points"))
+    # Keep both models centered at the achieved shift, including coincident points.
+    ax.errorbar(x, p[key], yerr=p.se, ls="none", elinewidth=grid["error_lw"][i],
+                capsize=grid["cap_pt"][i], zorder=3+i, **marker(method, grid["marker_pt"][i]))
 
 
 def response(frame, bias):
@@ -88,7 +81,7 @@ def response(frame, bias):
     nrows, ncols = len(GRID), len(GRID[0])
     w, h = (right-left)/ncols, (top-bottom)/nrows
     low = grid["bias_fraction"]*h
-    # Draw each shared edge once, with continuous dash spacing across the grid.
+    # Draw each shared edge once across the grid.
     rows = np.linspace(top, bottom, nrows+1)[1:]
     frame.vlines(np.linspace(left, right, ncols+1)[1:-1], bottom, top, **grid["divider"])
     frame.hlines(rows[:-1], left, right, **grid["divider"])
