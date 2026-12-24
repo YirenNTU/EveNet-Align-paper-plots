@@ -188,3 +188,7 @@ The available validation caches determine the retrospective candidate sets.
 | `data/ttbar/unfolding_tilts/provenance.json` | `5f5adc33f1b5255c` |
 | `data/ttbar/unfolding_tilts/summary.csv` | `98638b2dc36d6547` |
 | `data/ttbar/nu2flows_published/provenance.json` | `d8ecdb21afd8adfb` |
+
+### Z → ττ reward comparison
+
+[Angular offsets and calibrated precision](ztautau/ablation/README.md) share the 625,055 holdout events with the validation study. The extra checkpoint is oracle-only step 3000. See the [manifest](ztautau/ablation/provenance.json) for input hashes.
