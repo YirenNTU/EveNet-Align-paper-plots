@@ -7,32 +7,36 @@ import pandas as pd
 from figure4_config import (ABLATION, ABLATION_SHA256, BASELINE, COEFFICIENTS, COMBINED,
                             COVERAGE, FAMILIES, MODELS, PROVENANCE_SHA256, VALIDATION)
 from figures.common import repo_path, sha256
-from figures.tau_validation import VERSIONS, load as load_validation
+from figures.tau_reward_validation import load_comparison
+from figures.tau_validation import VERSIONS, line, load as load_validation
 
 
-def reward_summary(gain):
-    """Read paired group means. The oracle export has no per-coefficient entries."""
+def reward_tables():
+    """Load paired results for both checkpoints against the same EveNet reference."""
     root = repo_path(ABLATION["data"])
     manifest = root / "provenance.json"
     if sha256(manifest) != ABLATION_SHA256:
         raise ValueError("Unexpected reward comparison. Check checkpoints and sample.")
     meta = json.loads(manifest.read_text())
-    validation = json.loads((repo_path(VALIDATION["data"]) / "provenance.json").read_text())
-    if (meta["events"], meta["nominal_toys"]) != (validation["held_out_events"], validation["nominal_toys"]):
-        raise ValueError("Inconsistent spin sample or toy count")
-    source = root / "precision.csv"
-    if sha256(source) != meta["table_sha256"][source.name]:
-        raise ValueError("Unexpected reward precision table")
-    table = pd.read_csv(source, float_precision="round_trip").set_index(["method", "group"], verify_integrity=True)
-    expected = pd.MultiIndex.from_product([ABLATION["arms"], FAMILIES], names=table.index.names)
-    if set(table.index) != set(expected) or not table.reference.eq(BASELINE).all():
+    if set(meta["checkpoints"]) != set(MODELS) or meta["nominal_coverage"] != COVERAGE["nominal"]:
+        raise ValueError("Unexpected checkpoints or nominal coverage")
+    for name, digest in meta["table_sha256"].items():
+        if sha256(root / name) != digest:
+            raise ValueError(f"Unexpected digest for {name}")
+    summary = pd.read_csv(root / "precision.csv", float_precision="round_trip").set_index(["method", "group"])
+    methods = [m for m in MODELS if m != BASELINE]
+    expected = pd.MultiIndex.from_product([methods, FAMILIES], names=summary.index.names)
+    if not summary.index.is_unique or set(summary.index) != set(expected) or not summary.reference.eq(BASELINE).all():
         raise ValueError("Unexpected reward checkpoints, groups or reference")
-    np.testing.assert_allclose(table.se, np.hypot(table.se_toy, table.se_mc))
-    for key, names in FAMILIES.items():
-        means = gain.loc[names, ["reduction_raw", "reduction_calibrated"]].mean()
-        row = table.loc[(COMBINED, key)]
-        np.testing.assert_allclose([row.raw, row.adjusted], means, atol=1e-10, rtol=0)
-    return table.loc[expected]
+    np.testing.assert_allclose(summary.se, np.hypot(summary.se_toy, summary.se_mc))
+    stats, points, gains = load_comparison(root, MODELS, summary)
+    order = pd.MultiIndex.from_product([methods, COEFFICIENTS], names=gains.index.names)
+    gains = gains.loc[order]
+    spreads = pd.read_csv(root / "uncertainty.csv").set_index(["version", "method", "poi"]).toy_sd
+    raw = spreads.loc["uncalibrated"]
+    gains["sd_evenet"] = raw.loc[BASELINE].reindex(order, level="poi")
+    gains["sd_dgpo"] = raw.loc[order]
+    return stats, points, gains, summary.loc[expected], meta
 
 
 def coverage_table(pulls, n, nominal, level):
@@ -57,39 +61,40 @@ def coverage_table(pulls, n, nominal, level):
 
 
 def load():
+    stats, points, gains, summary, meta = reward_tables()
+    nominal = meta["nominal_toys"]
+    bias = points.rename(columns={"requested_step": "requested_shift", "x": "true_shift",
+                                  "fitted": "fitted_shift", "sem": "se", "residual": "bias"})
+    fits = stats.loc["calibrated", ["offset", "slope"]]
+    bias = bias.join(fits, on=["method", "poi"], validate="m:1")
+    bias["fit_intercept"] = bias.pop("offset")
+    bias["fit_slope"] = bias.pop("slope") - 1
+    bias["toys"] = np.where(bias.true_shift == 0, nominal, meta["shifted_toys"])
+    if (bias.loc[bias.poi == "C_kk", "true_shift"] > 0).any():
+        raise ValueError("Unexpected upward injection for C_kk")
+    for key, group in bias.groupby(["method", "poi"]):
+        measured = line(group.true_shift, group.fitted_shift, group.se)
+        np.testing.assert_allclose(measured, fits.loc[key], atol=1e-9)
+
+    index = pd.MultiIndex.from_product([COEFFICIENTS, MODELS, VERSIONS], names=["poi", "method", "version"])
+    pulls = stats.reorder_levels(index.names).loc[index, ["mean", "mean_se", "width", "width_se", "coverage"]]
+    if not (pulls.width > 0).all():
+        raise ValueError("Pull widths must be positive")
+    coverage = coverage_table(pulls, nominal, **COVERAGE)
+    np.testing.assert_allclose(coverage[["low_pct", "high_pct"]].iloc[0] * nominal / 100,
+                               meta["coverage_95_counts"])
+
+    # Check continuity with the original two-model export, including its independent calibration fits.
     root = repo_path(VALIDATION["data"])
     if sha256(root / "provenance.json") != PROVENANCE_SHA256:
         raise ValueError("Unexpected spin validation study. Check the manifest and caption.")
-
-    # The upstream loader checks all table hashes, refits the calibration on
-    # expected shifts and checks both SD ratios. Only test rows enter points.
-    points, fits, pulls, _, precision, meta = load_validation(VALIDATION)
-    nominal = meta["nominal_toys"]
-    bias = points.loc[points.version == "calibrated"].drop(columns="version").copy()
-    bias["bias"] = bias.fitted_shift - bias.true_shift
-    bias["se"] = bias.se.abs()
-    bias["toys"] = np.where(bias.true_shift == 0, nominal, meta["shifted_toys"])
-
-    # Subtracting x from the fitted response leaves the weighted intercept
-    # unchanged and lowers its slope by one. Never apply this line to the data.
-    rows = []
-    for poi in COEFFICIENTS:
-        for method in MODELS:
-            a, b = fits["calibrated", poi, method]
-            rows.append((poi, method, a, b - 1))
-    diagnostics = pd.DataFrame(rows, columns=["poi", "method", "fit_intercept", "fit_slope"])
-    bias = diagnostics.merge(bias, on=["poi", "method"], validate="1:m")
-    if (bias.loc[bias.poi == "C_kk", "true_shift"] > 0).any():
-        raise ValueError("Unexpected upward injection for C_kk")
-
-    index = pd.MultiIndex.from_product([COEFFICIENTS, MODELS, VERSIONS], names=["poi", "method", "version"])
-    pulls = pulls.reorder_levels(index.names).loc[index]
-    if not (pulls.width > 0).all():
-        raise ValueError("Pull widths must be positive")
-    calibrated = pulls.xs("calibrated", level="version")
-    coverage = coverage_table(pulls, nominal, **COVERAGE)
-
-    gain = precision.loc[COEFFICIENTS].drop(columns="sigma_ref")
-    np.testing.assert_allclose(gain.se, np.hypot(gain.se_toy, gain.se_mc), rtol=1e-10)
-    np.testing.assert_allclose(calibrated.mean_se, np.hypot(calibrated.mean_se_toy, calibrated.mean_se_mc))
-    return bias, pulls.drop(columns="coverage"), coverage, gain
+    _, _, original, _, precision, validation = load_validation(VALIDATION)
+    if (meta["events"], nominal) != (validation["held_out_events"], validation["nominal_toys"]):
+        raise ValueError("Inconsistent spin sample or toy count")
+    np.testing.assert_allclose(gains.loc[COMBINED].loc[COEFFICIENTS, ["raw", "adjusted", "se"]],
+                               precision.loc[COEFFICIENTS, ["reduction_raw", "reduction_calibrated", "se"]], atol=1e-10)
+    original = original.reorder_levels(index.names)
+    np.testing.assert_allclose(pulls.loc[original.index], original[pulls.columns], atol=1e-10)
+    # The oracle export reports only the total standard error of the pull mean.
+    pulls = pulls.join(original[["mean_se_toy", "mean_se_mc"]], how="left")
+    return bias, pulls.drop(columns="coverage"), coverage, gains, summary

@@ -18,7 +18,7 @@ from figure4_config import (BASELINE, CHECK_BOTTOM, CHECK_HEIGHT, COEFFICIENTS, 
                             GRID, GROUP, LAYOUT, MODELS, PAIR_OFFSETS, PRINT, STYLE)
 from figures.common import repo_path, savefig
 from figures.tau_validation import number
-from figures.ztautau_figure4_data import load, reward_summary
+from figures.ztautau_figure4_data import load
 from styles.result_plot import soften
 from styles.style import MM, TAU_B, tau_label
 
@@ -28,14 +28,15 @@ STEM = "Figure4_ztautau"
 def marker(method, size, version=None, color=None):
     _, model_color, shape = MODELS[method]
     color = color or model_color
-    filled = method != BASELINE if version is None else version == "calibrated"
-    return dict(marker=shape, ms=size, color=color, mfc=color if filled else "white",
+    filled = method == COMBINED if version is None else version == "calibrated"
+    face = color if filled else ("none" if version is None else "white")
+    return dict(marker=shape, ms=size, color=color, mfc=face,
                 mew=0.85 if method == BASELINE else 0.6)
 
 
 def legend(frame):
-    handles = [Line2D([], [], **marker(method, size), lw=1, label=MODELS[method][0])
-               for method, size in zip(MODELS, LAYOUT["measurements"]["marker_pt"])]
+    handles = [Line2D([], [], **marker(method, size, "calibrated"), lw=1, label=MODELS[method][0])
+               for method, size in zip(MODELS, LAYOUT["grid"]["marker_pt"])]
     handles.append(Line2D([], [], label="Ideal response", **LAYOUT["grid"]["ideal"]))
     labels = [h.get_label() for h in handles]
     color = LAYOUT["status_legend_color"]
@@ -46,9 +47,9 @@ def legend(frame):
                         Patch(facecolor=face, edgecolor=color, lw=0.6,
                               hatch=LAYOUT["precision"]["hatch"] if raw else None)))
         labels.append(key.capitalize())
-    frame.legend(handles, labels, loc="center", ncols=len(handles), fontsize=PRINT["legend_pt"],
+    frame.legend(handles, labels, loc="center", ncols=len(handles),
                  handler_map={tuple: HandlerTuple(ndivide=None, pad=0.35)},
-                 **{**STYLE["legend_style"], "handlelength": 3.0, "columnspacing": 1.1})
+                 **{**STYLE["legend_style"], **LAYOUT["legend"]})
 
 
 def check_bounds(values, errors, bounds):
@@ -75,7 +76,7 @@ def draw_points(ax, p, method, key, grid, i):
         line += extent
     fit_color = soften(MODELS[method][1], grid["fit_alpha"])
     ax.plot(extent, line, color=fit_color, lw=grid["fit_lw"], solid_capstyle="butt")
-    # Keep both models centered at the achieved shift, including coincident points.
+    # Center all models at the achieved shift, including coincident points.
     ax.errorbar(x, p[key], yerr=p.se, ls="none", elinewidth=grid["error_lw"][i],
                 capsize=grid["cap_pt"][i], zorder=3+i, **marker(method, grid["marker_pt"][i]))
 
@@ -173,23 +174,25 @@ def coverage_summary(frame, coverage, labels=False):
             ax.plot(x+offsets[i], values, ls="none", **marker(method, style["marker_pt"][i], version))
 
 
-def overlay(ax, x, raw, calibrated, errors, width, method):
+def overlay(ax, x, table, labels, layout):
     """Use a common baseline and a narrower solid bar so the hatching stays visible."""
-    spec, style = LAYOUT["precision"], LAYOUT["measurements"]
-    _, outline, fill = LAYOUT["reward_comparison"]["arms"][method]
-    check_bounds(raw, 0, ax.get_ylim())
-    check_bounds(calibrated, errors, ax.get_ylim())
-    ax.bar(x, raw, width, facecolor=soften(outline, spec["tint"]), edgecolor=outline,
-           hatch=spec["hatch"], lw=spec["outline_lw"])
-    ax.bar(x, calibrated, width*spec["inner_fraction"], color=fill, linewidth=0,
-           yerr=errors, capsize=style["cap_pt"], ecolor=spec["error_color"],
-           error_kw={"elinewidth": style["error_lw"], "capthick": style["error_lw"]})
+    spec = LAYOUT["precision"]
+    offsets = np.linspace(-layout["offset"], layout["offset"], len(spec["arms"]))
+    for (method, (outline, fill)), dx in zip(spec["arms"].items(), offsets):
+        row = table.loc[method].loc[labels]
+        check_bounds(row.raw, 0, ax.get_ylim())
+        check_bounds(row.adjusted, row.se, ax.get_ylim())
+        ax.bar(x+dx, row.raw, layout["width"], facecolor=soften(outline, spec["tint"]),
+               edgecolor=outline, hatch=spec["hatch"], lw=spec["outline_lw"])
+        ax.bar(x+dx, row.adjusted, layout["width"]*spec["inner_fraction"], color=fill, linewidth=0,
+               yerr=row.se, capsize=spec["cap_pt"], ecolor=spec["error_color"],
+               error_kw={"elinewidth": spec["error_lw"], "capthick": spec["error_lw"]})
 
 
 def precision(frame, gain):
     spec = LAYOUT["precision"]
     ax, x = strip(frame, "d", spec, labels=True)
-    overlay(ax, x, gain.reduction_raw, gain.reduction_calibrated, gain.se, spec["width"], COMBINED)
+    overlay(ax, x, gain, COEFFICIENTS, spec)
 
 
 def compare_rewards(frame, table):
@@ -203,14 +206,7 @@ def compare_rewards(frame, table):
     ax.tick_params(axis="x", which="both", length=0, labelsize=LAYOUT["coefficient_pt"])
     for edge in x[1:]-0.5:
         ax.axvline(edge, **LAYOUT["separator"])
-    handles = []
-    offsets = np.linspace(-spec["offset"], spec["offset"], len(spec["arms"]))
-    for (method, (label, _, fill)), dx in zip(spec["arms"].items(), offsets):
-        rows = table.loc[method].loc[list(spec["groups"])]
-        overlay(ax, x+dx, rows.raw, rows.adjusted, rows.se, spec["width"], method)
-        handles.append(Patch(facecolor=fill, label=label))
-    ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.07), ncols=len(handles),
-              fontsize=PRINT["legend_pt"], **STYLE["legend_style"])
+    overlay(ax, x, table, list(spec["groups"]), spec)
 
 
 def render(out, bias, pulls, coverage, gain, summary=None):
@@ -219,7 +215,6 @@ def render(out, bias, pulls, coverage, gain, summary=None):
     stem = STEM + "_rewards" if grouped else STEM
     if grouped:
         heights["c"] += CHECK_BOTTOM["d"]-CHECK_BOTTOM["c"]
-        heights["d"] += LAYOUT["reward_comparison"]["legend_height"]
     width = LAYOUT["width_mm"]*MM
     fig = plt.figure(figsize=(width, sum(heights.values())/72))
     gs = fig.add_gridspec(len(heights), 1, left=0, right=1, top=1, bottom=0, hspace=0,
@@ -255,8 +250,7 @@ def main():
     parser.add_argument("--output", type=Path, default=repo_path("output/figure4"))
     out = parser.parse_args().output.resolve()
     out.mkdir(exist_ok=True, parents=True)
-    bias, pulls, coverage, gain = load()
-    summary = reward_summary(gain)
+    bias, pulls, coverage, gain, summary = load()
     style = {**STYLE["typography"], "hatch.linewidth": LAYOUT["precision"]["hatch_lw"]}
     with BASE_STYLE.context(), plt.rc_context(style):
         render(out, bias, pulls, coverage, gain)
@@ -266,7 +260,7 @@ def main():
     whiskers = pulls[["mean", "width"]]
     whiskers.assign(low=pulls["mean"]-pulls.width, high=pulls["mean"]+pulls.width).to_csv(out / "pull-whiskers.csv")
     coverage.to_csv(out / "coverage.csv", index=False)
-    gain.to_csv(out / "precision.csv")
+    gain.rename(columns={"raw": "reduction_raw", "adjusted": "reduction_calibrated"}).to_csv(out / "precision.csv")
     summary.to_csv(out / "reward-summary.csv")
     for source in repo_path("manuscript/figure4").glob(f"{STEM}_*.tex"):
         if source.parent != out:
