@@ -35,10 +35,16 @@ def marker(method, size, version=None, color=None):
 
 
 def legend(frame):
-    handles = [Line2D([], [], **marker(method, size, "calibrated"), lw=1, label=MODELS[method][0])
-               for method, size in zip(MODELS, LAYOUT["grid"]["marker_pt"])]
-    handles.append(Line2D([], [], label="Ideal response", **LAYOUT["grid"]["ideal"]))
-    labels = [h.get_label() for h in handles]
+    spec = LAYOUT["legend"]
+    style = {**STYLE["legend_style"], "loc": "center", "fontsize": PRINT["legend_pt"]}
+    models = [Line2D([], [], **marker(method, size, "calibrated"), lw=1, label=MODELS[method][0])
+              for method, size in zip(MODELS, LAYOUT["grid"]["marker_pt"])]
+    # Center each row independently of the label widths in the other row.
+    style["handlelength"] = spec["model_length"]
+    frame.add_artist(frame.legend(handles=models, ncols=len(models),
+                                  bbox_to_anchor=(0.5, spec["models_y"]), **style))
+    handles = [Line2D([], [], **LAYOUT["grid"]["ideal"])]
+    labels = ["Ideal response"]
     color = LAYOUT["status_legend_color"]
     for key, linestyle in LAYOUT["pull"]["whiskers"].items():
         raw = key == "uncalibrated"
@@ -47,9 +53,9 @@ def legend(frame):
                         Patch(facecolor=face, edgecolor=color, lw=0.6,
                               hatch=LAYOUT["precision"]["hatch"] if raw else None)))
         labels.append(key.capitalize())
-    frame.legend(handles, labels, loc="center", ncols=len(handles),
-                 handler_map={tuple: HandlerTuple(ndivide=None, pad=0.35)},
-                 **{**STYLE["legend_style"], **LAYOUT["legend"]})
+    style["handlelength"] = spec["guide_length"]
+    frame.legend(handles, labels, ncols=len(handles), bbox_to_anchor=(0.5, spec["guides_y"]),
+                 handler_map={tuple: HandlerTuple(ndivide=None, pad=0.35)}, **style)
 
 
 def check_bounds(values, errors, bounds):

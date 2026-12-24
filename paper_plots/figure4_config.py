@@ -34,14 +34,14 @@ LAYOUT = {
     "width_mm": PRINT["text_mm"],
     # Heights, margins and gaps are in physical points.
     # Keep the top of (d) on a 3 pt hatch repeat for both assembled and standalone PDFs.
-    "heights": {"legend": 20, "a": 250,
+    "heights": {"legend": 32, "a": 250,
                 **{key: CHECK_TOP + CHECK_HEIGHT + margin for key, margin in CHECK_BOTTOM.items()}},
     "left": 58, "right": 5, "ylabel_x": 26,
     "guide": GUIDE,
     "separator": {"color": "0.78", "lw": 0.55, "zorder": 0},
     "polarization_boundary": {"color": "0.55", "lw": 0.65},
     "coefficient_pt": 8.3, "status_legend_color": "#444444",
-    "legend": {"fontsize": 7.0, "handlelength": 2.0, "columnspacing": 0.8, "handletextpad": 0.4},
+    "legend": {"models_y": 0.74, "guides_y": 0.26, "model_length": 2.2, "guide_length": 3.0},
     "grid": {
         "spine_pt": 0.5, "ideal": {**GUIDE, "color": "#969696", "lw": 0.68},
         "divider": {"color": "0.77", "lw": 0.45, "ls": "-"},
