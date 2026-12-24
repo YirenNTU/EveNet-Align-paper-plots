@@ -383,6 +383,14 @@ FIGURES["tau_validation"] = {
 FIGURES["tau_ablation"] = {
     "out": "Ztautau/Spin_Correlation/ablation",
     "data": "data/ztautau/ablation",
-    "arms": {"DGPO7500": ("Combined 7500", "#7d5a8c", "D"),
-             "Oracle3000": ("Oracle only 3000", "#c25b22", "s")},
+    "models": {"EveNet287": ("EveNet f.t.", "#3a8d8a", "o"),
+               "Oracle3000": ("Oracle only", "#c25b22", "^"),
+               "DGPO7500": ("Combined reward", "#7d5a8c", "D")},
+    "offsets": {
+        "width_mm": 180, "height_mm": 114, "unit": "mrad", "log_y": False,
+        "ratio_ylim": (0.65, 1.35),
+        "legend_options": {"handlelength": 1.8, "columnspacing": 1.15},
+        "arms": {"epoch287": "EveNet287", "step3000": "Oracle3000", "step7500": "DGPO7500"},
+    },
+    "validation_size": (10.7, 10.15),
 }
