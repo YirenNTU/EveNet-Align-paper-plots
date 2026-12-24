@@ -1,4 +1,4 @@
-"""Calibrated spin response, pulls, coverage and precision in simulated Z to tau pairs."""
+"""Spin response, coverage and precision in simulated Z to tau pairs, with a pull appendix."""
 import argparse
 from pathlib import Path
 from shutil import copyfile
@@ -8,14 +8,15 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.legend_handler import HandlerTuple
+from matplotlib.container import ErrorbarContainer
+from matplotlib.legend_handler import HandlerErrorbar, HandlerTuple
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Rectangle
 from matplotlib.ticker import MultipleLocator
 
 from config import BASE_STYLE
-from figure4_config import (BASELINE, CHECK_BOTTOM, CHECK_HEIGHT, COEFFICIENTS, COMBINED,
-                            GRID, GROUP, LAYOUT, MODELS, PAIR_OFFSETS, PRINT, STYLE)
+from figure4_config import (BASELINE, COEFFICIENTS, COMBINED, GRID, GROUP, LAYOUT,
+                            MODELS, PAIR_OFFSETS, PRINT, STYLE)
 from figures.common import repo_path, savefig
 from figures.tau_validation import number
 from figures.ztautau_figure4_data import load
@@ -23,6 +24,7 @@ from styles.result_plot import soften
 from styles.style import MM, TAU_B, tau_label
 
 STEM = "Figure4_ztautau"
+APPENDIX = "Figure4_pull_appendix"
 
 
 def marker(method, size, version=None, color=None):
@@ -34,28 +36,38 @@ def marker(method, size, version=None, color=None):
                 mew=0.85 if method == BASELINE else 0.6)
 
 
-def legend(frame):
+def legend(frame, appendix=False):
     spec = LAYOUT["legend"]
     style = {**STYLE["legend_style"], "loc": "center", "fontsize": PRINT["legend_pt"]}
-    models = [Line2D([], [], **marker(method, size, "calibrated"), lw=1, label=MODELS[method][0])
+    models = [Line2D([], [], **marker(method, size, "calibrated"), lw=1, ls="none" if appendix else "-",
+                     label=MODELS[method][0])
               for method, size in zip(MODELS, LAYOUT["grid"]["marker_pt"])]
     # Center each row independently of the label widths in the other row.
-    style["handlelength"] = spec["model_length"]
+    style["handlelength"] = spec["appendix_length"] if appendix else spec["model_length"]
     frame.add_artist(frame.legend(handles=models, ncols=len(models),
                                   bbox_to_anchor=(0.5, spec["models_y"]), **style))
-    handles = [Line2D([], [], **LAYOUT["grid"]["ideal"])]
-    labels = ["Ideal response"]
+    handles, labels = [], []
+    if not appendix:
+        handles.append(Line2D([], [], **LAYOUT["grid"]["ideal"]))
+        labels.append("Ideal response")
     color = LAYOUT["status_legend_color"]
-    for key, linestyle in LAYOUT["pull"]["whiskers"].items():
+    for key in PAIR_OFFSETS:
         raw = key == "uncalibrated"
         face = "white" if raw else color
-        handles.append((Line2D([], [], color=color, marker="o", ms=3.6, mfc=face, ls=linestyle, lw=1),
-                        Patch(facecolor=face, edgecolor=color, lw=0.6,
-                              hatch=LAYOUT["precision"]["hatch"] if raw else None)))
+        point = dict(color=color, marker="o", ms=4, mfc=face, ls="none", mew=0.85)
+        if appendix:
+            handle = frame.errorbar([], [], yerr=[], capsize=2, elinewidth=0.8, **point)
+            handle[2][0].set_linestyle(LAYOUT["pull"]["whiskers"][key])
+            handles.append(handle)
+        else:
+            handles.append((Line2D([], [], **point),
+                            Patch(facecolor=face, edgecolor=color, lw=0.6,
+                                  hatch=LAYOUT["precision"]["hatch"] if raw else None)))
         labels.append(key.capitalize())
-    style["handlelength"] = spec["guide_length"]
+    style["handlelength"] = spec["appendix_length"] if appendix else spec["guide_length"]
     frame.legend(handles, labels, ncols=len(handles), bbox_to_anchor=(0.5, spec["guides_y"]),
-                 handler_map={tuple: HandlerTuple(ndivide=None, pad=0.35)}, **style)
+                 handler_map={tuple: HandlerTuple(ndivide=None, pad=0.2),
+                              ErrorbarContainer: HandlerErrorbar(yerr_size=0.68)}, **style)
 
 
 def check_bounds(values, errors, bounds):
@@ -121,7 +133,7 @@ def response(frame, bias):
                                bottom=last, labelbottom=last, length=2.5, width=grid["spine_pt"])
                 if key == "fitted_shift":
                     ax.plot(grid["xlim"], grid["xlim"], **grid["ideal"])
-                    ax.text(0.065, 0.9, tau_label(poi), transform=ax.transAxes, va="top",
+                    ax.text(*grid["coefficient_position"], tau_label(poi), transform=ax.transAxes, va="top",
                             fontsize=LAYOUT["coefficient_pt"])
                 else:
                     ax.axhline(0, **{**grid["ideal"], "lw": spec["zero_lw"]})
@@ -131,12 +143,22 @@ def response(frame, bias):
                ha="center", va="center", fontsize=STYLE["typography"]["axes.labelsize"])
 
 
-def strip(frame, code, spec, labels=False):
+def strip_height(key, labels):
+    bottom = LAYOUT["label_bottom"] if labels else LAYOUT["strip_bottom"]
+    return LAYOUT["strip_top"] + LAYOUT[key]["height"] + bottom
+
+
+def strip_axes(frame, spec, labels):
     left = LAYOUT["left"]
     width = frame.get_xlim()[1]-left-LAYOUT["right"]
-    bottom = CHECK_BOTTOM["d"] if labels else CHECK_BOTTOM[code]
-    ax = axes(frame, (left, bottom, width, CHECK_HEIGHT), spec, spec["label"], LAYOUT)
+    bottom = LAYOUT["label_bottom"] if labels else LAYOUT["strip_bottom"]
+    ax = axes(frame, (left, bottom, width, spec["height"]), spec, spec["label"], {**LAYOUT, **spec})
     ax.yaxis.set_minor_locator(MultipleLocator(spec["minor"]))
+    return ax
+
+
+def strip(frame, spec, labels=False):
+    ax = strip_axes(frame, spec, labels)
     x = np.arange(len(COEFFICIENTS))
     ax.set_xlim(-0.5, len(x)-0.5)
     ax.set_xticks(x, [tau_label(k) for k in COEFFICIENTS])
@@ -152,7 +174,7 @@ def strip(frame, code, spec, labels=False):
 
 def pull_summary(frame, pulls):
     spec, style = LAYOUT["pull"], LAYOUT["measurements"]
-    ax, x = strip(frame, "b", spec)
+    ax, x = strip(frame, spec, labels=True)
     ax.axhspan(*spec["band"], color=spec["shade"], lw=0, zorder=-1)
     check_bounds(pulls["mean"], pulls.width, spec["ylim"])
     for i, method in enumerate(MODELS):
@@ -169,7 +191,7 @@ def coverage_summary(frame, coverage, labels=False):
     spec, style = LAYOUT["coverage"], LAYOUT["measurements"]
     center = coverage.median_pct.unique().item()
     limits = center + np.array([-1, 1])*spec["half_range"]
-    ax, x = strip(frame, "c", dict(spec, ylim=limits), labels)
+    ax, x = strip(frame, dict(spec, ylim=limits), labels)
     ax.axhspan(coverage.low_pct.unique().item(), coverage.high_pct.unique().item(),
                color=spec["shade"], lw=0, zorder=-1)
     check_bounds(coverage.coverage_pct, 0, limits)
@@ -197,16 +219,13 @@ def overlay(ax, x, table, labels, layout):
 
 def precision(frame, gain):
     spec = LAYOUT["precision"]
-    ax, x = strip(frame, "d", spec, labels=True)
+    ax, x = strip(frame, spec, labels=True)
     overlay(ax, x, gain, COEFFICIENTS, spec)
 
 
 def compare_rewards(frame, table):
-    spec = LAYOUT["reward_comparison"]
-    left = LAYOUT["left"]
-    width = frame.get_xlim()[1]-left-LAYOUT["right"]
-    ax = axes(frame, (left, CHECK_BOTTOM["d"], width, CHECK_HEIGHT), spec, spec["label"], spec)
-    ax.yaxis.set_minor_locator(MultipleLocator(spec["minor"]))
+    spec = dict(LAYOUT["reward_comparison"], height=LAYOUT["precision"]["height"])
+    ax = strip_axes(frame, spec, labels=True)
     x = np.arange(len(spec["groups"]))
     ax.set(xlim=(-0.5, len(x)-0.5), xticks=x, xticklabels=list(spec["groups"].values()))
     ax.tick_params(axis="x", which="both", length=0, labelsize=LAYOUT["coefficient_pt"])
@@ -215,12 +234,8 @@ def compare_rewards(frame, table):
     overlay(ax, x, table, list(spec["groups"]), spec)
 
 
-def render(out, bias, pulls, coverage, gain, summary=None):
-    heights = LAYOUT["heights"].copy()
-    grouped = summary is not None
-    stem = STEM + "_rewards" if grouped else STEM
-    if grouped:
-        heights["c"] += CHECK_BOTTOM["d"]-CHECK_BOTTOM["c"]
+def canvas(heights):
+    heights = {"legend": LAYOUT["legend_height"], **heights}
     width = LAYOUT["width_mm"]*MM
     fig = plt.figure(figsize=(width, sum(heights.values())/72))
     gs = fig.add_gridspec(len(heights), 1, left=0, right=1, top=1, bottom=0, hspace=0,
@@ -230,19 +245,39 @@ def render(out, bias, pulls, coverage, gain, summary=None):
         frame = frames[key] = fig.add_subplot(gs[i])
         frame.set_axis_off()
         frame.set(xlim=(0, width*72), ylim=(0, height))
-        if key != "legend":
-            frame.text(1.5, height-2.7, f"({key})", weight="bold", fontsize=PRINT["letter_pt"], va="top")
+    return fig, frames
+
+
+def render_appendix(out, pulls):
+    fig, frames = canvas({"pull": strip_height("pull", labels=True)})
+    legend(frames["legend"], appendix=True)
+    pull_summary(frames["pull"], pulls)
+    savefig(fig, out, APPENDIX, ("pdf", "png"))
+    plt.close(fig)
+
+
+def render(out, bias, coverage, gain, summary=None):
+    grouped = summary is not None
+    stem = STEM + "_rewards" if grouped else STEM
+    heights = {"a": LAYOUT["response_height"], "b": strip_height("coverage", labels=grouped),
+               "c": strip_height("precision", labels=True)}
+    # Matplotlib anchors PDF hatches at the page top. Pad above the coverage axes
+    # so the assembled and standalone precision panels start at the same phase.
+    above = LAYOUT["legend_height"] + heights["a"] + heights["b"]
+    padding = (-above) % LAYOUT["precision"]["hatch_pitch"]
+    fig, frames = canvas({**heights, "b": heights["b"] + padding})
+    for key, height in heights.items():
+        frames[key].text(1.5, height-2.7, f"({key})", weight="bold", fontsize=PRINT["letter_pt"], va="top")
     legend(frames["legend"])
     response(frames["a"], bias)
-    pull_summary(frames["b"], pulls)
-    coverage_summary(frames["c"], coverage, labels=grouped)
+    coverage_summary(frames["b"], coverage, labels=grouped)
     if grouped:
-        compare_rewards(frames["d"], summary)
+        compare_rewards(frames["c"], summary)
     else:
-        precision(frames["d"], gain)
+        precision(frames["c"], gain)
     savefig(fig, out, stem, ("pdf", "png"))
     for key, frame in frames.items():
-        if grouped and key not in ("c", "d"):
+        if grouped and key not in ("b", "c"):
             continue
         for other in frames.values():
             other.set_visible(other is frame)
@@ -259,8 +294,9 @@ def main():
     bias, pulls, coverage, gain, summary = load()
     style = {**STYLE["typography"], "hatch.linewidth": LAYOUT["precision"]["hatch_lw"]}
     with BASE_STYLE.context(), plt.rc_context(style):
-        render(out, bias, pulls, coverage, gain)
-        render(out, bias, pulls, coverage, gain, summary)
+        render(out, bias, coverage, gain)
+        render(out, bias, coverage, gain, summary)
+        render_appendix(out, pulls)
     bias.to_csv(out / "calibrated-response.csv", index=False)
     pulls.xs("calibrated", level="version").to_csv(out / "calibrated-pulls.csv")
     whiskers = pulls[["mean", "width"]]
@@ -268,7 +304,7 @@ def main():
     coverage.to_csv(out / "coverage.csv", index=False)
     gain.rename(columns={"raw": "reduction_raw", "adjusted": "reduction_calibrated"}).to_csv(out / "precision.csv")
     summary.to_csv(out / "reward-summary.csv")
-    for source in repo_path("manuscript/figure4").glob(f"{STEM}_*.tex"):
+    for source in repo_path("manuscript/figure4").glob("Figure4_*.tex"):
         if source.parent != out:
             copyfile(source, out / source.name)
 

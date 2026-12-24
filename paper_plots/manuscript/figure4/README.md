@@ -8,10 +8,15 @@ From `paper_plots`, install the packages in `requirements.txt` and run
 python3 Figure4_ztautau.py --output output/figure4
 cd output/figure4
 pdflatex Figure4_ztautau_revtex.tex
+pdflatex Figure4_pull_appendix_revtex.tex
 pdflatex -jobname=rewards '\def\showoracle{}\input{Figure4_ztautau_revtex.tex}'
 ```
 
-The artwork is 510 TeX points wide. Set `\parts` to 1 to stack the [legend](Figure4_ztautau_legend.pdf), [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf), [(c)](Figure4_ztautau_c.pdf) and [(d)](Figure4_ztautau_d.pdf) at their native widths with no gaps. All panels compare fine-tuned EveNet (epoch 287), oracle only (3,000 steps) and combined reward (7,500 steps). The existing `\showoracle` switch selects the alternative layout with [labeled coverage](Figure4_ztautau_rewards_c.pdf) and [group means](Figure4_ztautau_rewards_d.pdf). Both layouts keep the three lower plotting areas equally tall. The [layout settings](../../figure4_config.py) use the typography and print dimensions of Figures 2 and 3.
+Both figures span 510 TeX points. The main figure compares fine-tuned EveNet (epoch 287), oracle only (3,000 steps) and combined reward (7,500 steps). The [pull appendix](Figure4_pull_appendix.pdf) has its own [600 dpi PNG](Figure4_pull_appendix.png), [caption](Figure4_pull_appendix_caption.tex) and [REVTeX example](Figure4_pull_appendix_revtex.tex).
+
+In the main example, set `\parts` to 1 to stack the [legend](Figure4_ztautau_legend.pdf), [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf) and [(c)](Figure4_ztautau_c.pdf) without gaps. The default layout aligns coverage and precision by coefficient. Define `\showoracle` to replace the two lower panels with [labeled coverage](Figure4_ztautau_rewards_b.pdf) and [group means](Figure4_ztautau_rewards_c.pdf). Both layouts include oracle only.
+
+The [layout settings](../../figure4_config.py) keep the two halves of each response cell at 37 points each. The coverage and precision axes are 62 and 80 points tall with a 7-point gap. The space above coverage accounts for the 6-point vertical repeat of the diagonal hatching. This keeps the hatch origins aligned in the combined and individual PDFs.
 
 ## Frozen inputs
 
@@ -23,23 +28,25 @@ For each method and coefficient, the calibration uses `expected_shift` against `
 
 The measured shift is (`toy_shift` − offset)/slope with standard error `toy_se`/|slope|. Subtracting the achieved shift gives the bias. The exported `fit_intercept` and `fit_slope` describe the weighted residual line. Add one to this slope for the fitted-shift line. Both lines stop at the achieved limits. All three models’ markers and symmetric error bars are centered at the achieved shift, so they can overlap. Only downward injections and zero are available for C_kk.
 
-### (b) [Pull means and whisker endpoints](pull-whiskers.csv)
+### (b) [Coverage before and after calibration](coverage.csv)
 
-The pull uses the likelihood-interval uncertainty toward the truth. Each coefficient has three pairs in order from left to right. They show EveNet f.t., oracle only and combined reward. Within each pair in (b) and (c), the open marker on the left shows the uncalibrated result and the filled marker on the right the calibrated result. Whiskers in (b) are dashed before calibration and solid after. The marker is the mean pull. Each whisker extends one standard deviation of the pull distribution on either side of the mean. The light gray band spans −1 to +1. The [calibrated summary](calibrated-pulls.csv) retains the standard errors of the mean and width for reference. The Oracle3000 export supplies only the total standard error of the mean, so the two component columns are empty for those rows. Neither error sets a whisker length.
-
-### (c) [Coverage before and after calibration](coverage.csv)
-
-The dashed line marks the nominal 68.27%. The light gray band spans the 2.5th to 97.5th percentiles of the binomial count divided by the number of nominal pseudo-experiments in the manifest. With 5,000 trials the inclusive range is 3,349–3,478 successes (66.98–69.56%). The axis is centered on the binomial median of 3,414 successes (68.28%). Discreteness makes the enclosed probability about 95.18%. The CSV records the endpoints, median and inclusion flag. The empirical standard error remains in the table for reference only.
+Each coefficient has three pairs of points, ordered from left to right by model as in the legend. Within each pair, the open marker on the left shows coverage before calibration and the filled marker on the right shows coverage after calibration. The dashed line marks the nominal 68.27%. The light gray band spans the 2.5th to 97.5th percentiles of the binomial count divided by the number of nominal pseudo-experiments in the manifest. With 5,000 trials the inclusive range is 3,349–3,478 successes (66.98–69.56%). The axis is centered on the binomial median of 3,414 successes (68.28%). Discreteness makes the enclosed probability about 95.18%. The CSV records the endpoints, median and inclusion flag. The empirical standard error remains in the table for reference only.
 
 The band describes pointwise toy fluctuations for independent trials conditional on fixed calibration, response matrices and templates. The coefficients and models share draws, so the band does not give simultaneous coverage. Calibration and validation also share underlying simulated events.
 
-### (d) [Uncertainty reduction](precision.csv)
+### (c) [Uncertainty reduction](precision.csv)
 
 For each coefficient, the left pair of overlaid bars shows oracle only and the right pair shows combined reward. The [input table](../../data/ztautau/ablation/coefficient-precision.csv) has three contrasts. Only the 30 rows with `reference=EveNet287` enter this figure. Hatched bars show 100(1 − SD_DGPO/SD_EveNet) before calibration. The narrower solid bars use each model's SD after dividing by its fitted calibration slope. The output fields `sd_evenet` and `sd_dgpo` are uncalibrated. All bars start at zero, including the negative calibrated combined-reward result for C_nk.
 
 Whiskers on the solid bars show one standard error. They combine a paired bootstrap of the nominal toys and a finite-source MC jackknife in quadrature. The response matrices and templates remain fixed. The C_nr and C_rn injections are coupled.
 
 The [alternative layout](Figure4_ztautau_rewards.pdf) uses [group means](reward-summary.csv) over six polarizations, nine correlations and all 15 coefficients. These are arithmetic means of the individual percentage reductions at each calibration stage. Group uncertainties come from the paired study and account for shared draws.
+
+## Appendix · [Pull summary](Figure4_pull_appendix.pdf)
+
+The appendix uses the same model order and calibration markers as coverage. It shows all 90 [pull means and whisker endpoints](pull-whiskers.csv) on a 94-point axis. Dashed whiskers indicate uncalibrated estimates and solid whiskers indicate calibrated estimates. Each whisker extends one pull standard deviation above and below the mean. The gray band spans −1 to +1.
+
+The pull divides the residual by the likelihood-scan uncertainty toward the truth. The [calibrated summary](calibrated-pulls.csv) retains the standard errors of the mean and width for reference. Neither error sets a whisker length. The Oracle3000 export supplies only the total standard error of the mean, so the two component columns are empty for those rows.
 
 ## Supplementary studies
 
