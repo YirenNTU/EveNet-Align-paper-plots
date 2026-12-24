@@ -12,6 +12,23 @@
   "jackknife_groups": 64,
   "table_sha256": {
     "offsets.csv": "8decfa0d96472b3a39217a5ef0403f68d85c6aac07a6a849fe173437838d72c1",
-    "precision.csv": "d0170fff2a873cb513967dcd85d743f80e16b222b65193d50f5f9fa7a932c432"
-  }
+    "precision.csv": "d0170fff2a873cb513967dcd85d743f80e16b222b65193d50f5f9fa7a932c432",
+    "calibration.csv": "2fe40272ced444b3be91beaa345f4f9d1301c9cedaf531f868f855c93d34f8d8",
+    "validation.csv": "bc80a4499dc38d89cdd0ca4876427abf1e5bd1d171ba1318cf66d92a90746c34",
+    "linearity.csv": "99291b0279bfd875b45f56392be52a649d3932e90418b4e5fa15cb4ca3f9d2a3",
+    "uncertainty.csv": "f4ea9faf5eef578aa88a33aa49ae21d2a10654283d997b1374b4e487d72156b8",
+    "coefficient-precision.csv": "2d1c7478d4ae33f9136660d1c3c0f7822cd7e55996fcc52c5e37f879520df9b3",
+    "offset_histograms.npz": "d55b1a690ab577a5cae6c9d5c29e9d4c297329111426aadcd8f8a108daae4507"
+  },
+  "checkpoints": {
+    "EveNet287": "Fine-tuned EveNet epoch 287",
+    "DGPO7500": "Combined reward, 7500 updates",
+    "Oracle3000": "Oracle only, 3000 updates"
+  },
+  "shifted_toys": 200,
+  "coverage_95_counts": [
+    3349,
+    3478
+  ],
+  "nominal_coverage": 0.6827
 }

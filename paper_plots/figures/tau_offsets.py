@@ -19,13 +19,14 @@ LEGS = {"a": r"\tau_A", "b": r"\tau_B"}
 ANGLES = {"theta": r"\Delta\theta", "phi": r"\Delta\phi"}
 
 
-def make(cfg, style, out_root, formats):
+def draw_offsets(cfg, style, out, formats, stem="ztautau-angular-offsets"):
+    """Render normalized densities and MC ratios for the selected checkpoints."""
     z = np.load(repo_path(cfg["data"]))
     scale = 1000.0 if cfg["unit"] == "mrad" else 1.0
     edges = z["edges_1d"] * scale
     width = np.diff(edges)
-    centers = 0.5 * (edges[1:] + edges[:-1])
-    arms = cfg["arms"]                     # npz prefix -> method key
+    arms = cfg["arms"]
+    legend_options = cfg.get("legend_options", {"handlelength": 2.2})
     names, colors = cfg["labels"], cfg["colors"]
     rows = []
     with style.context():
@@ -37,6 +38,8 @@ def make(cfg, style, out_root, formats):
                 ax, rax = fig.add_subplot(inner[0]), fig.add_subplot(inner[1])
                 mc = z[f"mc_{leg}_{ang}"].astype(float)
                 n_mc = mc.sum() + float(z[f"mc_{leg}_{ang}_outside"])
+                if "events" in cfg:
+                    assert n_mc == cfg["events"]
                 mc_d = mc / (n_mc * width)
                 ax.stairs(mc_d, edges, color=METHOD_COLORS["mc"], ls="--", lw=1.2, zorder=3, baseline=None)
                 rel_err = np.where(mc > 0, 1 / np.sqrt(np.maximum(mc, 1)), np.nan)
@@ -55,7 +58,8 @@ def make(cfg, style, out_root, formats):
                     rax.stairs(ratio, edges, color=colors[key], lw=1.0, baseline=None)
                     rec[f"{key}_counts"] = h
                 rows.append(pd.DataFrame(rec).assign(leg=leg, angle=ang))
-                ax.set_xlim(edges[0], edges[-1]); rax.set_xlim(edges[0], edges[-1])
+                ax.set_xlim(edges[0], edges[-1])
+                rax.set_xlim(edges[0], edges[-1])
                 rax.set_ylim(*cfg["ratio_ylim"])
                 if cfg["log_y"]:
                     ax.set_yscale("log")
@@ -67,10 +71,16 @@ def make(cfg, style, out_root, formats):
         handles = [Line2D([], [], color=colors[k], lw=1.2) for k in keys] + \
                   [Line2D([], [], color="black", ls="--", lw=1.2), Patch(color="#D9D9D9")]
         labels = [names[k] for k in keys] + ["MC target", "MC stat. uncertainty"]
-        fig.legend(handles, labels, loc="outside upper center", ncol=4, handlelength=2.2)
-        written = savefig(fig, out_root / cfg["out"], "ztautau-angular-offsets", formats)
+        fig.legend(handles, labels, loc="outside upper center", ncol=len(handles), **legend_options)
+        written = savefig(fig, out, stem, formats)
         plt.close(fig)
 
+    z.close()
+    return written, pd.concat(rows, ignore_index=True)
+
+
+def make(cfg, style, out_root, formats):
+    written, source = draw_offsets(cfg, style, out_root / cfg["out"], formats)
     w1 = pd.read_csv(repo_path(cfg["w1"]))
     w1t = "; ".join(f"τ_{r.leg.upper()} {'Δθ' if r.metric == 'theta' else 'Δφ'} {r.w1_pretrained_mrad:.2f} → "
                     f"{r.w1_dgpo_mrad:.2f} mrad (−{r.reduction_pct:.0f} ± {r.reduction_bootstrap_std_pct:.0f}%)" for r in w1.itertuples())
@@ -85,6 +95,6 @@ outside the displayed ±200 mrad; 80 bins. Lower panels: ratio to the MC target;
 uncertainty (1/√N per bin). Unbinned Wasserstein-1 distance to MC (EveNet f.t. → DGPO, relative
 change with its paired event-bootstrap standard deviation): {w1t}.
 """
-    write_outputs(out_root / cfg["out"], tables={"source-table.csv": pd.concat(rows, ignore_index=True)}, caption=caption,
+    write_outputs(out_root / cfg["out"], tables={"source-table.csv": source}, caption=caption,
                   provenance={"inputs": {cfg["data"]: sha256(repo_path(cfg["data"])), cfg["w1"]: sha256(repo_path(cfg["w1"]))}})
     return written

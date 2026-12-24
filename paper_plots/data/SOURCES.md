@@ -192,3 +192,5 @@ The available validation caches determine the retrospective candidate sets.
 ### Z → ττ reward comparison
 
 [Angular offsets and calibrated precision](ztautau/ablation/README.md) share the 625,055 holdout events with the validation study. The extra checkpoint is oracle-only step 3000. See the [manifest](ztautau/ablation/provenance.json) for input hashes.
+
+The three-model [ablation data](ztautau/ablation/) include offset histograms and per-coefficient validation tables exported from the paired oracle-only 3000 study. The export keeps the original fine-tuned and combined 7500 results. The [captions](ztautau/ablation/CAPTION.md) define the reported uncertainties. The [manifest](ztautau/ablation/provenance.json) records SHA-256 digests for all plotted inputs.
