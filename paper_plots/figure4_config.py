@@ -5,18 +5,21 @@ from figure3_config import STYLE
 from styles.style import TAU_B, TAU_C
 
 VALIDATION = FIGURES["tau_validation"]
+ABLATION = FIGURES["tau_ablation"]
+ABLATION_SHA256 = "c192d248337d3ab296e9f5fbcd4895dbd37061b84ba021a34913b0397002341c"
 PROVENANCE_SHA256 = "36b7b846390d92d20fd7eaaf2eec86e1f5c6add90609fb1b7f464e3b689f9df3"
 MODELS = VALIDATION["models"]  # Label, colour, marker in baseline and combined-reward order.
 BASELINE, COMBINED = MODELS
 COEFFICIENTS = TAU_B + TAU_C
+FAMILIES = {"B": TAU_B, "C": TAU_C, "all": COEFFICIENTS}
 GROUP = 3
 # Read polarizations down the first two columns, then correlations across the matrix.
 GRID = [[TAU_B[i], TAU_B[GROUP+i], *TAU_C[i*GROUP:(i+1)*GROUP]] for i in range(GROUP)]
 
-# All three lower axes have the same physical height. Only the last needs tick labels.
+# All three lower axes have the same physical height. In the grouped view (c) carries the coefficient labels.
 CHECK_HEIGHT = 53
 CHECK_TOP = 6
-CHECK_BOTTOM = {"b": 1, "c": 1, "d": 18}
+CHECK_BOTTOM = {"b": 1, "c": 1, "d": 19}
 PAIR_OFFSETS = {"uncalibrated": (-0.30, 0.11), "calibrated": (-0.11, 0.30)}
 COVERAGE = {"nominal": 0.6827, "level": 0.95}
 REFERENCE_BAND = "#EEEEEE"
@@ -25,7 +28,8 @@ GUIDE = {"color": "0.58", "ls": (0, (4, 3)), "lw": 0.75, "zorder": 0}
 LAYOUT = {
     "width_mm": PRINT["text_mm"],
     # Heights, margins and gaps are in physical points.
-    "heights": {"legend": 19, "a": 250,
+    # Keep the top of (d) on a 3 pt hatch repeat for both assembled and standalone PDFs.
+    "heights": {"legend": 20, "a": 250,
                 **{key: CHECK_TOP + CHECK_HEIGHT + margin for key, margin in CHECK_BOTTOM.items()}},
     "left": 58, "right": 5, "ylabel_x": 26,
     "guide": GUIDE,
@@ -54,8 +58,18 @@ LAYOUT = {
     "precision": {
         "ylim": (-2, 7.5), "ticks": (0, 2, 4, 6), "minor": 0.5,
         "ref": 0, "label": "Uncertainty\nreduction [%]",
-        "uncalibrated": {"ls": (0, (4, 2)), "lw": 1.0, "color": "#A796B3"},
-        "calibrated": {"ls": "-", "lw": 1.1, "color": "#69447D"},
+        "guide": {"ls": "-", "lw": 0.55, "color": "0.45"},
+        "hatch": "////", "hatch_lw": 0.55, "width": 0.68, "inner_fraction": 0.55,
+        "outline_lw": 0.65, "tint": 0.14, "error_color": "#252129",
+    },
+    "reward_comparison": {
+        "ylim": (0, 5.5), "ticks": (0, 2, 4), "minor": 0.5,
+        "label": "Mean uncertainty\nreduction [%]", "label_pt": 7.5, "ylabel_x": 26, "legend_height": 15,
+        "groups": {"B": r"Polarization $B_i^{A,B}$", "C": r"Spin correlation $C_{ij}$", "all": "All 15"},
+        "width": 0.245, "offset": 0.16,
+        # Legend, hatched outline and solid fill for each checkpoint.
+        "arms": {COMBINED: ("Combined reward (7,500 updates)", "#A796B3", "#69447D"),
+                 "Oracle3000": ("Oracle only (3,000 updates)", "#CD967C", STYLE["colors"]["truth"])},
     },
     "measurements": {"marker_pt": (4.1, 3.1), "cap_pt": 1.8, "error_lw": 0.9},
 }

@@ -1,8 +1,9 @@
-% Compile with pdflatex in this directory. Set \parts to 1 to assemble the five PDFs.
+% Set \parts to 1 for separate panels. Define \showoracle for the grouped comparison.
 \documentclass[reprint,amsmath,amssymb,aps,prx]{revtex4-2}
 \usepackage{graphicx}
 \providecommand{\parts}{0}
 \newcommand{\panelasset}[1]{\includegraphics{Figure4_ztautau_#1.pdf}}
+\newcommand{\spinfigure}{Figure4_ztautau\ifdefined\showoracle _rewards\fi}
 \begin{document}
 \setcounter{figure}{3}
 \begin{figure*}[t]
@@ -14,10 +15,10 @@
         \hbox{\panelasset{legend}}%
         \hbox{\panelasset{a}}%
         \hbox{\panelasset{b}}%
-        \hbox{\panelasset{c}}%
-        \hbox{\panelasset{d}}}}
+        \hbox{\includegraphics{\spinfigure_c.pdf}}%
+        \hbox{\includegraphics{\spinfigure_d.pdf}}}}
   \else
-    \includegraphics[width=\linewidth]{Figure4_ztautau.pdf}
+    \includegraphics[width=\linewidth]{\spinfigure.pdf}
   \fi
   \input{Figure4_ztautau_caption.tex}
   \label{fig:ztautau_results}

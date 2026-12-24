@@ -1,10 +1,38 @@
 """Compare pulls, coverage and precision before and after calibrating the spin response."""
+import json
+
 import numpy as np
 import pandas as pd
 
-from figure4_config import COEFFICIENTS, COVERAGE, MODELS, PROVENANCE_SHA256, VALIDATION
+from figure4_config import (ABLATION, ABLATION_SHA256, BASELINE, COEFFICIENTS, COMBINED,
+                            COVERAGE, FAMILIES, MODELS, PROVENANCE_SHA256, VALIDATION)
 from figures.common import repo_path, sha256
 from figures.tau_validation import VERSIONS, load as load_validation
+
+
+def reward_summary(gain):
+    """Read paired group means. The oracle export has no per-coefficient entries."""
+    root = repo_path(ABLATION["data"])
+    manifest = root / "provenance.json"
+    if sha256(manifest) != ABLATION_SHA256:
+        raise ValueError("Unexpected reward comparison. Check checkpoints and sample.")
+    meta = json.loads(manifest.read_text())
+    validation = json.loads((repo_path(VALIDATION["data"]) / "provenance.json").read_text())
+    if (meta["events"], meta["nominal_toys"]) != (validation["held_out_events"], validation["nominal_toys"]):
+        raise ValueError("Inconsistent spin sample or toy count")
+    source = root / "precision.csv"
+    if sha256(source) != meta["table_sha256"][source.name]:
+        raise ValueError("Unexpected reward precision table")
+    table = pd.read_csv(source, float_precision="round_trip").set_index(["method", "group"], verify_integrity=True)
+    expected = pd.MultiIndex.from_product([ABLATION["arms"], FAMILIES], names=table.index.names)
+    if set(table.index) != set(expected) or not table.reference.eq(BASELINE).all():
+        raise ValueError("Unexpected reward checkpoints, groups or reference")
+    np.testing.assert_allclose(table.se, np.hypot(table.se_toy, table.se_mc))
+    for key, names in FAMILIES.items():
+        means = gain.loc[names, ["reduction_raw", "reduction_calibrated"]].mean()
+        row = table.loc[(COMBINED, key)]
+        np.testing.assert_allclose([row.raw, row.adjusted], means, atol=1e-10, rtol=0)
+    return table.loc[expected]
 
 
 def coverage_table(pulls, n, nominal, level):

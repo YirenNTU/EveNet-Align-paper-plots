@@ -1,11 +1,9 @@
-\caption{Spin measurements in simulated $Z\to\tau^+\tau^-$ events with EveNet f.t.\ (epoch~287) and DGPO (combined reward, 7,500 updates).
-Both models use the same pseudo-experiments drawn from 625,055 held-out events. Each coefficient is fitted separately with fixed response matrices and templates.
-(a) Calibrated response and bias in units of the corresponding EveNet f.t.\ Asimov uncertainty $\sigma_{\mathrm{ref}}$.
-For each model and coefficient, we fit the expected response $a+b\,x$ without statistical fluctuations, weighting by the inverse variance of the toy mean.
-Requested shifts are $0,\pm1,\pm2$ for calibration and $0,\pm1.5,\pm3$ for testing. Fits and plots use the achieved shift $x$. Physical constraints can limit the shift and permit only downward injections for $C_{kk}$.
-Test points show $(\bar{x}_{\rm fit}-a)/b$ and its difference from $x$. Colored lines are weighted fits to the points shown. Gray dashes mark ideal response.
-(b) The pull divides the residual by the likelihood error toward the truth at $\Delta(-2\ln L)=1$. Markers give the mean pull $\mu$ over 5,000 nominal pseudo-experiments. Whiskers span $\mu-\sigma$ to $\mu+\sigma$, where $\sigma$ is the standard deviation of the pull distribution. The light gray band spans $[-1,1]$. In (b) and (c), open and filled markers show results before and after calibration, respectively. The corresponding whiskers in (b) are dashed and solid.
-(c) Coverage is the fraction of intervals containing the truth. The dashed line marks the nominal $68.27\%$. The light gray band shows the pointwise central 95\% reference range ($66.98$--$69.56\%$) from binomial fluctuations in 5,000 independent pseudo-experiments at nominal coverage, conditional on fixed calibration, response matrices and templates.
-(d) Uncertainty reduction $100(1-s_{\rm DGPO}/s_{\rm EveNet})$ in percent, where $s$ is the nominal estimator standard deviation before calibration (dashed) or that standard deviation divided by the corresponding slope $b$ (solid).
-Standard errors in (a) reflect toy statistics alone, with 5,000 toys at zero and 200 at each nonzero shift. Those on the calibrated reductions in (d) include both toy and finite held-out MC statistics.
-Calibration and testing share simulated events, so this comparison cannot establish independent closure.}
+\caption{Spin measurements in simulated $Z\to\tau^+\tau^-$ events with EveNet f.t.\ (epoch~287) and DGPO (combined reward, 7,500 updates). We fit each coefficient separately on paired pseudo-experiments from 625,055 held-out events with fixed responses and templates.
+(a) Calibrated mean $(\bar{x}_{\rm fit}-a)/b$ and its bias relative to the achieved shift $x$, in EveNet Asimov units $\sigma_{\rm ref}$. We fit $a+bx$ to the expected response for each model and coefficient. Lines show weighted test fits and gray dashes indicate ideal response. Errors reflect toy statistics alone (5,000 nominal toys, 200 per nonzero shift).
+(b) Pulls divide residuals by the likelihood error toward truth at $\Delta(-2\ln L)=1$. Markers show nominal pull means. Whiskers span the mean $\pm$ one standard deviation of the pull distribution. Shading marks $[-1,1]$. Open and filled markers in (b) and (c) and dashed and solid whiskers in (b) denote results before and after calibration, respectively.
+(c) The dashed line marks nominal coverage (68.27\%). Shading gives the pointwise 95\% binomial range (66.98--69.56\%) for 5,000 independent toys at fixed calibration.
+(d) Uncertainty reduction $100(1-s_{\rm DGPO}/s_{\rm EveNet})$ uses each estimator's nominal standard deviation $s$ before calibration (hatched) or $s/b$ after calibration (solid). Both bars start at zero. Error bars show one standard error on calibrated reductions, including paired toy and finite MC contributions.
+\ifdefined\showoracle
+Panel (d) also includes oracle-only DGPO (3,000 updates). Reductions are averaged over six polarizations, nine correlations or all 15 coefficients.
+\fi
+Calibration and testing share MC events, precluding an independent closure test.}
